@@ -196,13 +196,13 @@ async function handleLogin(request, env) {
     "INSERT INTO sessions (id, user_id, token_hash, csrf_token_hash, expires_at) VALUES (?, ?, ?, ?, ?)",
   ).bind(sessionId, user.id, await sha256(sessionToken), await sha256(csrfToken), expiresAt).run();
 
-  const headers = new Headers();
-  headers.append("Set-Cookie", cookie(SESSION_COOKIE, sessionToken, { httpOnly: true, maxAge: SESSION_SECONDS }));
-  headers.append("Set-Cookie", cookie(CSRF_COOKIE, csrfToken, { maxAge: SESSION_SECONDS }));
-  return json({
+  const response = json({
     user: { id: user.id, username: user.username, role: user.role, mustChangePassword: Boolean(user.must_change_password) },
     csrfToken,
-  }, 200, Object.fromEntries(headers.entries()));
+  });
+  response.headers.append("Set-Cookie", cookie(SESSION_COOKIE, sessionToken, { httpOnly: true, maxAge: SESSION_SECONDS }));
+  response.headers.append("Set-Cookie", cookie(CSRF_COOKIE, csrfToken, { maxAge: SESSION_SECONDS }));
+  return response;
 }
 
 async function handleMe(request, env) {
@@ -226,10 +226,10 @@ async function handleLogout(request, env) {
     await env.DB.prepare("UPDATE sessions SET revoked_at = ? WHERE id = ?")
       .bind(new Date().toISOString(), session.session_id).run();
   }
-  const headers = new Headers();
-  headers.append("Set-Cookie", clearCookie(SESSION_COOKIE, true));
-  headers.append("Set-Cookie", clearCookie(CSRF_COOKIE));
-  return json({ success: true }, 200, Object.fromEntries(headers.entries()));
+  const response = json({ success: true });
+  response.headers.append("Set-Cookie", clearCookie(SESSION_COOKIE, true));
+  response.headers.append("Set-Cookie", clearCookie(CSRF_COOKIE));
+  return response;
 }
 
 async function handleChangePassword(request, env) {
