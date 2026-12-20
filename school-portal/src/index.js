@@ -1,0 +1,286 @@
+const SESSION_COOKIE = "__Host-kprv_session";
+const CSRF_COOKIE = "__Host-kprv_csrf";
+const SESSION_SECONDS = 8 * 60 * 60;
+const PASSWORD_ITERATIONS = 310000;
+const encoder = new TextEncoder();
+
+function json(data, status = 200, extraHeaders = {}) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "same-origin",
+      ...extraHeaders,
+    },
+  });
+}
+
+function parseCookies(header = "") {
+  return Object.fromEntries(header.split(";").map((part) => {
+    const index = part.indexOf("=");
+    if (index < 0) return ["", ""];
+    return [part.slice(0, index).trim(), decodeURIComponent(part.slice(index + 1).trim())];
+  }).filter(([key]) => key));
+}
+
+function toBase64Url(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+
+function fromBase64Url(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
+}
+
+function randomToken(byteLength = 32) {
+  const bytes = new Uint8Array(byteLength);
+  crypto.getRandomValues(bytes);
+  return toBase64Url(bytes);
+}
+
+async function sha256(value) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  return toBase64Url(new Uint8Array(digest));
+}
+
+function constantTimeEqual(left, right) {
+  if (left.length !== right.length) return false;
+  let difference = 0;
+  for (let i = 0; i < left.length; i += 1) difference |= left.charCodeAt(i) ^ right.charCodeAt(i);
+  return difference === 0;
+}
+
+async function hashPassword(password) {
+  const salt = new Uint8Array(16);
+  crypto.getRandomValues(salt);
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt, iterations: PASSWORD_ITERATIONS },
+    key,
+    256,
+  );
+  return `pbkdf2-sha256$${PASSWORD_ITERATIONS}$${toBase64Url(salt)}$${toBase64Url(new Uint8Array(bits))}`;
+}
+
+async function verifyPassword(password, stored) {
+  const parts = String(stored || "").split("$");
+  if (parts.length !== 4 || parts[0] !== "pbkdf2-sha256") return false;
+  const iterations = Number(parts[1]);
+  if (!Number.isInteger(iterations) || iterations < 100000 || iterations > 1000000) return false;
+  try {
+    const salt = fromBase64Url(parts[2]);
+    const expected = fromBase64Url(parts[3]);
+    const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt, iterations },
+      key,
+      expected.length * 8,
+    );
+    const actual = toBase64Url(new Uint8Array(bits));
+    return constantTimeEqual(actual, parts[3]);
+  } catch {
+    return false;
+  }
+}
+
+function cookie(name, value, options = {}) {
+  const parts = [`${name}=${encodeURIComponent(value)}`, "Path=/", "Secure", "SameSite=Lax"];
+  if (options.httpOnly) parts.push("HttpOnly");
+  if (options.maxAge !== undefined) parts.push(`Max-Age=${options.maxAge}`);
+  return parts.join("; ");
+}
+
+function clearCookie(name, httpOnly = false) {
+  return cookie(name, "", { httpOnly, maxAge: 0 });
+}
+
+function isSameOrigin(request) {
+  const origin = request.headers.get("Origin");
+  if (!origin) return false;
+  try {
+    return new URL(origin).origin === new URL(request.url).origin;
+  } catch {
+    return false;
+  }
+}
+
+async function readJson(request) {
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > 16384) throw new Error("Request is too large.");
+  const type = request.headers.get("Content-Type") || "";
+  if (!type.toLowerCase().includes("application/json")) throw new Error("Expected JSON request.");
+  return request.json();
+}
+
+async function getSession(request, db) {
+  const cookies = parseCookies(request.headers.get("Cookie") || "");
+  const token = cookies[SESSION_COOKIE];
+  if (!token) return null;
+  const tokenHash = await sha256(token);
+  const row = await db.prepare(
+    `SELECT s.id AS session_id, s.user_id, s.csrf_token_hash, s.expires_at,
+            u.username, u.role, u.is_active, u.must_change_password
+     FROM sessions s JOIN users u ON u.id = s.user_id
+     WHERE s.token_hash = ? AND s.revoked_at IS NULL AND s.expires_at > ? AND u.is_active = 1`,
+  ).bind(tokenHash, new Date().toISOString()).first();
+  return row ? { ...row, cookies } : null;
+}
+
+async function requireCsrf(request, session) {
+  const cookieToken = session.cookies[CSRF_COOKIE] || "";
+  const headerToken = request.headers.get("X-CSRF-Token") || "";
+  if (!cookieToken || !headerToken || !constantTimeEqual(cookieToken, headerToken)) return false;
+  return constantTimeEqual(await sha256(cookieToken), session.csrf_token_hash);
+}
+
+async function recordLoginFailure(db, identifierHash) {
+  const now = Date.now();
+  const existing = await db.prepare(
+    "SELECT failed_count, window_started_at FROM login_attempts WHERE identifier_hash = ?",
+  ).bind(identifierHash).first();
+  const windowStart = existing ? Date.parse(existing.window_started_at) : 0;
+  const withinWindow = Number.isFinite(windowStart) && now - windowStart < 15 * 60 * 1000;
+  const count = (withinWindow ? Number(existing.failed_count) : 0) + 1;
+  const startedAt = withinWindow ? existing.window_started_at : new Date(now).toISOString();
+  const lockedUntil = count >= 5 ? new Date(now + 15 * 60 * 1000).toISOString() : null;
+  await db.prepare(
+    `INSERT INTO login_attempts (identifier_hash, failed_count, window_started_at, locked_until)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(identifier_hash) DO UPDATE SET
+       failed_count = excluded.failed_count,
+       window_started_at = excluded.window_started_at,
+       locked_until = excluded.locked_until`,
+  ).bind(identifierHash, count, startedAt, lockedUntil).run();
+}
+
+async function handleLogin(request, env) {
+  if (!isSameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+  let body;
+  try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+  const username = typeof body.username === "string" ? body.username.trim() : "";
+  const password = typeof body.password === "string" ? body.password : "";
+  if (username.length < 3 || username.length > 80 || !password || password.length > 256) {
+    return json({ error: "Username or password is incorrect." }, 401);
+  }
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const identifierHash = await sha256(`${username.toLowerCase()}:${ip}`);
+  const attempt = await env.DB.prepare(
+    "SELECT failed_count, window_started_at, locked_until FROM login_attempts WHERE identifier_hash = ?",
+  ).bind(identifierHash).first();
+  if (attempt?.locked_until && Date.parse(attempt.locked_until) > Date.now()) {
+    return json({ error: "Too many attempts. Please try again later." }, 429, { "retry-after": "900" });
+  }
+
+  const user = await env.DB.prepare(
+    "SELECT id, username, password_hash, role, must_change_password FROM users WHERE username = ? COLLATE NOCASE AND is_active = 1",
+  ).bind(username).first();
+
+  const valid = user ? await verifyPassword(password, user.password_hash) : false;
+  if (!valid) {
+    await recordLoginFailure(env.DB, identifierHash);
+    return json({ error: "Username or password is incorrect." }, 401);
+  }
+
+  await env.DB.prepare("DELETE FROM login_attempts WHERE identifier_hash = ?").bind(identifierHash).run();
+  const sessionId = crypto.randomUUID();
+  const sessionToken = randomToken();
+  const csrfToken = randomToken();
+  const expiresAt = new Date(Date.now() + SESSION_SECONDS * 1000).toISOString();
+  await env.DB.prepare(
+    "INSERT INTO sessions (id, user_id, token_hash, csrf_token_hash, expires_at) VALUES (?, ?, ?, ?, ?)",
+  ).bind(sessionId, user.id, await sha256(sessionToken), await sha256(csrfToken), expiresAt).run();
+
+  const headers = new Headers();
+  headers.append("Set-Cookie", cookie(SESSION_COOKIE, sessionToken, { httpOnly: true, maxAge: SESSION_SECONDS }));
+  headers.append("Set-Cookie", cookie(CSRF_COOKIE, csrfToken, { maxAge: SESSION_SECONDS }));
+  return json({
+    user: { id: user.id, username: user.username, role: user.role, mustChangePassword: Boolean(user.must_change_password) },
+    csrfToken,
+  }, 200, Object.fromEntries(headers.entries()));
+}
+
+async function handleMe(request, env) {
+  const session = await getSession(request, env.DB);
+  if (!session) return json({ user: null }, 401);
+  return json({
+    user: {
+      id: session.user_id,
+      username: session.username,
+      role: session.role,
+      mustChangePassword: Boolean(session.must_change_password),
+    },
+  });
+}
+
+async function handleLogout(request, env) {
+  if (!isSameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+  const session = await getSession(request, env.DB);
+  if (session) {
+    if (!(await requireCsrf(request, session))) return json({ error: "Security token check failed." }, 403);
+    await env.DB.prepare("UPDATE sessions SET revoked_at = ? WHERE id = ?")
+      .bind(new Date().toISOString(), session.session_id).run();
+  }
+  const headers = new Headers();
+  headers.append("Set-Cookie", clearCookie(SESSION_COOKIE, true));
+  headers.append("Set-Cookie", clearCookie(CSRF_COOKIE));
+  return json({ success: true }, 200, Object.fromEntries(headers.entries()));
+}
+
+async function handleChangePassword(request, env) {
+  if (!isSameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+  const session = await getSession(request, env.DB);
+  if (!session) return json({ error: "Authentication required." }, 401);
+  if (!(await requireCsrf(request, session))) return json({ error: "Security token check failed." }, 403);
+
+  let body;
+  try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+  const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
+  const newPassword = typeof body.newPassword === "string" ? body.newPassword : "";
+  if (newPassword.length < 12 || newPassword.length > 256) {
+    return json({ error: "New password must be at least 12 characters." }, 400);
+  }
+  const user = await env.DB.prepare("SELECT password_hash FROM users WHERE id = ? AND is_active = 1")
+    .bind(session.user_id).first();
+  if (!user || !(await verifyPassword(currentPassword, user.password_hash))) {
+    return json({ error: "Current password is incorrect." }, 400);
+  }
+
+  const passwordHash = await hashPassword(newPassword);
+  await env.DB.batch([
+    env.DB.prepare("UPDATE users SET password_hash = ?, must_change_password = 0, updated_at = ? WHERE id = ?")
+      .bind(passwordHash, new Date().toISOString(), session.user_id),
+    env.DB.prepare("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND id <> ? AND revoked_at IS NULL")
+      .bind(new Date().toISOString(), session.user_id, session.session_id),
+  ]);
+  return json({ success: true, message: "Password updated." });
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) {
+      return json({ error: "Not found." }, 404);
+    }
+    if (!env.DB) return json({ error: "Database is not configured." }, 503);
+
+    try {
+      if (request.method === "GET" && url.pathname === "/api/health") {
+        await env.DB.prepare("SELECT 1").first();
+        return json({ status: "ok", service: "kprv-school-portal-api" });
+      }
+      if (request.method === "POST" && url.pathname === "/api/auth/login") return await handleLogin(request, env);
+      if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
+      if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
+      if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
+      return json({ error: "Not found." }, 404);
+    } catch {
+      return json({ error: "A server error occurred. Please try again." }, 500);
+    }
+  },
+};
