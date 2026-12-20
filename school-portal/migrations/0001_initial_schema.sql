@@ -2,8 +2,6 @@
 -- No real student or parent data belongs in this migration.
 -- Attendance is intentionally excluded from the system.
 
-PRAGMA foreign_keys = ON;
-
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   username TEXT NOT NULL COLLATE NOCASE UNIQUE,
