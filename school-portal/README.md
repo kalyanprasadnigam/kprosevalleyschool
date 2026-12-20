@@ -1,0 +1,52 @@
+# K.P. Rose Valley School Portal API
+
+This folder contains the first backend foundation for the school portal. It is a separate Cloudflare Worker API using Cloudflare D1 (SQLite).
+
+## Current scope
+
+- Password verification using PBKDF2-SHA-256.
+- Role-aware login identity (admin, teacher, student, parent).
+- Secure, HttpOnly session cookie and a separate CSRF token cookie.
+- Same-origin checks on state-changing requests.
+- Session expiry and logout/revocation.
+- Login-attempt throttling stored as hashed identifiers.
+- Forced password-change flag support.
+- Initial D1 schema for students, guardians, teachers, class/sections, fees, payment records, Excel import batches/rows, sessions and audit logs.
+
+Attendance is intentionally not part of this schema.
+
+## Not ready for production
+
+This is an initial development foundation, not a complete school portal. Student/parent/admin management routes, Excel parsing and preview/commit, fee workflows, payment gateway integration, account bootstrap, backups, automated tests and deployment configuration still need to be completed and reviewed.
+
+Do not upload real student records or use real parent credentials during development. No default admin account or password is created by the migration.
+
+## Local setup
+
+1. Install Node.js LTS.
+2. Copy wrangler.toml.example to wrangler.toml.
+3. Create a Cloudflare D1 database named kprv-school-portal-db and replace the example database ID in wrangler.toml.
+4. Install dependencies with npm install.
+5. Apply the migration locally with npm run db:migrate:local.
+6. Start the API locally with npm run dev.
+
+The remote migration and deploy scripts are included for later use only. Do not run them until the database, secrets, backup plan and full security tests are ready and the school owner explicitly approves deployment.
+
+## API routes currently present
+
+- GET /api/health
+- POST /api/auth/login
+- GET /api/auth/me
+- POST /api/auth/logout
+- POST /api/auth/change-password
+
+Login requires a same-origin JSON request. Authenticated state-changing requests require the CSRF token in the X-CSRF-Token header. Passwords are never stored in plaintext.
+
+## Important next steps
+
+- Add a one-time, secret-based admin bootstrap workflow (no hard-coded credentials).
+- Add role-checked admin/teacher/student/parent endpoints.
+- Add parent-to-student authorization checks on every parent data request.
+- Implement .xlsx parsing, validation, duplicate detection, preview and atomic import.
+- Implement fee creation, bulk class billing, receipts and verified payment webhooks.
+- Add automated unit/integration tests, backup/restore drills and security review.
