@@ -11,6 +11,8 @@ function json(data, status = 200, extraHeaders = {}) {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
       "referrer-policy": "same-origin",
       ...extraHeaders,
     },
@@ -110,11 +112,11 @@ function isSameOrigin(request) {
 }
 
 async function readJson(request) {
-  const length = Number(request.headers.get("Content-Length") || 0);
-  if (length > 16384) throw new Error("Request is too large.");
   const type = request.headers.get("Content-Type") || "";
   if (!type.toLowerCase().includes("application/json")) throw new Error("Expected JSON request.");
-  return request.json();
+  const raw = await request.text();
+  if (encoder.encode(raw).byteLength > 16384) throw new Error("Request is too large.");
+  return JSON.parse(raw);
 }
 
 async function getSession(request, db) {
