@@ -666,7 +666,7 @@ async function handleAdminStudentImportHistory(request, env) {
       summary,
     };
   });
-  return json({ batches, limit, offset, hasMore: batches.length === limit });
+  return json({ batches, limit, offset, hasMore });
 }
 
 function csvCell(value) {
