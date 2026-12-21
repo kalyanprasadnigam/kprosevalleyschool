@@ -263,6 +263,91 @@ async function handleChangePassword(request, env) {
   return json({ success: true, message: "Password updated." });
 }
 
+
+async function requireAdmin(request, env) {
+  const session = await getSession(request, env.DB);
+  if (!session) return { error: json({ error: "Authentication required." }, 401) };
+  if (session.role !== "admin") return { error: json({ error: "Administrator access required." }, 403) };
+  if (request.method !== "GET" && !(await requireCsrf(request, session))) {
+    return { error: json({ error: "Security token check failed." }, 403) };
+  }
+  return { session };
+}
+
+async function handleAdminStudents(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  if (request.method === "GET") {
+    const url = new URL(request.url);
+    const search = (url.searchParams.get("q") || "").trim().slice(0, 80);
+    const classSectionId = (url.searchParams.get("classSectionId") || "").trim().slice(0, 80);
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 50), 1), 100);
+    const offset = Math.max(Number(url.searchParams.get("offset") || 0), 0);
+    const rows = await env.DB.prepare(
+      `SELECT s.id, s.admission_number AS admissionNumber, s.full_name AS fullName,
+              s.admission_date AS admissionDate, s.is_active AS isActive,
+              cs.class_name AS className, cs.section_name AS sectionName,
+              cs.academic_year AS academicYear, s.class_section_id AS classSectionId
+       FROM students s LEFT JOIN class_sections cs ON cs.id = s.class_section_id
+       WHERE (? = '' OR s.full_name LIKE '%' || ? || '%' OR s.admission_number LIKE '%' || ? || '%')
+         AND (? = '' OR s.class_section_id = ?)
+       ORDER BY s.full_name COLLATE NOCASE LIMIT ? OFFSET ?`,
+    ).bind(search, search, search, classSectionId, classSectionId, limit, offset).all();
+    return json({ students: rows.results || [], limit, offset });
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+    const admissionNumber = typeof body.admissionNumber === "string" ? body.admissionNumber.trim() : "";
+    const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
+    const classSectionId = typeof body.classSectionId === "string" ? body.classSectionId.trim() : "";
+    const admissionDate = typeof body.admissionDate === "string" && body.admissionDate ? body.admissionDate : null;
+    if (!admissionNumber || admissionNumber.length > 40 || !fullName || fullName.length > 120 || !classSectionId) {
+      return json({ error: "Admission number, student name and class/section are required." }, 400);
+    }
+    if (admissionDate && !/^\d{4}-\d{2}-\d{2}$/.test(admissionDate)) {
+      return json({ error: "Admission date must use YYYY-MM-DD." }, 400);
+    }
+    const section = await env.DB.prepare(
+      "SELECT id FROM class_sections WHERE id = ? AND is_active = 1",
+    ).bind(classSectionId).first();
+    if (!section) return json({ error: "Selected class/section is not available." }, 400);
+    const duplicate = await env.DB.prepare(
+      "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE",
+    ).bind(admissionNumber).first();
+    if (duplicate) return json({ error: "Admission number already exists." }, 409);
+
+    const id = crypto.randomUUID();
+    const now = new Date().toISOString();
+    try {
+      await env.DB.batch([
+        env.DB.prepare(
+          "INSERT INTO students (id, admission_number, full_name, class_section_id, admission_date) VALUES (?, ?, ?, ?, ?)",
+        ).bind(id, admissionNumber, fullName, classSectionId, admissionDate),
+        env.DB.prepare(
+          "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'student.create', 'student', ?, ?)",
+        ).bind(crypto.randomUUID(), auth.session.user_id, id, JSON.stringify({ admissionNumber, classSectionId })),
+      ]);
+    } catch {
+      return json({ error: "Student could not be created. Check for duplicate admission details." }, 409);
+    }
+    return json({ success: true, student: { id, admissionNumber, fullName, classSectionId, admissionDate } }, 201);
+  }
+
+  return json({ error: "Method not allowed." }, 405, { allow: "GET, POST" });
+}
+
+async function handleAdminClassSections(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+  const rows = await env.DB.prepare(
+    "SELECT id, class_name AS className, section_name AS sectionName, academic_year AS academicYear FROM class_sections WHERE is_active = 1 ORDER BY class_name, section_name",
+  ).all();
+  return json({ classSections: rows.results || [] });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -280,6 +365,8 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
+      if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
+      if (request.method === "GET" && url.pathname === "/api/admin/class-sections") return await handleAdminClassSections(request, env);
       return json({ error: "Not found." }, 404);
     } catch {
       return json({ error: "A server error occurred. Please try again." }, 500);
