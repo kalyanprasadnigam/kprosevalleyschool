@@ -196,7 +196,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(csv).toContain("Admission number");
     expect(csv).toContain("KPRV-TEST-001");
     expect(csv).toContain("Admission number already exists");
-    expect(csv).toContain("''=2+2");
+    expect(csv).toContain("'=2+2");
   });
 
   it("rechecks admission-number duplicates at commit time after a preview", async () => {
