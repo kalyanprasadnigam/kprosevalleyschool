@@ -340,8 +340,10 @@ async function handleAdminStudents(request, env) {
        WHERE (? = '' OR s.full_name LIKE '%' || ? || '%' OR s.admission_number LIKE '%' || ? || '%')
          AND (? = '' OR s.class_section_id = ?)
        ORDER BY s.full_name COLLATE NOCASE LIMIT ? OFFSET ?`,
-    ).bind(search, search, search, classSectionId, classSectionId, limit, offset).all();
-    return json({ students: rows.results || [], limit, offset });
+    ).bind(search, search, search, classSectionId, classSectionId, limit + 1, offset).all();
+    const results = rows.results || [];
+    const hasMore = results.length > limit;
+    return json({ students: results.slice(0, limit), limit, offset, hasMore });
   }
 
   if (request.method === "POST") {
