@@ -35,6 +35,39 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--aqua);outline-offse
 @media(max-width:620px){.panel{border-radius:16px}.login{padding:21px}.tabs{width:100%}.tabs button{flex:1}}
 @media(prefers-reduced-motion:reduce){.panel,button,input,select{transition:none}button:hover,button:active{transform:none}}
 
+
+/* Portal refinement — consistent spacing, responsive controls and data readability */
+.top{min-height:76px;padding-top:17px;padding-bottom:17px}
+.top h1{font-size:clamp(20px,2.5vw,26px);letter-spacing:-.045em}
+.top small{letter-spacing:.035em}
+main{padding-bottom:48px}
+.panel{padding:clamp(17px,2.3vw,26px)}
+.panel:hover{border-color:rgba(103,157,211,.32);box-shadow:0 22px 55px rgba(23,48,79,.10),inset 0 1px rgba(255,255,255,.95)}
+h2{font-size:clamp(18px,2vw,21px)}
+label{color:#314b67}
+input,select{min-width:0}
+button:disabled{cursor:not-allowed;opacity:.55;transform:none;box-shadow:none}
+button.secondary:hover{background:#f3f7fb;border-color:rgba(80,135,190,.35)}
+.table-wrap{box-shadow:0 8px 24px rgba(23,48,79,.035)}
+tbody tr{transition:background .18s}
+tbody tr:hover{background:rgba(130,231,223,.075)}
+th{position:sticky;top:0;z-index:1}
+.notice{line-height:1.55}
+dialog{max-height:min(88vh,760px);overflow:auto;background:linear-gradient(145deg,#fff,#f7faff);color:var(--ink)}
+dialog::backdrop{background:rgba(7,24,47,.48);backdrop-filter:blur(5px)}
+dialog input,dialog select{margin-bottom:2px}
+:focus-visible{outline:3px solid rgba(53,111,196,.55);outline-offset:3px}
+@media(max-width:620px){
+ .top{align-items:flex-start}
+ .top h1{font-size:19px}
+ .row{align-items:stretch}
+ .row>button{width:100%}
+ .form-actions button{flex:1}
+ .table-wrap{border-radius:11px}
+ th,td{padding:11px 10px}
+}
+@media(prefers-reduced-motion:reduce){.panel,tbody tr,button{transition:none}.panel:hover,button:hover,button:active{transform:none}}
+
 </style></head><body>
 <header class="top"><div><strong>K.P. Rose Valley School</strong><small>Administration Portal</small></div><button id="logout" class="secondary hidden" type="button">Log out</button></header>
 <main>
