@@ -7,7 +7,9 @@
   const year = document.getElementById("currentYear");
 
   const hideLoader = () => {
-    if (loader) loader.classList.add("is-hidden");
+    if (!loader || loader.classList.contains("is-hidden")) return;
+    loader.classList.add("is-hidden");
+    loader.setAttribute("aria-hidden", "true");
   };
 
   if (document.readyState === "complete") {
@@ -20,12 +22,14 @@
 
   if (year) year.textContent = String(new Date().getFullYear());
 
-  const closeMenu = () => {
+  const closeMenu = (returnFocus = false) => {
     if (!menuToggle || !mainNav) return;
+    const wasOpen = menuToggle.getAttribute("aria-expanded") === "true";
     menuToggle.setAttribute("aria-expanded", "false");
     menuToggle.setAttribute("aria-label", "Open navigation");
     mainNav.classList.remove("is-open");
     document.body.classList.remove("menu-open");
+    if (returnFocus && wasOpen) menuToggle.focus();
   };
 
   if (menuToggle && mainNav) {
@@ -35,6 +39,10 @@
       menuToggle.setAttribute("aria-label", isOpen ? "Open navigation" : "Close navigation");
       mainNav.classList.toggle("is-open", !isOpen);
       document.body.classList.toggle("menu-open", !isOpen);
+      if (!isOpen) {
+        const firstLink = mainNav.querySelector("a");
+        if (firstLink) firstLink.focus();
+      }
     });
 
     mainNav.querySelectorAll("a").forEach((link) => {
@@ -42,11 +50,16 @@
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") closeMenu();
+      if (event.key === "Escape") closeMenu(true);
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      if (menuToggle.getAttribute("aria-expanded") !== "true") return;
+      if (!mainNav.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 680) closeMenu();
+      if (window.innerWidth > 820) closeMenu();
     });
   }
 
