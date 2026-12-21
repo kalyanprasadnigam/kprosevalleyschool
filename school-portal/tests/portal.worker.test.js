@@ -148,7 +148,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
         '<worksheet><sheetData>' +
         '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
         '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-IMPORT-001</t></is></c><c r="B2" t="inlineStr"><is><t>Preview Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
-        '<row r="3"><c r="A3" t="inlineStr"><is><t>KPRV-TEST-001</t></is></c><c r="B3" t="inlineStr"><is><t>+2+2</t></is></c><c r="C3" t="inlineStr"><is><t>Class 7</t></is></c><c r="D3" t="inlineStr"><is><t>A</t></is></c></row>' +
+        '<row r="3"><c r="A3" t="inlineStr"><is><t>KPRV-TEST-001</t></is></c><c r="B3" t="inlineStr"><is><t>Formula Test</t></is></c><c r="C3" t="inlineStr"><is><t>Class 7</t></is></c><c r="D3" t="inlineStr"><is><t>A</t></is></c></row>' +
         '</sheetData></worksheet>',
       ),
     };
@@ -171,6 +171,10 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE",
     ).bind("KPRV-IMPORT-001").first();
     expect(imported).toBeNull();
+
+    await env.DB.prepare(
+      "UPDATE import_rows SET row_data_json = json_set(row_data_json, '$.fullName', ?) WHERE batch_id = ? AND row_number = 3",
+    ).bind("=2+2", payload.batchId).run();
 
     const history = await call("/api/admin/students/import/history", {
       headers: { Cookie: authCookie },
@@ -196,7 +200,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(csv).toContain("Admission number");
     expect(csv).toContain("KPRV-TEST-001");
     expect(csv).toContain("Admission number already exists");
-    expect(csv).toContain("'+2+2");
+    expect(csv).toContain("'=2+2");
   });
 
   it("rechecks admission-number duplicates at commit time after a preview", async () => {
