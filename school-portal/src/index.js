@@ -726,7 +726,9 @@ async function handleAdminStudentImportCommit(request, env) {
   if (!batch) return json({ error: "Import preview not found." }, 404);
   const createdAt = Date.parse(batch.createdAt || "");
   const maxPreviewAgeMs = 24 * 60 * 60 * 1000;
-  if (!Number.isFinite(createdAt) || Date.now() - createdAt > maxPreviewAgeMs) {
+  const now = Date.now();
+  const futureClockSkewMs = 5 * 60 * 1000;
+  if (!Number.isFinite(createdAt) || createdAt > now + futureClockSkewMs || now - createdAt > maxPreviewAgeMs) {
     return json({ error: "This import preview has expired. Upload the Excel file again to create a fresh preview." }, 409);
   }
   if (batch.status !== "validated") {
