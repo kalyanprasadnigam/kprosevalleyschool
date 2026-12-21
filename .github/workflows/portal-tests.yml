@@ -18,8 +18,8 @@ permissions:
   contents: read
 
 jobs:
-  source-regression:
-    name: Portal source regression tests
+  portal-tests:
+    name: Portal source and Worker integration tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,5 +31,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run tests
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund
+      - name: Run source regression tests
         run: npm test
+      - name: Run Worker + local D1 integration tests
+        run: npm run test:worker
