@@ -149,3 +149,69 @@ body::before{
   transform:translateY(-160%);transition:transform .2s ease;
 }
 .skip-link:focus{transform:translateY(0);outline:3px solid #fff;outline-offset:3px}
+
+
+/* Device-tier layout: compact touch UI, balanced tablet, expanded desktop. */
+@media (min-width:1024px) and (hover:hover) and (pointer:fine){
+  .container{width:min(1240px,calc(100% - 72px))}
+  .section-space{padding-block:124px}
+  .main-nav{gap:34px}
+  .hero{min-height:700px}
+  .hero-content{max-width:1240px;width:100%;margin-inline:auto}
+  .learning-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+  .learning-card{min-height:320px;padding:34px}
+  .learning-card>a{margin:-34px -34px 26px}
+  .learning-card>a>img{height:230px}
+  .values-grid{gap:clamp(64px,8vw,120px)}
+  .admissions-panel{padding:76px clamp(56px,6vw,88px)}
+  .learning-card:hover{box-shadow:0 28px 64px rgba(12,35,68,.15),0 0 0 1px rgba(131,231,224,.16)}
+}
+@media (min-width:681px) and (max-width:1023px){
+  .container{width:calc(100% - 52px)}
+  .section-space{padding-block:88px}
+  .header-inner{height:76px}
+  .brand img{width:44px;height:44px}
+  .main-nav{gap:clamp(10px,2vw,20px)}
+  .main-nav>a{font-size:10px}
+  .hero{min-height:590px}
+  .hero h1{font-size:clamp(46px,6vw,66px)}
+  .intro-grid{grid-template-columns:minmax(0,.7fr) minmax(0,1fr);gap:28px}
+  .intro-grid>.section-kicker{grid-column:1/-1}
+  .intro-visual{grid-column:2}
+  .learning-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .learning-card{min-height:260px;padding:25px}
+  .learning-card>a{margin:-25px -25px 20px}
+  .learning-card>a>img{height:190px}
+  .values-grid{gap:34px}
+  .values-photo img{height:370px}
+  .admissions-panel{grid-template-columns:1.1fr .9fr;gap:24px;padding:42px 34px}
+  .footer-main{gap:30px}
+}
+@media (max-width:680px){
+  /* Keep touch screens calm and quick: retain all actions, reduce decoration. */
+  body::before{opacity:.07}
+  .hero::after{display:none}
+  .site-header{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .hero-image{animation:none;transform:none}
+  .button{will-change:auto;translate:none}
+  .button:hover,.button:active{transform:none}
+  .learning-card,.admissions-action{backdrop-filter:none;-webkit-backdrop-filter:none}
+  .learning-card::before,.learning-card::after,.admissions-action::before{display:none}
+  .learning-card{box-shadow:0 8px 22px rgba(12,35,68,.055)}
+  .learning-card:hover{box-shadow:0 8px 22px rgba(12,35,68,.055)}
+  .intro-visual:hover img,.values-photo:hover img{transform:none;filter:none}
+  .reveal{filter:none}
+  .section-space{padding-block:64px}
+}
+@media (max-width:380px){
+  .container{width:calc(100% - 28px)}
+  .brand{gap:8px}
+  .brand img{width:37px;height:37px}
+  .brand strong{font-size:11px}
+  .brand small{font-size:8px;letter-spacing:.08em}
+  .hero h1{font-size:40px}
+  .hero-actions{align-items:stretch;flex-direction:column;max-width:250px}
+  .hero-actions .button{width:100%}
+  .footer-main{grid-template-columns:1fr}
+  .footer-brand{grid-column:auto}
+}
