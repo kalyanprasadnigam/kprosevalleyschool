@@ -111,6 +111,18 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(response.status).toBe(403);
   });
 
+  it("rejects an incorrect CSRF token on Admin write requests", async () => {
+    const response = await call("/api/admin/class-sections", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": "incorrect-csrf-token" },
+      body: { className: "Class 8", sectionName: "A", academicYear: "2026-2027" },
+    });
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({
+      error: expect.stringContaining("Security token"),
+    });
+  });
+
   it("creates and lists class sections with a valid Admin session and CSRF token", async () => {
     const created = await call("/api/admin/class-sections", {
       method: "POST",
@@ -459,5 +471,40 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(repeated.status).toBe(409);
   });
 
+  it("rejects an expired authentication session", async () => {
+    const sessionToken = "expired-session-token-for-integration-test";
+    const csrf = "expired-session-csrf-token";
+    const digest = async (value) => {
+      const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+      let binary = "";
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return btoa(binary).replace(/=/g, "").replaceAll("+", "-").replaceAll("/", "_");
+    };
+    const admin = await env.DB.prepare("SELECT id FROM users WHERE username = ?").bind(ADMIN_USERNAME).first();
+    await env.DB.prepare(
+      "INSERT INTO sessions (id, user_id, token_hash, csrf_token_hash, expires_at) VALUES (?, ?, ?, ?, ?)",
+    ).bind(crypto.randomUUID(), admin.id, await digest(sessionToken), await digest(csrf),
+      new Date(Date.now() - 60 * 1000).toISOString()).run();
+
+    const response = await call("/api/auth/me", {
+      headers: { Cookie: `__Host-kprv_session=${sessionToken}; __Host-kprv_csrf=${csrf}` },
+    });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ user: null });
+  });
+
+  it("revokes the session on logout and rejects it afterwards", async () => {
+    const logout = await call("/api/auth/logout", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+    });
+    expect(logout.status).toBe(200);
+    expect(await logout.json()).toMatchObject({ success: true });
+    expect(logout.headers.get("Set-Cookie")).toContain("Max-Age=0");
+
+    const me = await call("/api/auth/me", { headers: { Cookie: authCookie } });
+    expect(me.status).toBe(401);
+    expect(await me.json()).toMatchObject({ user: null });
+  });
 
 });
