@@ -260,7 +260,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(batch.status).toBe("validated");
   });
 
-  it("rejects an Excel import preview older than 24 hours", async () => {
+  it("rejects expired and future-dated Excel import previews", async () => {
     const sectionsResponse = await call("/api/admin/class-sections", {
       headers: { Cookie: authCookie },
     });
