@@ -101,6 +101,14 @@ test("Adding a student returns the register to its first page", () => {
   assert.ok(adminPage.includes('await loadStudents(!id)'));
 });
 
+test("Clearing an in-flight Excel preview invalidates its response", () => {
+  assert.ok(adminPage.includes("importPreviewRequestId=0"));
+  assert.ok(adminPage.includes("const requestId=++importPreviewRequestId"));
+  assert.ok(adminPage.includes("if(requestId!==importPreviewRequestId)return"));
+  assert.ok(adminPage.includes("importPreviewRequestId++;importBatchId=\"\""));
+  assert.ok(adminPage.includes("if(requestId===importPreviewRequestId)msg(\"importMsg\""));
+});
+
 test("Student and class forms prevent duplicate submissions while saving", () => {
   assert.ok(adminPage.includes("studentSaving=false,classSaving=false"));
   assert.ok(adminPage.includes("if(studentSaving)return"));
