@@ -836,7 +836,7 @@ export default {
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
       if (url.pathname === "/api/admin/students/import/history" && request.method === "GET") return await handleAdminStudentImportHistory(request, env);
       const reportPath = url.pathname.split("/");
-      if (reportPath.length === 8 && reportPath[1] === "api" && reportPath[2] === "admin" && reportPath[3] === "students" && reportPath[4] === "import" && reportPath[6] === "errors.csv" && request.method === "GET") return await handleAdminStudentImportErrorReport(request, env, reportPath[5]);
+      if (reportPath.length === 7 && reportPath[1] === "api" && reportPath[2] === "admin" && reportPath[3] === "students" && reportPath[4] === "import" && reportPath[6] === "errors.csv" && request.method === "GET") return await handleAdminStudentImportErrorReport(request, env, reportPath[5]);
       if (url.pathname === "/api/admin/students/import/commit" && request.method === "POST") return await handleAdminStudentImportCommit(request, env);
       if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
       if (url.pathname.startsWith("/api/admin/students/")) return await handleAdminStudents(request, env);
