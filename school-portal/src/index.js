@@ -320,7 +320,6 @@ async function handleAdminStudents(request, env) {
     if (duplicate) return json({ error: "Admission number already exists." }, 409);
 
     const id = crypto.randomUUID();
-    const now = new Date().toISOString();
     try {
       await env.DB.batch([
         env.DB.prepare(
@@ -357,7 +356,7 @@ async function handleAdminClassSections(request, env) {
     const sectionName = typeof body.sectionName === "string" ? body.sectionName.trim() : "";
     const academicYear = typeof body.academicYear === "string" ? body.academicYear.trim() : "";
     if (!className || className.length > 40 || !sectionName || sectionName.length > 20 ||
-        !/^\\d{4}-\\d{4}$/.test(academicYear)) {
+        !/^\d{4}-\d{4}$/.test(academicYear)) {
       return json({ error: "Class, section and academic year (YYYY-YYYY) are required." }, 400);
     }
     const id = crypto.randomUUID();
