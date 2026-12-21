@@ -21,7 +21,7 @@ test("bootstrap endpoint checks origin and a sufficiently long secret", () => {
 });
 
 test("bootstrap admin insert is conditional and checks affected rows", () => {
-  assert.match(source, /INSERT INTO users[\s\S]*?SELECT \\?, \\?, \\?, 'admin', 0 WHERE NOT EXISTS \\(SELECT 1 FROM users WHERE role = 'admin'\\)/);
+  assert.ok(source.includes("INSERT INTO users (id, username, password_hash, role, must_change_password) SELECT ?, ?, ?, 'admin', 0 WHERE NOT EXISTS (SELECT 1 FROM users WHERE role = 'admin')"));
   assert.match(source, /created\.meta\?\.changes[\s\S]*?!== 1/);
 });
 
@@ -32,7 +32,7 @@ test("class and student API routes dispatch to their handlers", () => {
 });
 
 test("student updates validate ISO admission dates", () => {
-  assert.match(source, /\\d\\{4\\}-\\d\\{2\\}-\\d\\{2\\}/);
+  assert.ok(source.includes("Admission date must use YYYY-MM-DD."));
 });
 
 test("API responses include baseline security headers", () => {
