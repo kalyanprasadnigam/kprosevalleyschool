@@ -32,8 +32,7 @@ test("class and student API routes dispatch to their handlers", () => {
 });
 
 test("student updates validate ISO admission dates", () => {
-  assert.match(source, /!\^?\//); // Guard against accidental empty source.
-  assert.match(source, /admissionDate[\s\S]*?\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$/);
+  assert.ok(source.includes(String.raw`if (admissionDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(admissionDate))`));
 });
 
 test("API responses include baseline security headers", () => {
