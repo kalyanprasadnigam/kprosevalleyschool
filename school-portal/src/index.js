@@ -378,7 +378,7 @@ async function handleAdminStudents(request, env) {
   }
 
   if (request.method === "PATCH") {
-    const match = new URL(request.url).pathname.match(/^\\/api\\/admin\\/students\\/([A-Za-z0-9-]{36})$/);
+    const match = new URL(request.url).pathname.match(/^\/api\/admin\/students\/([A-Za-z0-9-]{36})$/);
     if (!match) return json({ error: "Student not found." }, 404);
     let body;
     try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
