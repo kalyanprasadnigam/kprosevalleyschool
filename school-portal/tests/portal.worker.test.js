@@ -265,13 +265,6 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       headers: { Cookie: authCookie },
 
     await env.DB.prepare(
-      "UPDATE import_batches SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+1 hour') WHERE id = ?",
-    ).bind(preview.batchId).run();
-    const futureResponse = await call("/api/admin/students/import/commit", {
-      method: "POST",
-      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
-      body: { batchId: preview.batchId },
-    });
     expect(futureResponse.status).toBe(409);
     expect(await futureResponse.json()).toMatchObject({ error: expect.stringContaining("expired") });
     });
@@ -322,6 +315,17 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       "SELECT status FROM import_batches WHERE id = ?",
     ).bind(preview.batchId).first();
     expect(batch.status).toBe("validated");
+
+    await env.DB.prepare(
+      "UPDATE import_batches SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+1 hour') WHERE id = ?",
+    ).bind(preview.batchId).run();
+    const futureResponse = await call("/api/admin/students/import/commit", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { batchId: preview.batchId },
+    });
+    expect(futureResponse.status).toBe(409);
+    expect(await futureResponse.json()).toMatchObject({ error: expect.stringContaining("expired") });
   });
 
   it("keeps import history, CSV reports and commits private to the creating Admin", async () => {
