@@ -364,3 +364,21 @@ body::before{
 @media(prefers-reduced-motion:reduce){
   .site-loader,.loader-mark,.loader-track span,.main-nav,.menu-toggle span{animation:none!important;transition:none!important}
 }
+
+
+/* Final responsive polish: prevent footer overflow and preserve clear focus. */
+.footer-main>*,.footer-contact{min-width:0}
+.footer-contact p,.footer-contact>a{overflow-wrap:anywhere}
+.footer-bottom{flex-wrap:wrap;row-gap:8px;padding-block:12px}
+@media (min-width:681px) and (max-width:1023px){
+  .footer-main{grid-template-columns:1.15fr 1fr .9fr;gap:22px}
+  .footer-bottom{font-size:10px}
+}
+@media (max-width:680px){
+  .footer-bottom{align-items:flex-start;justify-content:space-between}
+  .footer-bottom>*{max-width:100%}
+}
+@media (max-width:380px){
+  .footer-bottom{flex-direction:column;gap:7px}
+}
+a:focus-visible,button:focus-visible{outline-offset:4px}
