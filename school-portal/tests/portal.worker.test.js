@@ -263,6 +263,17 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
   it("rejects expired and future-dated Excel import previews", async () => {
     const sectionsResponse = await call("/api/admin/class-sections", {
       headers: { Cookie: authCookie },
+
+    await env.DB.prepare(
+      "UPDATE import_batches SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '+1 hour') WHERE id = ?",
+    ).bind(preview.batchId).run();
+    const futureResponse = await call("/api/admin/students/import/commit", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { batchId: preview.batchId },
+    });
+    expect(futureResponse.status).toBe(409);
+    expect(await futureResponse.json()).toMatchObject({ error: expect.stringContaining("expired") });
     });
     const sections = (await sectionsResponse.json()).classSections;
     const section = sections.find((item) => item.className === "Class 7" && item.sectionName === "A");
