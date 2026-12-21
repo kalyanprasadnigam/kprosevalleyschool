@@ -67,6 +67,9 @@ test("Admin dashboard exposes an Excel import tab and preview table", () => {
   assert.ok(adminPage.includes('id="importFile"'));
   assert.ok(adminPage.includes('id="importRows"'));
   assert.ok(adminPage.includes('Upload & preview'));
+  assert.ok(adminPage.includes('id="importHistoryRows"'));
+  assert.ok(adminPage.includes('loadImportHistory()'));
+  assert.ok(adminPage.includes('errors.csv'));
 });
 
 test("Admin dashboard sends XLSX as FormData and only enables commit for valid rows", () => {
