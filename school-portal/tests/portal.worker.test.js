@@ -256,6 +256,59 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(batch.status).toBe("validated");
   });
 
+  it("rejects an Excel import preview older than 24 hours", async () => {
+    const sectionsResponse = await call("/api/admin/class-sections", {
+      headers: { Cookie: authCookie },
+    });
+    const sections = (await sectionsResponse.json()).classSections;
+    const section = sections.find((item) => item.className === "Class 7" && item.sectionName === "A");
+    expect(section).toBeDefined();
+
+    const workbookFiles = {
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/worksheets/sheet1.xml": strToU8(
+        '<worksheet><sheetData>' +
+        '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
+        '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-EXPIRED-001</t></is></c><c r="B2" t="inlineStr"><is><t>Expired Preview Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
+        '</sheetData></worksheet>',
+      ),
+    };
+    const form = new FormData();
+    form.set("file", new File([zipSync(workbookFiles)], "expired-preview.xlsx", {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }));
+    const previewResponse = await exports.default.fetch(new Request(`${BASE}/api/admin/students/import/preview`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: form,
+    }));
+    expect(previewResponse.status).toBe(200);
+    const preview = await previewResponse.json();
+
+    await env.DB.prepare(
+      "UPDATE import_batches SET created_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-25 hours') WHERE id = ?",
+    ).bind(preview.batchId).run();
+
+    const committed = await call("/api/admin/students/import/commit", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { batchId: preview.batchId },
+    });
+    expect(committed.status).toBe(409);
+    expect(await committed.json()).toMatchObject({
+      error: expect.stringContaining("expired"),
+    });
+
+    const student = await env.DB.prepare(
+      "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE",
+    ).bind("KPRV-EXPIRED-001").first();
+    expect(student).toBeNull();
+    const batch = await env.DB.prepare(
+      "SELECT status FROM import_batches WHERE id = ?",
+    ).bind(preview.batchId).first();
+    expect(batch.status).toBe("validated");
+  });
+
   it("commits a valid XLSX preview once and prevents a second import", async () => {
     const workbookFiles = {
       "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
