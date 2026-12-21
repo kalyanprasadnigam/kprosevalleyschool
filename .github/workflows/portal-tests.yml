@@ -1,0 +1,35 @@
+name: School portal tests
+
+on:
+  push:
+    branches:
+      - website-premium-upgrade
+    paths:
+      - "school-portal/**"
+      - ".github/workflows/portal-tests.yml"
+  pull_request:
+    branches:
+      - website-premium-upgrade
+    paths:
+      - "school-portal/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-regression:
+    name: Portal source regression tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: school-portal
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run tests
+        run: npm test
