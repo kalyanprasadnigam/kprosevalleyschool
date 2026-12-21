@@ -59,3 +59,18 @@ test("class section archive is blocked while active students remain", () => {
 test("class section changes are recorded in audit log", () => {
   assert.match(source, /'class_section\.update', 'class_section'/);
 });
+
+const adminPage = await readFile(new URL("../admin.html", import.meta.url), "utf8");
+
+test("Admin dashboard exposes an Excel import tab and preview table", () => {
+  assert.match(adminPage, /data-tab="import">Excel Import/);
+  assert.match(adminPage, /id="importFile" type="file" accept="\.xlsx/);
+  assert.match(adminPage, /id="importRows"/);
+  assert.match(adminPage, /Upload & preview/);
+});
+
+test("Admin dashboard sends XLSX as FormData and only enables commit for valid rows", () => {
+  assert.match(adminPage, /form\.append\("file",file\)/);
+  assert.match(adminPage, /importPreview\.summary\.invalidRows===0/);
+  assert.match(adminPage, /\/admin\/students\/import\/commit/);
+});
