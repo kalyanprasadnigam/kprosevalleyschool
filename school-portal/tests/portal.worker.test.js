@@ -173,4 +173,53 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(imported).toBeNull();
   });
 
+  it("commits a valid XLSX preview once and prevents a second import", async () => {
+    const workbookFiles = {
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/worksheets/sheet1.xml": strToU8(
+        '<worksheet><sheetData>' +
+        '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
+        '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-IMPORT-COMMIT-001</t></is></c><c r="B2" t="inlineStr"><is><t>Commit Test Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
+        '</sheetData></worksheet>',
+      ),
+    };
+    const form = new FormData();
+    form.set("file", new File([zipSync(workbookFiles)], "commit-test.xlsx", {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }));
+    const previewResponse = await exports.default.fetch(new Request(`${BASE}/api/admin/students/import/preview`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: form,
+    }));
+    expect(previewResponse.status).toBe(200);
+    const preview = await previewResponse.json();
+    expect(preview.summary).toEqual({ totalRows: 1, validRows: 1, invalidRows: 0 });
+
+    const commitHeaders = { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken };
+    const committed = await call("/api/admin/students/import/commit", {
+      method: "POST",
+      headers: commitHeaders,
+      body: { batchId: preview.batchId },
+    });
+    expect(committed.status).toBe(200);
+    expect(await committed.json()).toMatchObject({ success: true, importedCount: 1 });
+
+    const student = await env.DB.prepare(
+      "SELECT admission_number, full_name FROM students WHERE admission_number = ? COLLATE NOCASE",
+    ).bind("KPRV-IMPORT-COMMIT-001").first();
+    expect(student).toMatchObject({
+      admission_number: "KPRV-IMPORT-COMMIT-001",
+      full_name: "Commit Test Student",
+    });
+
+    const repeated = await call("/api/admin/students/import/commit", {
+      method: "POST",
+      headers: commitHeaders,
+      body: { batchId: preview.batchId },
+    });
+    expect(repeated.status).toBe(409);
+  });
+
+
 });
