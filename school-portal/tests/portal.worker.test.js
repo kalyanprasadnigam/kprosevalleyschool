@@ -313,6 +313,72 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(batch.status).toBe("validated");
   });
 
+  it("keeps import history, CSV reports and commits private to the creating Admin", async () => {
+    const workbookFiles = {
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/worksheets/sheet1.xml": strToU8(
+        '<worksheet><sheetData>' +
+        '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
+        '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-OWNER-PRIVATE-001</t></is></c><c r="B2" t="inlineStr"><is><t>Private Import Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
+        '</sheetData></worksheet>',
+      ),
+    };
+    const form = new FormData();
+    form.set("file", new File([zipSync(workbookFiles)], "private-import.xlsx", {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }));
+    const previewResponse = await exports.default.fetch(new Request(`${BASE}/api/admin/students/import/preview`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: form,
+    }));
+    expect(previewResponse.status).toBe(200);
+    const preview = await previewResponse.json();
+
+    const otherAdminId = crypto.randomUUID();
+    const otherSessionToken = "other-admin-session-token-for-isolation-test";
+    const otherCsrfToken = "other-admin-csrf-token-for-isolation-test";
+    const digest = async (value) => {
+      const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
+      let binary = "";
+      for (const byte of bytes) binary += String.fromCharCode(byte);
+      return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+    };
+    await env.DB.prepare(
+      "INSERT INTO users (id, username, password_hash, role, is_active, must_change_password) VALUES (?, ?, ?, 'admin', 1, 0)",
+    ).bind(otherAdminId, "second-integration-admin", "test-only-password-hash").run();
+    await env.DB.prepare(
+      "INSERT INTO sessions (id, user_id, token_hash, csrf_token_hash, expires_at) VALUES (?, ?, ?, ?, ?)",
+    ).bind(crypto.randomUUID(), otherAdminId, await digest(otherSessionToken), await digest(otherCsrfToken),
+      new Date(Date.now() + 60 * 60 * 1000).toISOString()).run();
+    const otherCookie = `__Host-kprv_session=${otherSessionToken}; __Host-kprv_csrf=${otherCsrfToken}`;
+
+    const history = await call("/api/admin/students/import/history", {
+      headers: { Cookie: otherCookie },
+    });
+    expect(history.status).toBe(200);
+    expect((await history.json()).batches).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ id: preview.batchId })]),
+    );
+
+    const report = await exports.default.fetch(new Request(
+      `${BASE}/api/admin/students/import/${preview.batchId}/errors.csv`,
+      { headers: { Cookie: otherCookie } },
+    ));
+    expect(report.status).toBe(404);
+
+    const commit = await call("/api/admin/students/import/commit", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: otherCookie, "X-CSRF-Token": otherCsrfToken },
+      body: { batchId: preview.batchId },
+    });
+    expect(commit.status).toBe(404);
+    const student = await env.DB.prepare(
+      "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE",
+    ).bind("KPRV-OWNER-PRIVATE-001").first();
+    expect(student).toBeNull();
+  });
+
   it("commits a valid XLSX preview once and prevents a second import", async () => {
     const workbookFiles = {
       "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
