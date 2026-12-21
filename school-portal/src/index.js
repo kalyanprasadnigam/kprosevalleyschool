@@ -568,7 +568,6 @@ async function handleAdminStudentImportPreview(request, env) {
   ]));
   const seen = new Set();
   const previewRows = [];
-  const storedRows = [];
 
   for (const row of parsed.slice(1)) {
     const cell = (index) => index < 0 ? "" : String(row.cells[index] ?? "").trim();
@@ -605,9 +604,6 @@ async function handleAdminStudentImportPreview(request, env) {
     }
     const data = { admissionNumber, fullName, className, sectionName, classSectionId: classSection?.id || null, admissionDate };
     const status = errors.length ? "invalid" : "valid";
-    storedRows.push(env.DB.prepare(
-      "INSERT INTO import_rows (id, batch_id, row_number, row_data_json, validation_errors_json, status) VALUES (?, ?, ?, ?, ?, ?)",
-    ).bind(crypto.randomUUID(), "BATCH_PLACEHOLDER", row.rowNumber, JSON.stringify(data), JSON.stringify(errors), status));
     previewRows.push({ rowNumber: row.rowNumber, ...data, errors, status });
   }
 
@@ -620,23 +616,16 @@ async function handleAdminStudentImportPreview(request, env) {
   const batchStatus = invalidCount === 0 ? "validated" : "uploaded";
   const summary = { totalRows: previewRows.length, validRows: validCount, invalidRows: invalidCount };
   try {
-    const statements = [
-      env.DB.prepare(
-        "INSERT INTO import_batches (id, original_file_name, file_sha256, status, summary_json, created_by) VALUES (?, ?, ?, ?, ?, ?)",
-      ).bind(batchId, fileName, fileHash, batchStatus, JSON.stringify(summary), auth.session.user_id),
-      ...storedRows.map((statement) => {
-        const values = statement;
-        return values;
-      }),
-    ];
-    // Rebuild row statements with the final batch identifier.
+    const batchStatement = env.DB.prepare(
+      "INSERT INTO import_batches (id, original_file_name, file_sha256, status, summary_json, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+    ).bind(batchId, fileName, fileHash, batchStatus, JSON.stringify(summary), auth.session.user_id);
     const rowStatements = previewRows.map((row) => env.DB.prepare(
       "INSERT INTO import_rows (id, batch_id, row_number, row_data_json, validation_errors_json, status) VALUES (?, ?, ?, ?, ?, ?)",
     ).bind(crypto.randomUUID(), batchId, row.rowNumber,
       JSON.stringify({ admissionNumber: row.admissionNumber, fullName: row.fullName, className: row.className,
         sectionName: row.sectionName, classSectionId: row.classSectionId, admissionDate: row.admissionDate }),
       JSON.stringify(row.errors), row.status));
-    await env.DB.batch([statements[0], ...rowStatements,
+    await env.DB.batch([batchStatement, ...rowStatements,
       env.DB.prepare(
         "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'student_import.preview', 'import_batch', ?, ?)",
       ).bind(crypto.randomUUID(), auth.session.user_id, batchId, JSON.stringify(summary)),
