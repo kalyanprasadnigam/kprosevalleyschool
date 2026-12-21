@@ -102,4 +102,7 @@
     });
   }
 
+
+  // Enable scroll-reveal styling only after all enhancement setup succeeds.
+  document.documentElement.classList.add("js-ready");
 })();
