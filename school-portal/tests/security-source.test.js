@@ -82,10 +82,21 @@ test("Import History UI paginates with the API offset and hasMore contract", () 
   assert.ok(adminPage.includes('id="importHistoryPrev"'));
   assert.ok(adminPage.includes('id="importHistoryNext"'));
   assert.ok(adminPage.includes('id="importHistoryPage" aria-live="polite"'));
-  assert.ok(adminPage.includes('const IMPORT_HISTORY_LIMIT=20'));
+  assert.ok(adminPage.includes('PAGE_SIZE=50,IMPORT_HISTORY_LIMIT=20'));
   assert.ok(adminPage.includes('&offset="+importHistoryOffset'));
   assert.ok(adminPage.includes('importHistoryHasMore=Boolean(d.hasMore)'));
   assert.ok(adminPage.includes('importHistoryOffset+=IMPORT_HISTORY_LIMIT'));
   assert.ok(adminPage.includes('importHistoryOffset=Math.max(0,importHistoryOffset-IMPORT_HISTORY_LIMIT)'));
   assert.ok(adminPage.includes('click",()=>loadImportHistory(true)'));
+});
+
+test("Student list ignores stale search and pagination responses", () => {
+  assert.ok(adminPage.includes("studentRequestId=0"));
+  assert.ok(adminPage.includes("const requestId=++studentRequestId"));
+  assert.ok(adminPage.includes("if(requestId!==studentRequestId)return"));
+  assert.ok(adminPage.includes("q.set(\"offset\",String(requestedPage*PAGE_SIZE))"));
+});
+
+test("Adding a student returns the register to its first page", () => {
+  assert.ok(adminPage.includes('await loadStudents(!id)'));
 });
