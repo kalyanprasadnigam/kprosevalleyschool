@@ -29,7 +29,7 @@ test("rejects XML with DTD or entity declarations", () => {
 });
 
 test("rejects non-ZIP and oversized uploads", () => {
-  assert.throws(() => parseStudentXlsx(strToU8("not an xlsx")), /supported standard/i);
+  assert.throws(() => parseStudentXlsx(new Uint8Array(22)), /supported standard/i);
   assert.throws(() => parseStudentXlsx(new Uint8Array(2 * 1024 * 1024 + 1)), /2 MB upload limit/i);
 });
 
