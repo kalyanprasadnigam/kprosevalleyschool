@@ -19,7 +19,7 @@ Attendance is intentionally not part of this schema.
 
 This is an initial development foundation, not a complete school portal. Student/parent/admin management routes, Excel parsing and preview/commit, fee workflows, payment gateway integration, account bootstrap, backups, automated tests and deployment configuration still need to be completed and reviewed.
 
-Do not upload real student records or use real parent credentials during development. No default admin account or password is created by the migration.
+Do not upload real student records or use real parent credentials during development. No default admin account or password is created by the migration. The first administrator must be created once through `/api/setup/bootstrap-admin` after setting a high-entropy `ADMIN_BOOTSTRAP_TOKEN` as a Cloudflare Worker secret. The endpoint refuses to create another admin once one exists. Remove the secret after successful setup.
 
 ## Local setup
 
@@ -27,14 +27,16 @@ Do not upload real student records or use real parent credentials during develop
 2. Copy wrangler.toml.example to wrangler.toml.
 3. Create a Cloudflare D1 database named kprv-school-portal-db and replace the example database ID in wrangler.toml.
 4. Install dependencies with npm install.
-5. Apply the migration locally with npm run db:migrate:local.
-6. Start the API locally with npm run dev.
+5. Set a temporary local `ADMIN_BOOTSTRAP_TOKEN` in the local Wrangler environment before testing the one-time setup route; never commit the token.
+6. Apply the migration locally with npm run db:migrate:local.
+7. Start the API locally with npm run dev.
 
 The remote migration and deploy scripts are included for later use only. Do not run them until the database, secrets, backup plan and full security tests are ready and the school owner explicitly approves deployment.
 
 ## API routes currently present
 
 - GET /api/health
+- POST /api/setup/bootstrap-admin (one-time; requires ADMIN_BOOTSTRAP_TOKEN Worker secret)
 - POST /api/auth/login
 - GET /api/auth/me
 - POST /api/auth/logout
