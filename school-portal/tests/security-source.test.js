@@ -21,14 +21,14 @@ test("bootstrap endpoint checks origin and a sufficiently long secret", () => {
 });
 
 test("bootstrap admin insert is conditional and checks affected rows", () => {
-  assert.match(source, /INSERT INTO users[\s\S]*?SELECT \?, \?, \?, 'admin', 0 WHERE NOT EXISTS \(SELECT 1 FROM users WHERE role = 'admin'\)/);
+  assert.match(source, /INSERT INTO users[\s\S]*?SELECT \\?, \\?, \\?, 'admin', 0 WHERE NOT EXISTS \\(SELECT 1 FROM users WHERE role = 'admin'\\)/);
   assert.match(source, /created\.meta\?\.changes[\s\S]*?!== 1/);
 });
 
 test("class and student API routes dispatch to their handlers", () => {
   assert.match(source, /url\.pathname === "\/api\/admin\/class-sections"\) return await handleAdminClassSections\(request, env\)/);
   assert.match(source, /url\.pathname === "\/api\/admin\/students"\) return await handleAdminStudents\(request, env\)/);
-  assert.match(source, /url\.pathname\.startsWith\("\/api\/admin\/students\/"\) return await handleAdminStudents\(request, env\)/);
+  assert.match(source, /url\.pathname\.startsWith\("\/api\/admin\/students\/"\)\) return await handleAdminStudents\(request, env\)/);
 });
 
 test("student updates validate ISO admission dates", () => {
