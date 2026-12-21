@@ -40,3 +40,9 @@ test("API responses include baseline security headers", () => {
     assert.ok(source.includes(`"${header}"`), `Missing security header: ${header}`);
   }
 });
+
+test("student pagination reports whether another page exists", () => {
+  assert.match(source, /limit \+ 1, offset/);
+  assert.match(source, /const hasMore = results\.length > limit/);
+  assert.match(source, /students: results\.slice\(0, limit\), limit, offset, hasMore/);
+});
