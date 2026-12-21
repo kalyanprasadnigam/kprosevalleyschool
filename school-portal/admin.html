@@ -32,7 +32,7 @@
 <dialog id="classSectionDialog" style="border:0;border-radius:15px;padding:20px;width:min(510px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="classSectionEditForm"><h2>Edit class / section</h2><input id="classSectionId" type="hidden"><div class="grid section"><div><label for="editClassName">Class name</label><input id="editClassName" maxlength="40" required></div><div><label for="editSectionName">Section</label><input id="editSectionName" maxlength="20" required></div><div class="full"><label for="editYear">Academic year</label><input id="editYear" pattern="[0-9]{4}-[0-9]{4}" required></div></div><div id="classEditMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="archiveClass" class="secondary" type="button">Archive</button><button id="cancelClassEdit" class="secondary" type="button">Cancel</button><button>Save changes</button></div></form></dialog>
 <script>
 "use strict";
-const API="/api",$=id=>document.getElementById(id);let csrf="",students=[],classes=[],timer,page=0,studentRequestId=0,studentSaving=false,classSaving=false,importBatchId="",importPreview=null,importHistoryOffset=0,importHistoryHasMore=false,importHistoryLoading=false;const PAGE_SIZE=50,IMPORT_HISTORY_LIMIT=20;
+const API="/api",$=id=>document.getElementById(id);let csrf="",students=[],classes=[],timer,page=0,studentRequestId=0,studentSaving=false,classSaving=false,importPreviewRequestId=0,importBatchId="",importPreview=null,importHistoryOffset=0,importHistoryHasMore=false,importHistoryLoading=false;const PAGE_SIZE=50,IMPORT_HISTORY_LIMIT=20;
 function msg(id,text,type){const n=$(id);n.textContent=text;n.className="notice"+(type?" "+type:"");n.classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
 function cookie(name){const p=document.cookie.split("; ").find(x=>x.startsWith(name+"="));return p?decodeURIComponent(p.slice(name.length+1)):""}
@@ -89,17 +89,18 @@ $("importHistoryPrev").addEventListener("click",()=>{if(importHistoryLoading||im
 $("importHistoryNext").addEventListener("click",()=>{if(importHistoryLoading||!importHistoryHasMore)return;importHistoryOffset+=IMPORT_HISTORY_LIMIT;loadImportHistory()});
 $("refreshImportHistory").addEventListener("click",()=>loadImportHistory(true));
 function clearImport(){
-  importBatchId="";importPreview=null;$("importForm").reset();hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");$("importRows").innerHTML="";$("commitImport").disabled=true;
+  importPreviewRequestId++;importBatchId="";importPreview=null;$("importForm").reset();hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");$("importRows").innerHTML="";$("commitImport").disabled=true;
 }
 $("clearImport").addEventListener("click",clearImport);
 $("importForm").addEventListener("submit",async e=>{
-  e.preventDefault();hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");$("commitImport").disabled=true;importBatchId="";importPreview=null;
+  e.preventDefault();const requestId=++importPreviewRequestId;hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");$("commitImport").disabled=true;importBatchId="";importPreview=null;
   const file=$("importFile").files[0];if(!file){msg("importMsg","Choose an .xlsx file first.","error");return}
   if(!/\.xlsx$/i.test(file.name)||file.size>2*1024*1024){msg("importMsg","Choose an .xlsx file smaller than 2 MB.","error");return}
   const form=new FormData();form.append("file",file);
   const button=$("previewImport");button.disabled=true;button.textContent="Checking…";
   try{
     const d=await api("/admin/students/import/preview",{method:"POST",body:form});
+    if(requestId!==importPreviewRequestId)return;
     importBatchId=d.batchId;importPreview=d;
     const s=d.summary;
     $("importSummary").textContent="Rows: "+s.totalRows+" · Valid: "+s.validRows+" · Errors: "+s.invalidRows;
@@ -109,7 +110,7 @@ $("importForm").addEventListener("submit",async e=>{
     $("commitImport").disabled=s.invalidRows!==0||s.validRows===0;
     if(s.invalidRows)msg("importMsg","Fix the listed errors in your spreadsheet, then upload it again. No students have been imported.","error");
     else msg("importMsg","Preview is valid. Review every row before confirming.","success");
-  }catch(x){msg("importMsg",x.message,"error")}
+  }catch(x){if(requestId===importPreviewRequestId)msg("importMsg",x.message,"error")}
   finally{button.disabled=false;button.textContent="Upload & preview"}
 });
 $("commitImport").addEventListener("click",async()=>{
