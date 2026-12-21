@@ -77,3 +77,15 @@ test("Admin dashboard sends XLSX as FormData and only enables commit for valid r
   assert.ok(adminPage.includes('importPreview.summary.invalidRows!==0'));
   assert.ok(adminPage.includes('/admin/students/import/commit'));
 });
+
+test("Import History UI paginates with the API offset and hasMore contract", () => {
+  assert.ok(adminPage.includes('id="importHistoryPrev"'));
+  assert.ok(adminPage.includes('id="importHistoryNext"'));
+  assert.ok(adminPage.includes('id="importHistoryPage" aria-live="polite"'));
+  assert.ok(adminPage.includes('const IMPORT_HISTORY_LIMIT=20'));
+  assert.ok(adminPage.includes('&offset="+importHistoryOffset'));
+  assert.ok(adminPage.includes('importHistoryHasMore=Boolean(d.hasMore)'));
+  assert.ok(adminPage.includes('importHistoryOffset+=IMPORT_HISTORY_LIMIT'));
+  assert.ok(adminPage.includes('importHistoryOffset=Math.max(0,importHistoryOffset-IMPORT_HISTORY_LIMIT)'));
+  assert.ok(adminPage.includes('click",()=>loadImportHistory(true)'));
+});
