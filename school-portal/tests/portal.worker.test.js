@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { applyD1Migrations } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
+import { strToU8, zipSync } from "fflate";
 
 const BASE = "https://kprv-test.example";
 const ORIGIN = BASE;
@@ -139,4 +140,37 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       classSectionId: section.id,
     });
   });
+
+  it("previews XLSX rows, flags duplicates and does not create students", async () => {
+    const workbookFiles = {
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/worksheets/sheet1.xml": strToU8(
+        '<worksheet><sheetData>' +
+        '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
+        '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-IMPORT-001</t></is></c><c r="B2" t="inlineStr"><is><t>Preview Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
+        '<row r="3"><c r="A3" t="inlineStr"><is><t>KPRV-TEST-001</t></is></c><c r="B3" t="inlineStr"><is><t>Existing Student</t></is></c><c r="C3" t="inlineStr"><is><t>Class 7</t></is></c><c r="D3" t="inlineStr"><is><t>A</t></is></c></row>' +
+        '</sheetData></worksheet>',
+      ),
+    };
+    const bytes = zipSync(workbookFiles);
+    const form = new FormData();
+    form.set("file", new File([bytes], "students.xlsx", {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }));
+    const response = await exports.default.fetch(new Request(`${BASE}/api/admin/students/import/preview`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: form,
+    }));
+    expect(response.status).toBe(200);
+    const payload = await response.json();
+    expect(payload.summary).toEqual({ totalRows: 2, validRows: 1, invalidRows: 1 });
+    expect(payload.rows[0].status).toBe("valid");
+    expect(payload.rows[1].errors).toContain("Admission number already exists in the student register.");
+    const imported = await env.DB.prepare(
+      "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE",
+    ).bind("KPRV-IMPORT-001").first();
+    expect(imported).toBeNull();
+  });
+
 });
