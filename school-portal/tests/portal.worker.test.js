@@ -78,6 +78,25 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     authCookie = `__Host-kprv_session=${sessionMatch[1]}; __Host-kprv_csrf=${csrfToken}`;
   });
 
+  it("rate-limits repeated failed login attempts for the same username and IP", async () => {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const response = await call("/api/auth/login", {
+        method: "POST",
+        headers: { Origin: ORIGIN, "CF-Connecting-IP": "192.0.2.45" },
+        body: { username: "lockout-probe", password: "Definitely-Wrong-Password-123!" },
+      });
+      expect(response.status).toBe(401);
+    }
+
+    const locked = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN, "CF-Connecting-IP": "192.0.2.45" },
+      body: { username: "lockout-probe", password: "Definitely-Wrong-Password-123!" },
+    });
+    expect(locked.status).toBe(429);
+    expect(locked.headers.get("retry-after")).toBe("900");
+  });
+
   it("rejects Admin API access without a session", async () => {
     const response = await call("/api/admin/class-sections");
     expect(response.status).toBe(401);
