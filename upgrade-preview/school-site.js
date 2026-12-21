@@ -42,6 +42,8 @@
       if (!isOpen) {
         const firstLink = mainNav.querySelector("a");
         if (firstLink) firstLink.focus();
+      } else {
+        menuToggle.focus();
       }
     });
 
