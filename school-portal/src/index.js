@@ -672,7 +672,7 @@ async function handleAdminStudentImportHistory(request, env) {
 }
 
 function csvCell(value) {
-  const safe = String(value == null ? "" : value).replace(/^[=+@-]/, "'async function handleAdminStudentImportCommit(request, env) {");
+  const safe = String(value == null ? "" : value).replace(/^[=+@-]/, "'");
   return '"' + safe.replace(/"/g, '""') + '"';
 }
 
