@@ -137,3 +137,15 @@ body::before{
 @media(prefers-reduced-motion:reduce){
   .js-ready .reveal:not(.is-visible){opacity:1;transform:none;filter:none}
 }
+
+
+/* Keyboard accessibility: provide a visible skip link on focus. */
+.skip-link{
+  position:fixed;top:12px;left:12px;z-index:2001;
+  padding:12px 18px;border-radius:8px;
+  background:var(--gold);color:var(--navy-deep);
+  font:800 13px var(--display);
+  box-shadow:0 8px 24px rgba(8,27,53,.22);
+  transform:translateY(-160%);transition:transform .2s ease;
+}
+.skip-link:focus{transform:translateY(0);outline:3px solid #fff;outline-offset:3px}
