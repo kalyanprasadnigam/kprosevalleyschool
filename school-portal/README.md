@@ -45,6 +45,7 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - POST /api/admin/class-sections (admin session + CSRF token required)
 - GET /api/admin/students (admin session required; supports q, classSectionId, limit and offset)
 - POST /api/admin/students (admin session + CSRF token required)
+- PATCH /api/admin/students/:id (admin session + CSRF token required; edit details or archive/reactivate)
 
 Login requires a same-origin JSON request. Authenticated state-changing requests require the CSRF token in the X-CSRF-Token header. Passwords are never stored in plaintext.
 
