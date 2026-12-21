@@ -636,6 +636,113 @@ async function handleAdminStudentImportPreview(request, env) {
   return json({ success: true, batchId, fileName, summary, rows: previewRows });
 }
 
+
+async function handleAdminStudentImportCommit(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  let body;
+  try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+  const batchId = typeof body.batchId === "string" ? body.batchId.trim() : "";
+  if (!/^[A-Za-z0-9-]{36}$/.test(batchId)) return json({ error: "A valid import batch ID is required." }, 400);
+
+  const batch = await env.DB.prepare(
+    "SELECT id, status, summary_json FROM import_batches WHERE id = ? AND created_by = ?",
+  ).bind(batchId, auth.session.user_id).first();
+  if (!batch) return json({ error: "Import preview not found." }, 404);
+  if (batch.status !== "validated") {
+    return json({ error: "This preview is not ready to import. Fix invalid rows and upload a fresh file." }, 409);
+  }
+
+  let summary;
+  try { summary = JSON.parse(batch.summary_json || "{}"); } catch { return json({ error: "Import preview data is invalid." }, 409); }
+  const rowsResult = await env.DB.prepare(
+    "SELECT id, row_number, row_data_json, status FROM import_rows WHERE batch_id = ? ORDER BY row_number",
+  ).bind(batchId).all();
+  const rows = rowsResult.results || [];
+  if (!rows.length || rows.length > 500 || rows.length !== Number(summary.totalRows) ||
+      rows.some((row) => row.status !== "valid")) {
+    return json({ error: "The preview is incomplete or contains invalid rows. Upload the file again." }, 409);
+  }
+
+  const seen = new Set();
+  const prepared = [];
+  for (const row of rows) {
+    let data;
+    try { data = JSON.parse(row.row_data_json); } catch { return json({ error: "A preview row is corrupted. Upload the file again." }, 409); }
+    const admissionNumber = typeof data.admissionNumber === "string" ? data.admissionNumber.trim() : "";
+    const fullName = typeof data.fullName === "string" ? data.fullName.trim() : "";
+    const classSectionId = typeof data.classSectionId === "string" ? data.classSectionId : "";
+    const admissionDate = data.admissionDate || null;
+    if (!admissionNumber || admissionNumber.length > 40 || !fullName || fullName.length > 120 ||
+        !classSectionId || (admissionDate && (!/^\d{4}-\d{2}-\d{2}$/.test(admissionDate) ||
+          Number.isNaN(Date.parse(admissionDate)) ||
+          new Date(admissionDate).toISOString().slice(0, 10) !== admissionDate))) {
+      return json({ error: `Preview row ${row.row_number} is no longer valid. Upload the file again.` }, 409);
+    }
+    const key = admissionNumber.toLowerCase();
+    if (seen.has(key)) return json({ error: "The preview contains duplicate admission numbers. Upload the file again." }, 409);
+    seen.add(key);
+
+    const section = await env.DB.prepare(
+      "SELECT id, class_name, section_name FROM class_sections WHERE id = ? AND is_active = 1",
+    ).bind(classSectionId).first();
+    if (!section || String(section.class_name).trim().toLowerCase() !== String(data.className || "").trim().toLowerCase() ||
+        String(section.section_name).trim().toLowerCase() !== String(data.sectionName || "").trim().toLowerCase()) {
+      return json({ error: `Class/section for preview row ${row.row_number} changed or is inactive. Upload the file again.` }, 409);
+    }
+    const duplicate = await env.DB.prepare(
+      "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE",
+    ).bind(admissionNumber).first();
+    if (duplicate) return json({ error: `Admission number in row ${row.row_number} now exists. Upload a fresh preview.` }, 409);
+
+    prepared.push({
+      id: crypto.randomUUID(),
+      admissionNumber,
+      fullName,
+      classSectionId,
+      admissionDate,
+    });
+  }
+
+  const statements = [
+    env.DB.prepare(
+      "UPDATE import_batches SET status = 'importing' WHERE id = ? AND created_by = ? AND status = 'validated'",
+    ).bind(batchId, auth.session.user_id),
+    ...prepared.map((student) => env.DB.prepare(
+      "INSERT INTO students (id, admission_number, full_name, class_section_id, admission_date) " +
+      "SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM import_batches WHERE id = ? AND status = 'importing')",
+    ).bind(student.id, student.admissionNumber, student.fullName, student.classSectionId, student.admissionDate, batchId)),
+    env.DB.prepare(
+      "UPDATE import_rows SET status = 'imported', student_id = (" +
+      "SELECT s.id FROM students s WHERE s.admission_number = json_extract(import_rows.row_data_json, '$.admissionNumber') COLLATE NOCASE" +
+      ") WHERE batch_id = ? AND status = 'valid' AND EXISTS (" +
+      "SELECT 1 FROM import_batches WHERE id = ? AND status = 'importing')",
+    ).bind(batchId, batchId),
+    env.DB.prepare(
+      "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) " +
+      "SELECT ?, ?, 'student_import.commit', 'import_batch', ?, ? " +
+      "WHERE EXISTS (SELECT 1 FROM import_batches WHERE id = ? AND status = 'importing')",
+    ).bind(crypto.randomUUID(), auth.session.user_id, batchId,
+      JSON.stringify({ importedCount: prepared.length }), batchId),
+    env.DB.prepare(
+      "UPDATE import_batches SET status = 'completed', completed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') " +
+      "WHERE id = ? AND status = 'importing'",
+    ).bind(batchId),
+  ];
+
+  try {
+    const results = await env.DB.batch(statements);
+    if (Number(results?.[0]?.meta?.changes || 0) !== 1) {
+      return json({ error: "This import was already completed or is no longer available." }, 409);
+    }
+  } catch {
+    return json({ error: "Import could not be completed. No partial student import was saved; create a fresh preview and try again." }, 409);
+  }
+
+  return json({ success: true, batchId, importedCount: prepared.length, message: "Student records imported successfully." });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -655,6 +762,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
+      if (url.pathname === "/api/admin/students/import/commit" && request.method === "POST") return await handleAdminStudentImportCommit(request, env);
       if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
       if (url.pathname.startsWith("/api/admin/students/")) return await handleAdminStudents(request, env);
       if (url.pathname === "/api/admin/class-sections" || url.pathname.startsWith("/api/admin/class-sections/")) return await handleAdminClassSections(request, env);
