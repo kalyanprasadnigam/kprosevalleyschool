@@ -57,3 +57,11 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 - Implement .xlsx parsing, validation, duplicate detection, preview and atomic import.
 - Implement fee creation, bulk class billing, receipts and verified payment webhooks.
 - Add automated unit/integration tests, backup/restore drills and security review.
+
+## Admin dashboard frontend
+
+The first admin interface is available at `admin.html`. It includes administrator sign-in, forced password change, student search/filter, student creation/editing/archive-reactivation, and class/section creation.
+
+The page calls the API at the same origin under `/api`. Before publishing the frontend, configure the hosting layer to route `/api/*` to this Worker on the **same HTTPS origin**. The session cookie uses the `__Host-` prefix and the browser dashboard reads only the non-HttpOnly CSRF cookie to send the required CSRF header. Do not place the Worker on a separate origin without designing and reviewing a secure same-site cookie and CORS arrangement.
+
+The dashboard has not yet been connected to a deployed Worker or a live D1 database. Use only a temporary local database and test accounts until the automated tests and security review are complete.
