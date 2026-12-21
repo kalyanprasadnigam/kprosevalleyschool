@@ -129,9 +129,10 @@ export function parseStudentXlsx(input) {
   const sheet = parseXml(files[worksheetPath], worksheetPath);
   const rowNodes = asArray(sheet.worksheet?.sheetData?.row);
   if (!rowNodes.length) fail("The first worksheet is empty.");
+  if (rowNodes.length > 10000) fail("The worksheet contains too many row entries.");
 
   const rows = [];
-  for (const rowNode of rowNodes.slice(0, 501)) {
+  for (const rowNode of rowNodes) {
     const cells = Array(64).fill("");
     for (const cell of asArray(rowNode.c)) {
       const index = columnIndex(cell["@_r"]);
@@ -147,8 +148,8 @@ export function parseStudentXlsx(input) {
     }
     if (cells.some((value) => String(value).trim() !== "")) {
       rows.push({ rowNumber: Number(rowNode["@_r"]) || rows.length + 1, cells });
+      if (rows.length > 500) fail("A maximum of 500 non-empty rows is allowed per import.");
     }
   }
-  if (rows.length > 500) fail("A maximum of 500 non-empty rows is allowed per import.");
   return rows;
 }
