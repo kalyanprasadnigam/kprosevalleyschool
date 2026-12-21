@@ -721,9 +721,14 @@ async function handleAdminStudentImportCommit(request, env) {
   if (!/^[A-Za-z0-9-]{36}$/.test(batchId)) return json({ error: "A valid import batch ID is required." }, 400);
 
   const batch = await env.DB.prepare(
-    "SELECT id, status, summary_json FROM import_batches WHERE id = ? AND created_by = ?",
+    "SELECT id, status, summary_json, created_at AS createdAt FROM import_batches WHERE id = ? AND created_by = ?",
   ).bind(batchId, auth.session.user_id).first();
   if (!batch) return json({ error: "Import preview not found." }, 404);
+  const createdAt = Date.parse(batch.createdAt || "");
+  const maxPreviewAgeMs = 24 * 60 * 60 * 1000;
+  if (!Number.isFinite(createdAt) || Date.now() - createdAt > maxPreviewAgeMs) {
+    return json({ error: "This import preview has expired. Upload the Excel file again to create a fresh preview." }, 409);
+  }
   if (batch.status !== "validated") {
     return json({ error: "This preview is not ready to import. Fix invalid rows and upload a fresh file." }, 409);
   }
