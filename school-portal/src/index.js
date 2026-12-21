@@ -652,8 +652,10 @@ async function handleAdminStudentImportHistory(request, env) {
     "(SELECT COUNT(*) FROM import_rows r WHERE r.batch_id = b.id AND r.status = 'invalid') AS invalidRows, " +
     "(SELECT COUNT(*) FROM import_rows r WHERE r.batch_id = b.id AND r.status = 'imported') AS importedRows " +
     "FROM import_batches b WHERE b.created_by = ? ORDER BY b.created_at DESC LIMIT ? OFFSET ?",
-  ).bind(auth.session.user_id, limit, offset).all();
-  const batches = (result.results || []).map((batch) => {
+  ).bind(auth.session.user_id, limit + 1, offset).all();
+  const rows = result.results || [];
+  const hasMore = rows.length > limit;
+  const batches = rows.slice(0, limit).map((batch) => {
     let summary = {};
     try { summary = JSON.parse(batch.summaryJson || "{}"); } catch {}
     return {
