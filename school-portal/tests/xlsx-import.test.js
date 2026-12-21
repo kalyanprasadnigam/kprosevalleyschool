@@ -35,5 +35,5 @@ test("rejects non-ZIP and oversized uploads", () => {
 
 test("rejects invalid shared string indexes without crashing", () => {
   const bytes = workbook('<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>99</v></c></row></sheetData></worksheet>', '<sst><si><t>Only one</t></si></sst>');
-  assert.equal(parseStudentXlsx(bytes)[0].cells[0], "");
+  assert.deepEqual(parseStudentXlsx(bytes), []);
 });
