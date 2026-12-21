@@ -39,13 +39,17 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - GET /api/auth/me
 - POST /api/auth/logout
 - POST /api/auth/change-password
+- GET /api/admin/class-sections (admin session required)
+- POST /api/admin/class-sections (admin session + CSRF token required)
+- GET /api/admin/students (admin session required; supports q, classSectionId, limit and offset)
+- POST /api/admin/students (admin session + CSRF token required)
 
 Login requires a same-origin JSON request. Authenticated state-changing requests require the CSRF token in the X-CSRF-Token header. Passwords are never stored in plaintext.
 
 ## Important next steps
 
 - Add a one-time, secret-based admin bootstrap workflow (no hard-coded credentials).
-- Add role-checked admin/teacher/student/parent endpoints.
+- Extend the initial admin class/section and student list/create endpoints with edit, archive and profile workflows; then add role-checked teacher/student/parent endpoints.
 - Add parent-to-student authorization checks on every parent data request.
 - Implement .xlsx parsing, validation, duplicate detection, preview and atomic import.
 - Implement fee creation, bulk class billing, receipts and verified payment webhooks.
