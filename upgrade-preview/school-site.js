@@ -65,4 +65,41 @@
   } else {
     revealItems.forEach((item) => item.classList.add("is-visible"));
   }
+
+  // Lightweight pointer depth: no WebGL, external runtime, or touch-device overhead.
+  const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  if (!motionPreference.matches && finePointer.matches) {
+    document.querySelectorAll(".learning-card, .admissions-action").forEach((card) => {
+      card.setAttribute("data-tilt", "");
+      card.addEventListener("pointermove", (event) => {
+        const bounds = card.getBoundingClientRect();
+        const x = (event.clientX - bounds.left) / bounds.width;
+        const y = (event.clientY - bounds.top) / bounds.height;
+        card.style.setProperty("--tilt-y", `${(x - 0.5) * 4}deg`);
+        card.style.setProperty("--tilt-x", `${(0.5 - y) * 3}deg`);
+        card.style.setProperty("--spot-x", `${x * 100}%`);
+        card.style.setProperty("--spot-y", `${y * 100}%`);
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.setProperty("--tilt-x", "0deg");
+        card.style.setProperty("--tilt-y", "0deg");
+      });
+    });
+
+    document.querySelectorAll(".button").forEach((button) => {
+      button.addEventListener("pointermove", (event) => {
+        const bounds = button.getBoundingClientRect();
+        const dx = (event.clientX - bounds.left - bounds.width / 2) * 0.045;
+        const dy = (event.clientY - bounds.top - bounds.height / 2) * 0.07;
+        button.style.setProperty("--magnetic-x", `${Math.max(-3, Math.min(3, dx))}px`);
+        button.style.setProperty("--magnetic-y", `${Math.max(-4, Math.min(4, dy))}px`);
+      });
+      button.addEventListener("pointerleave", () => {
+        button.style.setProperty("--magnetic-x", "0px");
+        button.style.setProperty("--magnetic-y", "0px");
+      });
+    });
+  }
+
 })();
