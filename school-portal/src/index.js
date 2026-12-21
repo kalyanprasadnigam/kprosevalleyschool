@@ -264,6 +264,48 @@ async function handleChangePassword(request, env) {
 }
 
 
+async function handleBootstrapAdmin(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "POST" });
+  if (!isSameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+  if (typeof env.ADMIN_BOOTSTRAP_TOKEN !== "string" || env.ADMIN_BOOTSTRAP_TOKEN.length < 32) {
+    return json({ error: "Admin setup is not enabled." }, 503);
+  }
+
+  let body;
+  try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+  const suppliedToken = typeof body.setupToken === "string" ? body.setupToken : "";
+  if (!constantTimeEqual(suppliedToken, env.ADMIN_BOOTSTRAP_TOKEN)) {
+    return json({ error: "Setup authorization failed." }, 403);
+  }
+
+  const existingAdmin = await env.DB.prepare(
+    "SELECT id FROM users WHERE role = 'admin' LIMIT 1",
+  ).first();
+  if (existingAdmin) return json({ error: "Administrator setup has already been completed." }, 409);
+
+  const username = typeof body.username === "string" ? body.username.trim() : "";
+  const password = typeof body.password === "string" ? body.password : "";
+  if (!/^[a-zA-Z0-9._-]{3,40}$/.test(username) || password.length < 12 || password.length > 256) {
+    return json({ error: "Use a 3-40 character username and a password of at least 12 characters." }, 400);
+  }
+
+  const id = crypto.randomUUID();
+  const passwordHash = await hashPassword(password);
+  try {
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO users (id, username, password_hash, role, must_change_password) VALUES (?, ?, ?, 'admin', 0)",
+      ).bind(id, username, passwordHash),
+      env.DB.prepare(
+        "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, NULL, 'admin.bootstrap', 'user', ?, ?)",
+      ).bind(crypto.randomUUID(), id, JSON.stringify({ username })),
+    ]);
+  } catch {
+    return json({ error: "Administrator could not be created. The username may already be in use." }, 409);
+  }
+  return json({ success: true, message: "Administrator account created. Remove the bootstrap secret after setup." }, 201);
+}
+
 async function requireAdmin(request, env) {
   const session = await getSession(request, env.DB);
   if (!session) return { error: json({ error: "Authentication required." }, 401) };
@@ -391,6 +433,7 @@ export default {
         await env.DB.prepare("SELECT 1").first();
         return json({ status: "ok", service: "kprv-school-portal-api" });
       }
+      if (url.pathname === "/api/setup/bootstrap-admin") return await handleBootstrapAdmin(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/login") return await handleLogin(request, env);
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
