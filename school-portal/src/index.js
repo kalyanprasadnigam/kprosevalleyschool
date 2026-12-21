@@ -377,6 +377,45 @@ async function handleAdminStudents(request, env) {
     return json({ success: true, student: { id, admissionNumber, fullName, classSectionId, admissionDate } }, 201);
   }
 
+  if (request.method === "PATCH") {
+    const match = new URL(request.url).pathname.match(/^\\/api\\/admin\\/students\\/([A-Za-z0-9-]{36})$/);
+    if (!match) return json({ error: "Student not found." }, 404);
+    let body;
+    try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+    const studentId = match[1];
+    const existing = await env.DB.prepare(
+      "SELECT id, full_name, class_section_id, admission_date, is_active FROM students WHERE id = ?",
+    ).bind(studentId).first();
+    if (!existing) return json({ error: "Student not found." }, 404);
+
+    const fullName = body.fullName === undefined ? existing.full_name :
+      (typeof body.fullName === "string" ? body.fullName.trim() : "");
+    const classSectionId = body.classSectionId === undefined ? existing.class_section_id :
+      (typeof body.classSectionId === "string" ? body.classSectionId.trim() : "");
+    const admissionDate = body.admissionDate === undefined ? existing.admission_date :
+      (typeof body.admissionDate === "string" && body.admissionDate ? body.admissionDate : null);
+    const isActive = body.isActive === undefined ? existing.is_active :
+      (body.isActive === true ? 1 : body.isActive === false ? 0 : -1);
+    if (!fullName || fullName.length > 120 || !classSectionId || isActive < 0 ||
+        (admissionDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(admissionDate))) {
+      return json({ error: "Invalid student details." }, 400);
+    }
+    const section = await env.DB.prepare(
+      "SELECT id FROM class_sections WHERE id = ? AND is_active = 1",
+    ).bind(classSectionId).first();
+    if (!section) return json({ error: "Selected class/section is not available." }, 400);
+
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE students SET full_name = ?, class_section_id = ?, admission_date = ?, is_active = ?, updated_at = ? WHERE id = ?",
+      ).bind(fullName, classSectionId, admissionDate, isActive, new Date().toISOString(), studentId),
+      env.DB.prepare(
+        "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'student.update', 'student', ?, ?)",
+      ).bind(crypto.randomUUID(), auth.session.user_id, studentId, JSON.stringify({ fullName, classSectionId, isActive })),
+    ]);
+    return json({ success: true, student: { id: studentId, fullName, classSectionId, admissionDate, isActive: Boolean(isActive) } });
+  }
+
   return json({ error: "Method not allowed." }, 405, { allow: "GET, POST" });
 }
 
@@ -439,6 +478,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
       if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
+      if (url.pathname.startsWith("/api/admin/students/")) return await handleAdminStudents(request, env);
       if (request.method === "GET" && url.pathname === "/api/admin/class-sections") return await handleAdminClassSections(request, env);
       return json({ error: "Not found." }, 404);
     } catch {
