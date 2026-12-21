@@ -26,7 +26,7 @@ test("bootstrap admin insert is conditional and checks affected rows", () => {
 });
 
 test("class and student API routes dispatch to their handlers", () => {
-  assert.match(source, /url\.pathname === "\/api\/admin\/class-sections"\) return await handleAdminClassSections\(request, env\)/);
+  assert.match(source, /url\.pathname === "\/api\/admin\/class-sections" \|\| url\.pathname\.startsWith\("\/api\/admin\/class-sections\/"\)\) return await handleAdminClassSections\(request, env\)/);
   assert.match(source, /url\.pathname === "\/api\/admin\/students"\) return await handleAdminStudents\(request, env\)/);
   assert.match(source, /url\.pathname\.startsWith\("\/api\/admin\/students\/"\)\) return await handleAdminStudents\(request, env\)/);
 });
@@ -45,4 +45,17 @@ test("student pagination reports whether another page exists", () => {
   assert.match(source, /limit \+ 1, offset/);
   assert.match(source, /const hasMore = results\.length > limit/);
   assert.match(source, /students: results\.slice\(0, limit\), limit, offset, hasMore/);
+});
+
+test("class section updates are admin-only and validate fields", () => {
+  assert.match(source, /if \(request\.method === "PATCH"\)[\s\S]*?className\.length > 40[\s\S]*?sectionName\.length > 20[\s\S]*?academicYear/);
+});
+
+test("class section archive is blocked while active students remain", () => {
+  assert.match(source, /SELECT COUNT\(\*\) AS total FROM students WHERE class_section_id = \? AND is_active = 1/);
+  assert.match(source, /Move active students to another class\/section before archiving/);
+});
+
+test("class section changes are recorded in audit log", () => {
+  assert.match(source, /'class_section\.update', 'class_section'/);
 });
