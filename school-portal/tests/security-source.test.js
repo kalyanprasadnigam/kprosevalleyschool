@@ -100,3 +100,12 @@ test("Student list ignores stale search and pagination responses", () => {
 test("Adding a student returns the register to its first page", () => {
   assert.ok(adminPage.includes('await loadStudents(!id)'));
 });
+
+test("Student and class forms prevent duplicate submissions while saving", () => {
+  assert.ok(adminPage.includes("studentSaving=false,classSaving=false"));
+  assert.ok(adminPage.includes("if(studentSaving)return"));
+  assert.ok(adminPage.includes('submit.textContent="Saving…"'));
+  assert.ok(adminPage.includes("if(classSaving)return"));
+  assert.ok(adminPage.includes('submit.textContent="Adding…"'));
+  assert.ok(adminPage.includes("finally{classSaving=false"));
+});
