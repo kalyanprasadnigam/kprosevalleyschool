@@ -25,13 +25,14 @@
   <div class="row section"><div><h2>Import History</h2><p>Recent Excel uploads by this administrator.</p></div><button id="refreshImportHistory" class="secondary" type="button">Refresh history</button></div>
   <div id="importHistoryMsg" class="notice hidden" role="status"></div>
   <div class="table-wrap section"><table><thead><tr><th>File</th><th>Date</th><th>Status</th><th>Rows</th><th>Valid / Errors</th><th>Imported</th><th>Report</th></tr></thead><tbody id="importHistoryRows"><tr><td colspan="7">Open this tab to load history.</td></tr></tbody></table></div>
+  <div class="form-actions section" aria-label="Import history pages"><button id="importHistoryPrev" class="secondary" type="button" disabled>Previous</button><span id="importHistoryPage" aria-live="polite">Page 1</span><button id="importHistoryNext" class="secondary" type="button" disabled>Next</button></div>
 </section></section>
 </main>
 <dialog id="studentDialog" style="border:0;border-radius:15px;padding:20px;width:min(510px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="studentForm"><h2 id="dialogTitle">Add student</h2><input id="studentId" type="hidden"><div class="grid section"><div><label for="admission">Admission number</label><input id="admission" maxlength="40" required></div><div><label for="fullName">Full name</label><input id="fullName" maxlength="120" required></div><div class="full"><label for="studentClass">Class / Section / Year</label><select id="studentClass" required><option value="">Select class</option></select></div><div><label for="admissionDate">Admission date</label><input id="admissionDate" type="date"></div><div id="activeWrap" class="hidden"><label for="active">Record status</label><select id="active"><option value="true">Active</option><option value="false">Archived</option></select></div></div><div id="dialogMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="cancel" class="secondary" type="button">Cancel</button><button>Save student</button></div></form></dialog>
 <dialog id="classSectionDialog" style="border:0;border-radius:15px;padding:20px;width:min(510px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="classSectionEditForm"><h2>Edit class / section</h2><input id="classSectionId" type="hidden"><div class="grid section"><div><label for="editClassName">Class name</label><input id="editClassName" maxlength="40" required></div><div><label for="editSectionName">Section</label><input id="editSectionName" maxlength="20" required></div><div class="full"><label for="editYear">Academic year</label><input id="editYear" pattern="[0-9]{4}-[0-9]{4}" required></div></div><div id="classEditMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="archiveClass" class="secondary" type="button">Archive</button><button id="cancelClassEdit" class="secondary" type="button">Cancel</button><button>Save changes</button></div></form></dialog>
 <script>
 "use strict";
-const API="/api",$=id=>document.getElementById(id);let csrf="",students=[],classes=[],timer,page=0,importBatchId="",importPreview=null;const PAGE_SIZE=50;
+const API="/api",$=id=>document.getElementById(id);let csrf="",students=[],classes=[],timer,page=0,importBatchId="",importPreview=null,importHistoryOffset=0,importHistoryHasMore=false,importHistoryLoading=false;const PAGE_SIZE=50,IMPORT_HISTORY_LIMIT=20;
 function msg(id,text,type){const n=$(id);n.textContent=text;n.className="notice"+(type?" "+type:"");n.classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
 function cookie(name){const p=document.cookie.split("; ").find(x=>x.startsWith(name+"="));return p?decodeURIComponent(p.slice(name.length+1)):""}
@@ -53,21 +54,40 @@ $("cancelClassEdit").addEventListener("click",()=>$("classSectionDialog").close(
 $("classSectionEditForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("classSectionId").value;try{await api("/admin/class-sections/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({className:$("editClassName").value.trim(),sectionName:$("editSectionName").value.trim(),academicYear:$("editYear").value.trim()})});$("classSectionDialog").close();msg("classMsg","Class / section updated.","success");await loadClasses();await loadStudents(true)}catch(x){msg("classEditMsg",x.message,"error")}});
 $("archiveClass").addEventListener("click",async()=>{const id=$("classSectionId").value;if(!id||!confirm("Archive this class/section? Active students must be moved first."))return;try{await api("/admin/class-sections/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({isActive:false})});$("classSectionDialog").close();msg("classMsg","Class / section archived.","success");await loadClasses();await loadStudents(true)}catch(x){msg("classEditMsg",x.message,"error")}});
 $("classForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/admin/class-sections",{method:"POST",body:JSON.stringify({className:$("className").value.trim(),sectionName:$("sectionName").value.trim(),academicYear:$("year").value.trim()})});$("classForm").reset();msg("classMsg","Class / section added.","success");await loadClasses()}catch(x){msg("classMsg",x.message,"error")}});
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",String(t===b)));$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");if(b.dataset.tab==="import")loadImportHistory()}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",String(t===b)));$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");if(b.dataset.tab==="import")loadImportHistory(true)}));
 
-async function loadImportHistory(){
+async function loadImportHistory(reset=false){
+  if(importHistoryLoading)return;
+  if(reset)importHistoryOffset=0;
+  importHistoryLoading=true;
+  $("importHistoryPrev").disabled=true;
+  $("importHistoryNext").disabled=true;
+  $("importHistoryPage").textContent="Loading…";
   $("importHistoryRows").innerHTML='<tr><td colspan="7">Loading history…</td></tr>';hide("importHistoryMsg");
   try{
-    const d=await api("/admin/students/import/history?limit=20");
+    const d=await api("/admin/students/import/history?limit="+IMPORT_HISTORY_LIMIT+"&offset="+importHistoryOffset);
     const batches=d.batches||[];
+    importHistoryHasMore=Boolean(d.hasMore);
     $("importHistoryRows").innerHTML=batches.length?batches.map(b=>{
       const date=b.createdAt?new Date(b.createdAt).toLocaleString():"—";
       const report=b.invalidRows>0?'<a href="/api/admin/students/import/'+encodeURIComponent(b.id)+'/errors.csv">Download errors</a>':"—";
       return "<tr><td>"+esc(b.fileName)+"</td><td>"+esc(date)+"</td><td>"+esc(b.status)+"</td><td>"+esc(b.totalRows)+"</td><td>"+esc(b.validRows)+" / "+esc(b.invalidRows)+"</td><td>"+esc(b.importedRows)+"</td><td>"+report+"</td></tr>";
     }).join(""):'<tr><td colspan="7">No import history yet.</td></tr>';
-  }catch(x){$("importHistoryRows").innerHTML='<tr><td colspan="7">Unable to load history.</td></tr>';msg("importHistoryMsg",x.message,"error")}
+    $("importHistoryPage").textContent="Page "+(Math.floor(importHistoryOffset/IMPORT_HISTORY_LIMIT)+1);
+    $("importHistoryPrev").disabled=importHistoryOffset===0;
+    $("importHistoryNext").disabled=!importHistoryHasMore;
+  }catch(x){
+    importHistoryHasMore=false;
+    $("importHistoryRows").innerHTML='<tr><td colspan="7">Unable to load history.</td></tr>';
+    $("importHistoryPage").textContent="Page "+(Math.floor(importHistoryOffset/IMPORT_HISTORY_LIMIT)+1);
+    $("importHistoryPrev").disabled=importHistoryOffset===0;
+    $("importHistoryNext").disabled=true;
+    msg("importHistoryMsg",x.message,"error");
+  }finally{importHistoryLoading=false}
 }
-$("refreshImportHistory").addEventListener("click",loadImportHistory);
+$("importHistoryPrev").addEventListener("click",()=>{if(importHistoryLoading||importHistoryOffset===0)return;importHistoryOffset=Math.max(0,importHistoryOffset-IMPORT_HISTORY_LIMIT);loadImportHistory()});
+$("importHistoryNext").addEventListener("click",()=>{if(importHistoryLoading||!importHistoryHasMore)return;importHistoryOffset+=IMPORT_HISTORY_LIMIT;loadImportHistory()});
+$("refreshImportHistory").addEventListener("click",()=>loadImportHistory(true));
 function clearImport(){
   importBatchId="";importPreview=null;$("importForm").reset();hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");$("importRows").innerHTML="";$("commitImport").disabled=true;
 }
