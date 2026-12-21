@@ -342,7 +342,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value)));
       let binary = "";
       for (const byte of bytes) binary += String.fromCharCode(byte);
-      return btoa(binary).replace(/=/g, "").replace(/\+/g, "-").replace(/\\//g, "_");
+      return btoa(binary).replace(/=/g, "").replaceAll("+", "-").replaceAll("/", "_");
     };
     await env.DB.prepare(
       "INSERT INTO users (id, username, password_hash, role, is_active, must_change_password) VALUES (?, ?, ?, 'admin', 1, 0)",
