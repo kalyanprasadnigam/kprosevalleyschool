@@ -15,3 +15,77 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .admissions-action .button{width:100%;justify-content:space-between}
 @media(max-width:680px){.learning-card>a{margin:-25px -25px 22px}.learning-card>a>img{height:220px}}
 @media(prefers-reduced-motion:reduce){.button,.button::after,.learning-card>a>img{transition:none}.button:hover,.button:active,.learning-card:hover{transform:none}}
+
+
+/* KPRV Aurora Studio — shared premium visual layer */
+:root{
+  --aurora-cyan:#83e7e0;
+  --aurora-violet:#9a8cff;
+  --aurora-rose:#f1b5d5;
+  --glass-edge:rgba(255,255,255,.24);
+  --glass-surface:rgba(255,255,255,.075);
+}
+body{position:relative;isolation:isolate}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.16;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+}
+.hero{isolation:isolate}
+.hero::after{
+  content:"";position:absolute;inset:-20%;z-index:0;pointer-events:none;opacity:.62;
+  background:radial-gradient(ellipse at 74% 18%,rgba(131,231,224,.20),transparent 34%),
+             radial-gradient(ellipse at 82% 72%,rgba(154,140,255,.20),transparent 36%),
+             radial-gradient(ellipse at 28% 92%,rgba(241,181,213,.12),transparent 30%);
+  mix-blend-mode:screen;animation:auroraDrift 18s ease-in-out infinite alternate;
+}
+.hero-content,.hero-index{z-index:1}
+@keyframes auroraDrift{0%{transform:translate3d(-2%,1%,0) rotate(-2deg)}100%{transform:translate3d(2%,-1%,0) rotate(2deg)}}
+.site-header{background:rgba(251,250,247,.82);backdrop-filter:blur(22px) saturate(1.35);-webkit-backdrop-filter:blur(22px) saturate(1.35)}
+.brand img{filter:drop-shadow(0 5px 12px rgba(16,45,89,.13))}
+.button{border-radius:999px;overflow:hidden;will-change:transform}
+.button-gold{background:linear-gradient(115deg,#f6dfad 0%,#e8bd63 45%,#f7e8c8 100%);background-size:180% 100%}
+.button-gold:hover{background-position:100% 0}
+.button-glass{border-color:rgba(255,255,255,.46);background:linear-gradient(120deg,rgba(255,255,255,.13),rgba(255,255,255,.035));backdrop-filter:blur(14px)}
+.learning-card,.admissions-action,.visual-caption{
+  position:relative;isolation:isolate;overflow:hidden;
+}
+.learning-card{
+  border:1px solid rgba(16,45,89,.09);
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(247,249,252,.92));
+  box-shadow:0 12px 35px rgba(12,35,68,.045);
+  transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s,border-color .35s;
+}
+.learning-card::before,.admissions-action::before{
+  content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;opacity:0;
+  background:linear-gradient(115deg,transparent 10%,rgba(131,231,224,.22) 35%,rgba(154,140,255,.18) 55%,rgba(241,181,213,.16) 72%,transparent 90%);
+  transition:opacity .4s;
+}
+.learning-card:hover{transform:translateY(-9px) rotateX(1.2deg);border-color:rgba(154,140,255,.35);box-shadow:0 24px 55px rgba(12,35,68,.13),0 0 0 1px rgba(131,231,224,.12)}
+.learning-card:hover::before,.admissions-action:hover::before{opacity:1}
+.learning-card .card-icon{border-radius:14px;background:linear-gradient(145deg,#fff7e7,#e9f5f7);box-shadow:inset 0 1px rgba(255,255,255,.9),0 8px 18px rgba(16,45,89,.07)}
+.intro-visual img,.values-photo img{border-radius:8px;transition:transform .8s cubic-bezier(.2,.75,.25,1),filter .6s}
+.intro-visual:hover img,.values-photo:hover img{transform:scale(1.025);filter:saturate(1.08)}
+.visual-caption{border:1px solid rgba(255,255,255,.55);border-radius:12px;background:rgba(255,255,255,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.admissions-panel{isolation:isolate;background:linear-gradient(120deg,#0a1e3b 0%,#153b66 58%,#253f73 100%)}
+.admissions-panel::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 85% 12%,rgba(131,231,224,.18),transparent 34%),radial-gradient(ellipse at 12% 100%,rgba(154,140,255,.16),transparent 40%)}
+.admissions-action{border-radius:18px;background:rgba(255,255,255,.085);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px var(--glass-edge),0 20px 45px rgba(0,0,0,.12)}
+.section-kicker>span{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:50%;background:linear-gradient(135deg,rgba(232,189,99,.18),rgba(131,231,224,.18));border:1px solid rgba(181,140,73,.2)}
+.hero h1{ text-wrap:balance }
+.hero-copy,.intro-copy p,.section-heading>p{ text-wrap:pretty }
+.reveal{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.75,.25,1),filter .8s}
+.reveal:not(.is-visible){filter:blur(3px)}
+.reveal.is-visible{filter:blur(0)}
+@media(hover:hover) and (pointer:fine){
+  .learning-card[data-tilt],.admissions-action[data-tilt]{transform-style:preserve-3d;will-change:transform}
+  .learning-card[data-tilt]:hover{transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(-7px)}
+}
+@media(max-width:680px){
+  .hero::after{opacity:.42;animation:none}
+  .learning-card:hover{transform:translateY(-3px)}
+  .site-header{backdrop-filter:blur(16px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero::after{animation:none}
+  .learning-card,.intro-visual img,.values-photo img,.reveal{transition:none;filter:none}
+  .learning-card:hover,.intro-visual:hover img,.values-photo:hover img{transform:none}
+}
