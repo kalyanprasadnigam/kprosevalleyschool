@@ -215,3 +215,66 @@ body::before{
   .footer-main{grid-template-columns:1fr}
   .footer-brand{grid-column:auto}
 }
+
+
+/* Page-specific finishing: gallery, admissions, contact and about. */
+.page-gallery #school-gallery .intro-visual img{object-position:center 42%}
+.page-gallery .learning-section .learning-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.page-gallery .learning-card{padding:14px 14px 20px;border-radius:18px}
+.page-gallery .learning-card>a{margin:0 0 18px;border-radius:12px;overflow:hidden}
+.page-gallery .learning-card>a>img{width:100%;height:clamp(180px,19vw,245px)!important;object-fit:cover;transition:transform .65s cubic-bezier(.2,.75,.25,1),filter .4s}
+.page-gallery .learning-card>a:hover>img{transform:scale(1.055);filter:saturate(1.1)}
+.page-gallery .learning-card .card-number{top:24px;right:24px;z-index:2;background:rgba(8,27,53,.78);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px)}
+.page-gallery .learning-card h3{margin:0 8px;font-size:16px}
+.page-gallery .learning-card::after{display:none}
+.page-admission .values-section .learning-card{min-height:190px;padding:30px;border-radius:18px;background:linear-gradient(145deg,#fff,#f5f8fa)}
+.page-admission .values-section .learning-card h3{font-size:19px}
+.page-admission .values-section .learning-card .card-range{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:10px 14px;border:1px solid rgba(181,140,73,.25);border-radius:999px;background:#fbf5e9;color:#87652e;font:800 16px var(--display);letter-spacing:0}
+.page-admission .values-section .lead{max-width:760px;padding:16px 20px;border-left:3px solid var(--gold);border-radius:0 10px 10px 0;background:#fff;color:var(--muted);font-size:12px;line-height:1.8}
+.page-contact .learning-section .learning-card{min-height:300px;padding:30px;border-radius:18px}
+.page-contact .learning-section .learning-card .card-icon{width:54px;height:54px;border-radius:16px;font-size:24px}
+.page-contact .learning-section .learning-card h3{margin-top:22px}
+.page-contact .learning-section .learning-card p{overflow-wrap:anywhere}
+.page-contact .learning-section .learning-card .text-link{margin-top:22px}
+.page-about .values-section .value-row{padding:21px 0}
+.page-about .values-section .value-row>span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#f7f0e3}
+.page-about .values-section .value-row h3{font-size:14px}
+.page-about .values-section .value-row p{font-size:12px}
+.page-gallery .admissions-action,.page-contact .admissions-action,.page-admission .admissions-action{gap:16px}
+.page-gallery .hero-index,.page-about .hero-index,.page-admission .hero-index,.page-contact .hero-index{letter-spacing:.18em}
+@media(min-width:1024px){
+ .page-gallery .learning-section .learning-grid{gap:22px}
+ .page-contact .learning-section .learning-card{min-height:320px;padding:34px}
+ .page-admission .values-section .learning-grid{gap:22px}
+}
+@media(min-width:681px) and (max-width:1023px){
+ .page-gallery .learning-section .learning-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page-contact .learning-section .learning-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page-contact .learning-section .learning-card:last-child{grid-column:1/-1}
+}
+@media(max-width:680px){
+ .page-gallery .learning-section .learning-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .page-gallery .learning-card{padding:9px 9px 14px;border-radius:12px}
+ .page-gallery .learning-card>a{margin:0 0 12px;border-radius:9px}
+ .page-gallery .learning-card>a>img{height:clamp(112px,36vw,170px)!important}
+ .page-gallery .learning-card .card-number{top:17px;right:17px;width:27px;height:27px;font-size:9px}
+ .page-gallery .learning-card h3{font-size:12px;margin-inline:3px}
+ .page-admission .values-section .learning-card{min-height:150px;padding:20px}
+ .page-admission .values-section .learning-card h3{font-size:15px}
+ .page-admission .values-section .learning-card .card-range{font-size:14px;padding:8px 11px}
+ .page-admission .values-section .lead{font-size:11px;padding:13px 15px}
+ .page-contact .learning-section .learning-card{min-height:0;padding:22px}
+ .page-contact .learning-section .learning-card .card-icon{width:46px;height:46px;border-radius:13px}
+ .page-contact .learning-section .learning-card h3{font-size:16px;margin-top:17px}
+ .page-contact .learning-section .learning-card p{font-size:11px}
+ .page-contact .learning-section .learning-card .text-link{font-size:10px;gap:10px}
+ .page-about .values-section .value-row{padding:16px 0}
+}
+@media(max-width:380px){
+ .page-gallery .learning-section .learning-grid{gap:8px}
+ .page-gallery .learning-card h3{font-size:11px}
+ .page-contact .learning-section .learning-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+ .page-gallery .learning-card>a>img{transition:none}
+}
