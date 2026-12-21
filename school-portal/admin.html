@@ -2,6 +2,37 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a43"><title>Admin Dashboard | K.P. Rose Valley School</title>
 <style>
 :root{--navy:#102a43;--blue:#1769aa;--ink:#182b3a;--muted:#607487;--line:#dce5ec;--paper:#f3f7fa}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:white;font-weight:650}button.secondary{background:#e8eff5;color:var(--navy)}input,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:white}label{display:block;font-size:13px;font-weight:650;margin:0 0 5px}.top{background:var(--navy);color:white;padding:16px max(16px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}.top small{display:block;color:#c4d5e3}main{max-width:1120px;margin:24px auto;padding:0 16px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 8px 24px #102a4309}.login{max-width:420px;margin:8vh auto}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.full{grid-column:1/-1}.section{margin-top:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:23px;margin:0 0 4px}h2{font-size:19px;margin:0 0 8px}p{margin:4px 0;color:var(--muted)}.notice{padding:10px 12px;border-radius:9px;background:#edf4fa;color:#23465f;margin:12px 0}.notice.error{background:#fff0f0;color:#a72c35}.notice.success{background:#eaf7f0;color:#176b4a}.tabs{display:flex;gap:8px;margin:16px 0}.tabs button{background:#e5edf4;color:var(--navy)}.tabs button[aria-selected=true]{background:var(--navy);color:white}.toolbar{display:grid;grid-template-columns:1fr 240px auto;gap:9px;margin:14px 0}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:10px}table{width:100%;min-width:680px;border-collapse:collapse}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f5f8fb;color:#4c6173}.pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#eaf7f0;color:#176b4a;font-size:12px}.off{background:#f1f2f4;color:#667}.actions{display:flex;gap:8px;flex-wrap:wrap}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}@media(max-width:620px){main{margin:14px auto}.panel{padding:15px}.grid,.toolbar{grid-template-columns:1fr}.full{grid-column:auto}.top{padding:13px 15px}}
+
+/* KPRV Portal — Aurora glass dashboard */
+:root{--navy:#0d2441;--blue:#356fc4;--ink:#172b45;--muted:#64758b;--line:rgba(117,151,190,.22);--paper:#edf3fa;--aqua:#82e7df;--violet:#9a8cff;--gold:#e8bd63}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(130,231,223,.18),transparent 34%),radial-gradient(ellipse at 95% 8%,rgba(154,140,255,.16),transparent 32%),linear-gradient(145deg,#edf3fa,#f5f7fb 52%,#e9eff8);color:var(--ink)}
+.top{position:relative;overflow:hidden;background:linear-gradient(115deg,#091a31,#12375e 62%,#253d70);box-shadow:0 14px 42px rgba(10,31,57,.2)}
+.top::after{content:"";position:absolute;right:-90px;top:-150px;width:360px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(130,231,223,.2),rgba(154,140,255,.08) 48%,transparent 70%);pointer-events:none}
+.top>*{position:relative;z-index:1}
+main{max-width:1180px}
+.panel{border:1px solid rgba(255,255,255,.82);border-radius:20px;background:rgba(255,255,255,.82);backdrop-filter:blur(20px) saturate(1.18);-webkit-backdrop-filter:blur(20px) saturate(1.18);box-shadow:0 18px 48px rgba(23,48,79,.075),inset 0 1px rgba(255,255,255,.9);transition:box-shadow .3s,border-color .3s,transform .3s}
+.login{border-radius:24px;padding:28px}
+h1,h2{letter-spacing:-.035em;color:#102a43}
+button{border-radius:12px;background:linear-gradient(120deg,#245aa0,#397bd0);box-shadow:0 5px 0 rgba(20,60,110,.14),0 10px 22px rgba(39,98,166,.16);transition:transform .22s,box-shadow .22s,filter .22s}
+button:hover{transform:translateY(-2px);filter:saturate(1.12);box-shadow:0 7px 0 rgba(20,60,110,.1),0 15px 28px rgba(39,98,166,.2)}
+button:active{transform:translateY(1px) scale(.99)}
+button.secondary{background:rgba(232,239,247,.9);color:var(--navy);box-shadow:none;border:1px solid var(--line)}
+input,select{border-radius:11px;border-color:#d5e0ec;min-height:43px;transition:border-color .2s,box-shadow .2s,background .2s}
+input:focus,select:focus{outline:none;border-color:#6aa7d9;box-shadow:0 0 0 4px rgba(80,145,205,.13);background:#fff}
+.tabs{padding:5px;border:1px solid rgba(117,151,190,.18);border-radius:14px;background:rgba(232,239,247,.72);width:max-content;max-width:100%;flex-wrap:wrap}
+.tabs button{border-radius:10px;background:transparent;color:#405d7b;box-shadow:none}
+.tabs button[aria-selected=true]{background:linear-gradient(120deg,#102d52,#24558a);color:#fff;box-shadow:0 6px 15px rgba(16,45,82,.18)}
+.table-wrap{border-radius:14px;border-color:var(--line);background:rgba(255,255,255,.8)}
+th{background:linear-gradient(100deg,#edf3fa,#f7f9fc);color:#38536f}
+th,td{padding:13px}
+.pill{background:#e4f7ef;color:#176b4a;font-weight:650}
+.notice{border:1px solid rgba(68,132,193,.12);border-radius:12px;background:linear-gradient(110deg,#edf6ff,#f5f9ff)}
+.notice.success{background:linear-gradient(110deg,#eaf8f1,#f4fbf7)}
+.notice.error{background:linear-gradient(110deg,#fff0f0,#fff8f8)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+@media(max-width:620px){.panel{border-radius:16px}.login{padding:21px}.tabs{width:100%}.tabs button{flex:1}}
+@media(prefers-reduced-motion:reduce){.panel,button,input,select{transition:none}button:hover,button:active{transform:none}}
+
 </style></head><body>
 <header class="top"><div><strong>K.P. Rose Valley School</strong><small>Administration Portal</small></div><button id="logout" class="secondary hidden" type="button">Log out</button></header>
 <main>
