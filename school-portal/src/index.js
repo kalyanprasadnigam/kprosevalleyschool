@@ -342,10 +342,41 @@ async function handleAdminStudents(request, env) {
 async function handleAdminClassSections(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
-  const rows = await env.DB.prepare(
-    "SELECT id, class_name AS className, section_name AS sectionName, academic_year AS academicYear FROM class_sections WHERE is_active = 1 ORDER BY class_name, section_name",
-  ).all();
-  return json({ classSections: rows.results || [] });
+
+  if (request.method === "GET") {
+    const rows = await env.DB.prepare(
+      "SELECT id, class_name AS className, section_name AS sectionName, academic_year AS academicYear FROM class_sections WHERE is_active = 1 ORDER BY class_name, section_name",
+    ).all();
+    return json({ classSections: rows.results || [] });
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+    const className = typeof body.className === "string" ? body.className.trim() : "";
+    const sectionName = typeof body.sectionName === "string" ? body.sectionName.trim() : "";
+    const academicYear = typeof body.academicYear === "string" ? body.academicYear.trim() : "";
+    if (!className || className.length > 40 || !sectionName || sectionName.length > 20 ||
+        !/^\\d{4}-\\d{4}$/.test(academicYear)) {
+      return json({ error: "Class, section and academic year (YYYY-YYYY) are required." }, 400);
+    }
+    const id = crypto.randomUUID();
+    try {
+      await env.DB.batch([
+        env.DB.prepare(
+          "INSERT INTO class_sections (id, class_name, section_name, academic_year) VALUES (?, ?, ?, ?)",
+        ).bind(id, className, sectionName, academicYear),
+        env.DB.prepare(
+          "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'class_section.create', 'class_section', ?, ?)",
+        ).bind(crypto.randomUUID(), auth.session.user_id, id, JSON.stringify({ className, sectionName, academicYear })),
+      ]);
+    } catch {
+      return json({ error: "This class/section already exists for the academic year." }, 409);
+    }
+    return json({ success: true, classSection: { id, className, sectionName, academicYear } }, 201);
+  }
+
+  return json({ error: "Method not allowed." }, 405, { allow: "GET, POST" });
 }
 
 export default {
