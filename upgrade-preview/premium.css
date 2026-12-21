@@ -89,3 +89,7 @@ body::before{
   .learning-card,.intro-visual img,.values-photo img,.reveal{transition:none;filter:none}
   .learning-card:hover,.intro-visual:hover img,.values-photo:hover img{transform:none}
 }
+
+.button{translate:var(--magnetic-x,0px) var(--magnetic-y,0px)}
+.learning-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(260px circle at var(--spot-x,50%) var(--spot-y,50%),rgba(131,231,224,.16),transparent 70%);transition:opacity .35s}
+.learning-card:hover::after{opacity:1}
