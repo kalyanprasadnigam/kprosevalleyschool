@@ -8,9 +8,12 @@
     "db:migrations:list": "wrangler d1 migrations list kprv-school-portal-db --local",
     "db:migrate:local": "wrangler d1 migrations apply kprv-school-portal-db --local",
     "db:migrate:remote": "wrangler d1 migrations apply kprv-school-portal-db --remote",
-    "test": "node --test"
+    "test": "node --test",
+    "test:worker": "vitest run --config vitest.config.js"
   },
   "devDependencies": {
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.0.0",
+    "@cloudflare/vitest-plugin": "^1.0.0",
+    "vitest": "^4.1.0"
   }
 }
