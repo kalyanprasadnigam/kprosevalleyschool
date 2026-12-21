@@ -834,7 +834,10 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
-      if (url.pathname === "/api/admin/students/import/history" && request.method === "GET") return await handleAdminStudentImportHistory(request, env);\n      const importReportMatch = url.pathname.match(/^\\/api\\/admin\\/students\\/import\\/([A-Za-z0-9-]{36})\\/errors\\.csv$/);\n      if (importReportMatch && request.method === "GET") return await handleAdminStudentImportErrorReport(request, env, importReportMatch[1]);\n      if (url.pathname === "/api/admin/students/import/commit" && request.method === "POST") return await handleAdminStudentImportCommit(request, env);
+      if (url.pathname === "/api/admin/students/import/history" && request.method === "GET") return await handleAdminStudentImportHistory(request, env);
+      const reportPath = url.pathname.split("/");
+      if (reportPath.length === 8 && reportPath[1] === "api" && reportPath[2] === "admin" && reportPath[3] === "students" && reportPath[4] === "import" && reportPath[6] === "errors.csv" && request.method === "GET") return await handleAdminStudentImportErrorReport(request, env, reportPath[5]);
+      if (url.pathname === "/api/admin/students/import/commit" && request.method === "POST") return await handleAdminStudentImportCommit(request, env);
       if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
       if (url.pathname.startsWith("/api/admin/students/")) return await handleAdminStudents(request, env);
       if (url.pathname === "/api/admin/class-sections" || url.pathname.startsWith("/api/admin/class-sections/")) return await handleAdminClassSections(request, env);
