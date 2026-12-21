@@ -291,18 +291,20 @@ async function handleBootstrapAdmin(request, env) {
 
   const id = crypto.randomUUID();
   const passwordHash = await hashPassword(password);
+  let created;
   try {
-    await env.DB.batch([
-      env.DB.prepare(
-        "INSERT INTO users (id, username, password_hash, role, must_change_password) VALUES (?, ?, ?, 'admin', 0)",
-      ).bind(id, username, passwordHash),
-      env.DB.prepare(
-        "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, NULL, 'admin.bootstrap', 'user', ?, ?)",
-      ).bind(crypto.randomUUID(), id, JSON.stringify({ username })),
-    ]);
+    created = await env.DB.prepare(
+      "INSERT INTO users (id, username, password_hash, role, must_change_password) SELECT ?, ?, ?, 'admin', 0 WHERE NOT EXISTS (SELECT 1 FROM users WHERE role = 'admin')",
+    ).bind(id, username, passwordHash).run();
   } catch {
     return json({ error: "Administrator could not be created. The username may already be in use." }, 409);
   }
+  if (Number(created.meta?.changes || 0) !== 1) {
+    return json({ error: "Administrator setup has already been completed." }, 409);
+  }
+  await env.DB.prepare(
+    "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, NULL, 'admin.bootstrap', 'user', ?, ?)",
+  ).bind(crypto.randomUUID(), id, JSON.stringify({ username })).run();
   return json({ success: true, message: "Administrator account created. Remove the bootstrap secret after setup." }, 201);
 }
 
@@ -310,6 +312,9 @@ async function requireAdmin(request, env) {
   const session = await getSession(request, env.DB);
   if (!session) return { error: json({ error: "Authentication required." }, 401) };
   if (session.role !== "admin") return { error: json({ error: "Administrator access required." }, 403) };
+  if (session.must_change_password) {
+    return { error: json({ error: "Change your password before using administrator features." }, 403) };
+  }
   if (request.method !== "GET" && !(await requireCsrf(request, session))) {
     return { error: json({ error: "Security token check failed." }, 403) };
   }
