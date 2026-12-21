@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
+
+test("admin writes require same-origin CSRF validation", () => {
+  assert.match(source, /async function requireAdmin\(request, env\)[\s\S]*?request\.method !== "GET"[\s\S]*?requireCsrf\(request, session\)/);
+});
+
+test("admin APIs reject non-admin sessions", () => {
+  assert.match(source, /session\.role !== "admin"[\s\S]*?Administrator access required/);
+});
+
+test("admin APIs block sessions that must change password", () => {
+  assert.match(source, /session\.must_change_password[\s\S]*?Change your password before using administrator features/);
+});
+
+test("bootstrap endpoint checks origin and a sufficiently long secret", () => {
+  assert.match(source, /async function handleBootstrapAdmin[\s\S]*?isSameOrigin\(request\)[\s\S]*?ADMIN_BOOTSTRAP_TOKEN\.length < 32/);
+});
+
+test("bootstrap admin insert is conditional and checks affected rows", () => {
+  assert.match(source, /INSERT INTO users[\s\S]*?SELECT \?, \?, \?, 'admin', 0 WHERE NOT EXISTS \(SELECT 1 FROM users WHERE role = 'admin'\)/);
+  assert.match(source, /created\.meta\?\.changes[\s\S]*?!== 1/);
+});
+
+test("class and student API routes dispatch to their handlers", () => {
+  assert.match(source, /url\.pathname === "\/api\/admin\/class-sections"\) return await handleAdminClassSections\(request, env\)/);
+  assert.match(source, /url\.pathname === "\/api\/admin\/students"\) return await handleAdminStudents\(request, env\)/);
+  assert.match(source, /url\.pathname\.startsWith\("\/api\/admin\/students\/"\) return await handleAdminStudents\(request, env\)/);
+});
+
+test("student updates validate ISO admission dates", () => {
+  assert.match(source, /!\^?\//); // Guard against accidental empty source.
+  assert.match(source, /admissionDate[\s\S]*?\^\\d\{4\}-\\d\{2\}-\\d\{2\}\$/);
+});
+
+test("API responses include baseline security headers", () => {
+  for (const header of ["x-content-type-options", "x-frame-options", "content-security-policy", "referrer-policy", "cache-control"]) {
+    assert.ok(source.includes(`"${header}"`), `Missing security header: ${header}`);
+  }
+});
