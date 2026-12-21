@@ -1,3 +1,4 @@
+import { parseStudentXlsx } from "./xlsx-import.js";
 const SESSION_COOKIE = "__Host-kprv_session";
 const CSRF_COOKIE = "__Host-kprv_csrf";
 const SESSION_SECONDS = 8 * 60 * 60;
@@ -512,6 +513,140 @@ async function handleAdminClassSections(request, env) {
   return json({ error: "Method not allowed." }, 405, { allow: "GET, POST, PATCH" });
 }
 
+
+async function handleAdminStudentImportPreview(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
+    return json({ error: "Upload an .xlsx file using the file form." }, 400);
+  }
+
+  let form;
+  try { form = await request.formData(); } catch { return json({ error: "The upload form could not be read." }, 400); }
+  const file = form.get("file");
+  if (!file || typeof file.arrayBuffer !== "function" || typeof file.name !== "string") {
+    return json({ error: "Choose an Excel .xlsx file first." }, 400);
+  }
+  const fileName = file.name.trim().slice(0, 120);
+  if (!/\.xlsx$/i.test(fileName)) return json({ error: "Only .xlsx Excel files are supported." }, 415);
+  if (!Number.isFinite(file.size) || file.size < 22 || file.size > 2 * 1024 * 1024) {
+    return json({ error: "The Excel file must be smaller than 2 MB." }, 413);
+  }
+
+  let bytes;
+  let parsed;
+  try {
+    bytes = new Uint8Array(await file.arrayBuffer());
+    parsed = parseStudentXlsx(bytes);
+  } catch (error) {
+    return json({ error: error instanceof Error ? error.message : "The Excel file could not be read." }, 400);
+  }
+  if (parsed.length < 2) return json({ error: "The worksheet needs a header row and at least one student row." }, 400);
+
+  const normalizeHeader = (value) => String(value || "").trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
+  const headers = parsed[0].cells.map(normalizeHeader);
+  const findColumn = (...names) => headers.findIndex((header) => names.includes(header));
+  const columns = {
+    admissionNumber: findColumn("admission no", "admission number", "admission"),
+    fullName: findColumn("full name", "student name", "name"),
+    className: findColumn("class", "class name"),
+    sectionName: findColumn("section", "section name"),
+    admissionDate: findColumn("admission date", "date of admission"),
+  };
+  if (Object.entries(columns).some(([key, index]) => key !== "admissionDate" && index < 0)) {
+    return json({ error: "Required columns: Admission No, Full Name, Class and Section. Admission Date is optional." }, 400);
+  }
+
+  const sectionResult = await env.DB.prepare(
+    "SELECT id, class_name, section_name FROM class_sections WHERE is_active = 1",
+  ).all();
+  const sectionMap = new Map((sectionResult.results || []).map((section) => [
+    `${String(section.class_name).trim().toLowerCase()}| ${String(section.section_name).trim().toLowerCase()}`.replace("| ", "|"),
+    section,
+  ]));
+  const seen = new Set();
+  const previewRows = [];
+  const storedRows = [];
+
+  for (const row of parsed.slice(1)) {
+    const cell = (index) => index < 0 ? "" : String(row.cells[index] ?? "").trim();
+    const admissionNumber = cell(columns.admissionNumber);
+    const fullName = cell(columns.fullName);
+    const className = cell(columns.className);
+    const sectionName = cell(columns.sectionName);
+    const admissionDateRaw = cell(columns.admissionDate);
+    const errors = [];
+    if (!admissionNumber || admissionNumber.length > 40) errors.push("Admission number is required (maximum 40 characters).");
+    if (!fullName || fullName.length > 120) errors.push("Student name is required (maximum 120 characters).");
+    if (!className || !sectionName) errors.push("Class and section are required.");
+    const sectionKey = `${className.toLowerCase()}|${sectionName.toLowerCase()}`;
+    const classSection = sectionMap.get(sectionKey);
+    if (className && sectionName && !classSection) errors.push("Class/section does not exist or is inactive.");
+    const duplicateKey = admissionNumber.toLowerCase();
+    if (admissionNumber && seen.has(duplicateKey)) errors.push("Admission number is duplicated within this file.");
+    if (admissionNumber) seen.add(duplicateKey);
+    if (admissionNumber) {
+      const existing = await env.DB.prepare(
+        "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE",
+      ).bind(admissionNumber).first();
+      if (existing) errors.push("Admission number already exists in the student register.");
+    }
+    let admissionDate = null;
+    if (admissionDateRaw) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(admissionDateRaw) ||
+          Number.isNaN(Date.parse(admissionDateRaw)) ||
+          new Date(admissionDateRaw).toISOString().slice(0, 10) !== admissionDateRaw) {
+        errors.push("Admission date must use a valid YYYY-MM-DD date.");
+      } else {
+        admissionDate = admissionDateRaw;
+      }
+    }
+    const data = { admissionNumber, fullName, className, sectionName, classSectionId: classSection?.id || null, admissionDate };
+    const status = errors.length ? "invalid" : "valid";
+    storedRows.push(env.DB.prepare(
+      "INSERT INTO import_rows (id, batch_id, row_number, row_data_json, validation_errors_json, status) VALUES (?, ?, ?, ?, ?, ?)",
+    ).bind(crypto.randomUUID(), "BATCH_PLACEHOLDER", row.rowNumber, JSON.stringify(data), JSON.stringify(errors), status));
+    previewRows.push({ rowNumber: row.rowNumber, ...data, errors, status });
+  }
+
+  if (!previewRows.length) return json({ error: "No student data rows were found below the header." }, 400);
+  const validCount = previewRows.filter((row) => row.status === "valid").length;
+  const invalidCount = previewRows.length - validCount;
+  const batchId = crypto.randomUUID();
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const fileHash = toBase64Url(new Uint8Array(digest));
+  const batchStatus = invalidCount === 0 ? "validated" : "uploaded";
+  const summary = { totalRows: previewRows.length, validRows: validCount, invalidRows: invalidCount };
+  try {
+    const statements = [
+      env.DB.prepare(
+        "INSERT INTO import_batches (id, original_file_name, file_sha256, status, summary_json, created_by) VALUES (?, ?, ?, ?, ?, ?)",
+      ).bind(batchId, fileName, fileHash, batchStatus, JSON.stringify(summary), auth.session.user_id),
+      ...storedRows.map((statement) => {
+        const values = statement;
+        return values;
+      }),
+    ];
+    // Rebuild row statements with the final batch identifier.
+    const rowStatements = previewRows.map((row) => env.DB.prepare(
+      "INSERT INTO import_rows (id, batch_id, row_number, row_data_json, validation_errors_json, status) VALUES (?, ?, ?, ?, ?, ?)",
+    ).bind(crypto.randomUUID(), batchId, row.rowNumber,
+      JSON.stringify({ admissionNumber: row.admissionNumber, fullName: row.fullName, className: row.className,
+        sectionName: row.sectionName, classSectionId: row.classSectionId, admissionDate: row.admissionDate }),
+      JSON.stringify(row.errors), row.status));
+    await env.DB.batch([statements[0], ...rowStatements,
+      env.DB.prepare(
+        "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'student_import.preview', 'import_batch', ?, ?)",
+      ).bind(crypto.randomUUID(), auth.session.user_id, batchId, JSON.stringify(summary)),
+    ]);
+  } catch {
+    return json({ error: "The import preview could not be saved. Please try the file again." }, 500);
+  }
+  return json({ success: true, batchId, fileName, summary, rows: previewRows });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -530,6 +665,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
+      if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
       if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
       if (url.pathname.startsWith("/api/admin/students/")) return await handleAdminStudents(request, env);
       if (url.pathname === "/api/admin/class-sections" || url.pathname.startsWith("/api/admin/class-sections/")) return await handleAdminClassSections(request, env);
