@@ -171,6 +171,31 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE",
     ).bind("KPRV-IMPORT-001").first();
     expect(imported).toBeNull();
+
+    const history = await call("/api/admin/students/import/history", {
+      headers: { Cookie: authCookie },
+    });
+    expect(history.status).toBe(200);
+    const historyPayload = await history.json();
+    expect(historyPayload.batches).toEqual(
+      expect.arrayContaining([expect.objectContaining({
+        id: payload.batchId,
+        fileName: "students.xlsx",
+        status: "uploaded",
+        invalidRows: 1,
+      })]),
+    );
+
+    const report = await exports.default.fetch(new Request(
+      BASE + "/api/admin/students/import/" + payload.batchId + "/errors.csv",
+      { headers: { Cookie: authCookie } },
+    ));
+    expect(report.status).toBe(200);
+    expect(report.headers.get("content-type")).toContain("text/csv");
+    const csv = await report.text();
+    expect(csv).toContain("Admission number");
+    expect(csv).toContain("KPRV-TEST-001");
+    expect(csv).toContain("Admission number already exists");
   });
 
   it("commits a valid XLSX preview once and prevents a second import", async () => {
