@@ -397,7 +397,7 @@ async function handleAdminStudents(request, env) {
     const isActive = body.isActive === undefined ? existing.is_active :
       (body.isActive === true ? 1 : body.isActive === false ? 0 : -1);
     if (!fullName || fullName.length > 120 || !classSectionId || isActive < 0 ||
-        (admissionDate && !/^\\d{4}-\\d{2}-\\d{2}$/.test(admissionDate))) {
+        (admissionDate && !/^\d{4}-\d{2}-\d{2}$/.test(admissionDate))) {
       return json({ error: "Invalid student details." }, 400);
     }
     const section = await env.DB.prepare(
@@ -479,7 +479,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
       if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
       if (url.pathname.startsWith("/api/admin/students/")) return await handleAdminStudents(request, env);
-      if (request.method === "GET" && url.pathname === "/api/admin/class-sections") return await handleAdminClassSections(request, env);
+      if (url.pathname === "/api/admin/class-sections") return await handleAdminClassSections(request, env);
       return json({ error: "Not found." }, 404);
     } catch {
       return json({ error: "A server error occurred. Please try again." }, 500);
