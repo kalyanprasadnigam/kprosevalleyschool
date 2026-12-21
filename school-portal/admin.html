@@ -22,6 +22,9 @@
   <div id="importPreview" class="table-wrap section hidden"><table><thead><tr><th>Excel row</th><th>Admission No.</th><th>Student</th><th>Class / Section</th><th>Admission date</th><th>Validation</th></tr></thead><tbody id="importRows"></tbody></table></div>
   <div id="importCommitWrap" class="form-actions hidden"><button id="commitImport" type="button" disabled>Confirm import</button></div>
   <p class="section">Nothing is added to the Student Register until you review the preview and confirm the import. Rows with errors cannot be imported.</p>
+  <div class="row section"><div><h2>Import History</h2><p>Recent Excel uploads by this administrator.</p></div><button id="refreshImportHistory" class="secondary" type="button">Refresh history</button></div>
+  <div id="importHistoryMsg" class="notice hidden" role="status"></div>
+  <div class="table-wrap section"><table><thead><tr><th>File</th><th>Date</th><th>Status</th><th>Rows</th><th>Valid / Errors</th><th>Imported</th><th>Report</th></tr></thead><tbody id="importHistoryRows"><tr><td colspan="7">Open this tab to load history.</td></tr></tbody></table></div>
 </section></section>
 </main>
 <dialog id="studentDialog" style="border:0;border-radius:15px;padding:20px;width:min(510px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="studentForm"><h2 id="dialogTitle">Add student</h2><input id="studentId" type="hidden"><div class="grid section"><div><label for="admission">Admission number</label><input id="admission" maxlength="40" required></div><div><label for="fullName">Full name</label><input id="fullName" maxlength="120" required></div><div class="full"><label for="studentClass">Class / Section / Year</label><select id="studentClass" required><option value="">Select class</option></select></div><div><label for="admissionDate">Admission date</label><input id="admissionDate" type="date"></div><div id="activeWrap" class="hidden"><label for="active">Record status</label><select id="active"><option value="true">Active</option><option value="false">Archived</option></select></div></div><div id="dialogMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="cancel" class="secondary" type="button">Cancel</button><button>Save student</button></div></form></dialog>
@@ -50,8 +53,21 @@ $("cancelClassEdit").addEventListener("click",()=>$("classSectionDialog").close(
 $("classSectionEditForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("classSectionId").value;try{await api("/admin/class-sections/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({className:$("editClassName").value.trim(),sectionName:$("editSectionName").value.trim(),academicYear:$("editYear").value.trim()})});$("classSectionDialog").close();msg("classMsg","Class / section updated.","success");await loadClasses();await loadStudents(true)}catch(x){msg("classEditMsg",x.message,"error")}});
 $("archiveClass").addEventListener("click",async()=>{const id=$("classSectionId").value;if(!id||!confirm("Archive this class/section? Active students must be moved first."))return;try{await api("/admin/class-sections/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({isActive:false})});$("classSectionDialog").close();msg("classMsg","Class / section archived.","success");await loadClasses();await loadStudents(true)}catch(x){msg("classEditMsg",x.message,"error")}});
 $("classForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/admin/class-sections",{method:"POST",body:JSON.stringify({className:$("className").value.trim(),sectionName:$("sectionName").value.trim(),academicYear:$("year").value.trim()})});$("classForm").reset();msg("classMsg","Class / section added.","success");await loadClasses()}catch(x){msg("classMsg",x.message,"error")}});
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",String(t===b)));$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import")}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",String(t===b)));$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");if(b.dataset.tab==="import")loadImportHistory()}));
 
+async function loadImportHistory(){
+  $("importHistoryRows").innerHTML='<tr><td colspan="7">Loading history…</td></tr>';hide("importHistoryMsg");
+  try{
+    const d=await api("/admin/students/import/history?limit=20");
+    const batches=d.batches||[];
+    $("importHistoryRows").innerHTML=batches.length?batches.map(b=>{
+      const date=b.createdAt?new Date(b.createdAt).toLocaleString():"—";
+      const report=b.invalidRows>0?'<a href="/api/admin/students/import/'+encodeURIComponent(b.id)+'/errors.csv">Download errors</a>':"—";
+      return "<tr><td>"+esc(b.fileName)+"</td><td>"+esc(date)+"</td><td>"+esc(b.status)+"</td><td>"+esc(b.totalRows)+"</td><td>"+esc(b.validRows)+" / "+esc(b.invalidRows)+"</td><td>"+esc(b.importedRows)+"</td><td>"+report+"</td></tr>";
+    }).join(""):'<tr><td colspan="7">No import history yet.</td></tr>';
+  }catch(x){$("importHistoryRows").innerHTML='<tr><td colspan="7">Unable to load history.</td></tr>';msg("importHistoryMsg",x.message,"error")}
+}
+$("refreshImportHistory").addEventListener("click",loadImportHistory);
 function clearImport(){
   importBatchId="";importPreview=null;$("importForm").reset();hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");$("importRows").innerHTML="";$("commitImport").disabled=true;
 }
