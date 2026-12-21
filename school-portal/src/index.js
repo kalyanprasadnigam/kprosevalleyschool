@@ -463,7 +463,53 @@ async function handleAdminClassSections(request, env) {
     return json({ success: true, classSection: { id, className, sectionName, academicYear } }, 201);
   }
 
-  return json({ error: "Method not allowed." }, 405, { allow: "GET, POST" });
+  if (request.method === "PATCH") {
+    const match = new URL(request.url).pathname.match(/^\/api\/admin\/class-sections\/([A-Za-z0-9-]{36})$/);
+    if (!match) return json({ error: "Class/section not found." }, 404);
+    const id = match[1];
+    const existing = await env.DB.prepare(
+      "SELECT id, class_name, section_name, academic_year, is_active FROM class_sections WHERE id = ?",
+    ).bind(id).first();
+    if (!existing) return json({ error: "Class/section not found." }, 404);
+
+    let body;
+    try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+    const isActive = body.isActive === undefined ? existing.is_active :
+      (body.isActive === true ? 1 : body.isActive === false ? 0 : -1);
+    const className = body.className === undefined ? existing.class_name :
+      (typeof body.className === "string" ? body.className.trim() : "");
+    const sectionName = body.sectionName === undefined ? existing.section_name :
+      (typeof body.sectionName === "string" ? body.sectionName.trim() : "");
+    const academicYear = body.academicYear === undefined ? existing.academic_year :
+      (typeof body.academicYear === "string" ? body.academicYear.trim() : "");
+    if (!className || className.length > 40 || !sectionName || sectionName.length > 20 ||
+        !/^\d{4}-\d{4}$/.test(academicYear) || isActive < 0) {
+      return json({ error: "Enter a valid class, section and academic year." }, 400);
+    }
+    if (isActive === 0 && Number(existing.is_active) === 1) {
+      const linked = await env.DB.prepare(
+        "SELECT COUNT(*) AS total FROM students WHERE class_section_id = ? AND is_active = 1",
+      ).bind(id).first();
+      if (Number(linked?.total || 0) > 0) {
+        return json({ error: "Move active students to another class/section before archiving this one." }, 409);
+      }
+    }
+    try {
+      await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE class_sections SET class_name = ?, section_name = ?, academic_year = ?, is_active = ? WHERE id = ?",
+        ).bind(className, sectionName, academicYear, isActive, id),
+        env.DB.prepare(
+          "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'class_section.update', 'class_section', ?, ?)",
+        ).bind(crypto.randomUUID(), auth.session.user_id, id, JSON.stringify({ className, sectionName, academicYear, isActive })),
+      ]);
+    } catch {
+      return json({ error: "This class/section already exists for the academic year." }, 409);
+    }
+    return json({ success: true, classSection: { id, className, sectionName, academicYear, isActive: Boolean(isActive) } });
+  }
+
+  return json({ error: "Method not allowed." }, 405, { allow: "GET, POST, PATCH" });
 }
 
 export default {
@@ -486,7 +532,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
       if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
       if (url.pathname.startsWith("/api/admin/students/")) return await handleAdminStudents(request, env);
-      if (url.pathname === "/api/admin/class-sections") return await handleAdminClassSections(request, env);
+      if (url.pathname === "/api/admin/class-sections" || url.pathname.startsWith("/api/admin/class-sections/")) return await handleAdminClassSections(request, env);
       return json({ error: "Not found." }, 404);
     } catch {
       return json({ error: "A server error occurred. Please try again." }, 500);
