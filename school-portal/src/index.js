@@ -637,6 +637,78 @@ async function handleAdminStudentImportPreview(request, env) {
 }
 
 
+
+async function handleAdminStudentImportHistory(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+  const url = new URL(request.url);
+  const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
+  const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
+  const result = await env.DB.prepare(
+    "SELECT b.id, b.original_file_name AS fileName, b.status, b.summary_json AS summaryJson, " +
+    "b.created_at AS createdAt, b.completed_at AS completedAt, " +
+    "(SELECT COUNT(*) FROM import_rows r WHERE r.batch_id = b.id) AS totalRows, " +
+    "(SELECT COUNT(*) FROM import_rows r WHERE r.batch_id = b.id AND r.status = 'valid') AS validRows, " +
+    "(SELECT COUNT(*) FROM import_rows r WHERE r.batch_id = b.id AND r.status = 'invalid') AS invalidRows, " +
+    "(SELECT COUNT(*) FROM import_rows r WHERE r.batch_id = b.id AND r.status = 'imported') AS importedRows " +
+    "FROM import_batches b WHERE b.created_by = ? ORDER BY b.created_at DESC LIMIT ? OFFSET ?",
+  ).bind(auth.session.user_id, limit, offset).all();
+  const batches = (result.results || []).map((batch) => {
+    let summary = {};
+    try { summary = JSON.parse(batch.summaryJson || "{}"); } catch {}
+    return {
+      id: batch.id, fileName: batch.fileName, status: batch.status,
+      createdAt: batch.createdAt, completedAt: batch.completedAt,
+      totalRows: Number(batch.totalRows || 0),
+      validRows: Number(batch.validRows || 0),
+      invalidRows: Number(batch.invalidRows || 0),
+      importedRows: Number(batch.importedRows || 0),
+      summary,
+    };
+  });
+  return json({ batches, limit, offset, hasMore: batches.length === limit });
+}
+
+function csvCell(value) {
+  const safe = String(value == null ? "" : value).replace(/^[=+@-]/, "'async function handleAdminStudentImportCommit(request, env) {");
+  return '"' + safe.replace(/"/g, '""') + '"';
+}
+
+async function handleAdminStudentImportErrorReport(request, env, batchId) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+  const batch = await env.DB.prepare(
+    "SELECT original_file_name FROM import_batches WHERE id = ? AND created_by = ?",
+  ).bind(batchId, auth.session.user_id).first();
+  if (!batch) return json({ error: "Import record not found." }, 404);
+  const result = await env.DB.prepare(
+    "SELECT row_number, row_data_json, validation_errors_json FROM import_rows " +
+    "WHERE batch_id = ? AND status = 'invalid' ORDER BY row_number",
+  ).bind(batchId).all();
+  const lines = [["Excel row", "Admission number", "Full name", "Class", "Section", "Admission date", "Errors"]];
+  for (const row of result.results || []) {
+    let data = {}, errors = [];
+    try { data = JSON.parse(row.row_data_json || "{}"); } catch {}
+    try { errors = JSON.parse(row.validation_errors_json || "[]"); } catch {}
+    lines.push([row.row_number, data.admissionNumber, data.fullName, data.className,
+      data.sectionName, data.admissionDate, Array.isArray(errors) ? errors.join("; ") : ""]);
+  }
+  const csv = "\uFEFF" + lines.map((line) => line.map(csvCell).join(",")).join("\r\n");
+  const safeName = String(batch.original_file_name || "import").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80);
+  return new Response(csv, {
+    status: 200,
+    headers: {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": 'attachment; filename="' + safeName.replace(/\.xlsx$/i, "") + '-errors.csv"',
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+      "referrer-policy": "same-origin",
+    },
+  });
+}
+
 async function handleAdminStudentImportCommit(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
@@ -762,7 +834,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
-      if (url.pathname === "/api/admin/students/import/commit" && request.method === "POST") return await handleAdminStudentImportCommit(request, env);
+      if (url.pathname === "/api/admin/students/import/history" && request.method === "GET") return await handleAdminStudentImportHistory(request, env);\n      const importReportMatch = url.pathname.match(/^\\/api\\/admin\\/students\\/import\\/([A-Za-z0-9-]{36})\\/errors\\.csv$/);\n      if (importReportMatch && request.method === "GET") return await handleAdminStudentImportErrorReport(request, env, importReportMatch[1]);\n      if (url.pathname === "/api/admin/students/import/commit" && request.method === "POST") return await handleAdminStudentImportCommit(request, env);
       if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
       if (url.pathname.startsWith("/api/admin/students/")) return await handleAdminStudents(request, env);
       if (url.pathname === "/api/admin/class-sections" || url.pathname.startsWith("/api/admin/class-sections/")) return await handleAdminClassSections(request, env);
