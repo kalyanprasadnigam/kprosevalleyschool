@@ -450,11 +450,11 @@ test("all five public pages load the shared motion assets and accessible page sh
 test("each public page identifies exactly one current navigation destination", () => {
   const currentTargets = ['#top', 'about.html', 'admission.html', 'gallery.html', 'contact.html'];
   for (const [index, page] of publicPages.entries()) {
-    const currentLinks = [...page.matchAll(/<a\\b[^>]*>/g)]
+    const currentLinks = [...page.matchAll(/<a\b[^>]*>/g)]
       .map(([tag]) => tag)
-      .filter((tag) => /\\bclass="[^"]*\\bactive\\b[^"]*"/.test(tag) && /\\baria-current="page"/.test(tag));
+      .filter((tag) => /\bclass="[^"]*\bactive\b[^"]*"/.test(tag) && /\baria-current="page"/.test(tag));
     assert.equal(currentLinks.length, 1, `${publicPageNames[index]} must expose exactly one current page link`);
-    const currentHref = currentLinks[0].match(/\\bhref="([^"]+)"/)?.[1];
+    const currentHref = currentLinks[0].match(/\bhref="([^"]+)"/)?.[1];
     assert.equal(currentHref, currentTargets[index], `${publicPageNames[index]} current link must point to its own page`);
   }
 });
