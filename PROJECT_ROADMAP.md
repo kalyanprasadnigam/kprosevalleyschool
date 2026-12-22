@@ -31,6 +31,7 @@ Working branch: `website-premium-upgrade`
 - [ ] Verify a working preview URL and visually inspect all five pages.
 
 ## Phase 2 — Admin Dashboard & Account Management
+- [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression test added; CI verification pending).
 - [x] Preserve the selected teacher and class/section in the assignment form when refreshing login accounts; retain selections only while the teacher/class remains available (source regression test added; CI verification pending).
 **Status: In progress**
 - [x] Add regression-source tests for parent-linked account details, account creation/update validation, student search, and Parent child-link editor UI (GitHub Actions source regression suite passed).
