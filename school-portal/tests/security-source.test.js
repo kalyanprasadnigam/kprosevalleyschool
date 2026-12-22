@@ -553,7 +553,7 @@ test("public navigation opens accessibly and moves focus to the first link", () 
 test("public navigation closes after link selection and restores focus when toggled closed", () => {
   assert.match(publicMotionJs, /mainNav\.querySelectorAll\("a"\)\.forEach\(\(link\)\s*=>\s*\{\s*link\.addEventListener\("click",\s*closeMenu\)/);
   assert.match(publicMotionJs, /if\s*\(returnFocus\s*&&\s*wasOpen\)\s*menuToggle\.focus\(\)/);
-  assert.match(publicMotionJs, /else\\s*\\{\\s*menuToggle\\.focus\\(\\)\\s*;?\\s*\\}/);
+  assert.match(publicMotionJs, /else\s*\{\s*menuToggle\.focus\(\)\s*;?\s*\}/);
 });
 
 test("public navigation supports Escape, outside-pointer dismissal, and desktop resize reset", () => {
@@ -597,7 +597,7 @@ test("public enquiry actions are real links and do not expose a nonfunctional fo
 
 test("gallery image links open safely in a new tab and retain descriptive image text", () => {
   const gallery = publicPages[3];
-  const imageLinks = [...gallery.matchAll(/<a\\b(?=[^>]*href="\\.\\.\\/(?:memory\\d+|about)\\.jpg")([^>]*)>\\s*<img\\b([^>]*)>/gi)];
+  const imageLinks = [...gallery.matchAll(/<a\b(?=[^>]*href="\.\.\/(?:memory\d+|about)\.jpg")([^>]*)>\s*<img\b([^>]*)>/gi)];
   assert.ok(imageLinks.length >= 5, "Gallery should expose its school photos as openable image links");
   for (const [, linkAttributes, imageAttributes] of imageLinks) {
     assert.match(linkAttributes, /target="_blank"/i);
