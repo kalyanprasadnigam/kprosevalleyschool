@@ -1,0 +1,76 @@
+# K.P. Rose Valley School — Master Project Roadmap
+
+Working branch: `website-premium-upgrade`
+
+## Working rules
+- Work phase-by-phase and keep this file updated.
+- New requests are added to the relevant phase before implementation.
+- Mark work as Completed, Pending, or Blocked; do not imply visual verification without an actual browser preview.
+- No production deployment, Main-branch changes, merge, or live database migration without explicit approval.
+- Attendance is intentionally excluded.
+- Preserve the approved school logo and adapt public/portal UI for mobile, tablet, and desktop.
+
+## Phase 1 — Public Website Design & UI
+**Status: In progress**
+- [ ] Audit and finish Home, About, Admission, Gallery, and Contact pages.
+- [ ] Standardize premium Back-to-Top control and smooth-scroll behavior.
+- [ ] Standardize school-logo loading experience with polished animation and accessible/reduced-motion behavior.
+- [ ] Finish Aurora / Glassmorphism / 3D-depth visual language and micro-interactions.
+- [ ] Verify navigation, links, buttons, forms, and page consistency.
+- [ ] Verify responsive layouts on mobile, tablet, and desktop.
+- [ ] Check performance, accessibility, and browser-console errors.
+- [ ] Verify a working preview URL and visually inspect all five pages.
+
+## Phase 2 — Admin Dashboard & Account Management
+**Status: In progress**
+- [ ] Dedicated tests for account list/create/update/deactivate/reactivate/password reset APIs.
+- [ ] Dedicated tests for teacher class/section assignment APIs.
+- [ ] Parent child-link edit UI.
+- [ ] Verify student search endpoint fields and pagination used by account UI.
+- [ ] Responsive and security review of Admin Dashboard.
+
+## Phase 3 — Teacher, Student & Parent Dashboards
+**Status: Pending**
+- [ ] Teacher dashboard and assigned classes.
+- [ ] Student dashboard with view-only profile.
+- [ ] Parent dashboard with linked child/children.
+- [ ] Role-specific navigation and permissions.
+- [ ] Responsive feature layout: simpler mobile, expanded desktop, adaptive tablet.
+
+## Phase 4 — Academic & Student Administration
+**Status: Pending**
+- [ ] Admin-only Excel (.xlsx) student import.
+- [ ] Preview, validation, class/section mapping, and duplicate detection.
+- [ ] Safe bulk import and error/report output.
+- [ ] Student account creation workflow after validated import.
+- [ ] Results/report features and student document generation, after requirements review.
+
+## Phase 5 — Fees Management
+**Status: Pending**
+- [ ] Regular, registration, trip, and manual extra fee types.
+- [ ] Class-wise monthly fee entry and bulk operations.
+- [ ] Paid/pending status, fee history, and receipts.
+- [ ] Parent-linked fee views and reports.
+- [ ] Research payment gateway fees and integration requirements before selection.
+
+## Phase 6 — Security, Reliability & Quality
+**Status: Pending**
+- [ ] Role-based access, password hashing, session security, and rate limiting.
+- [ ] CSRF, security headers, and audit-log review.
+- [ ] Backup and recovery checks.
+- [ ] Automated tests and regression checks.
+- [ ] Cross-device, accessibility, and performance review.
+
+## Phase 7 — Preview & Final Verification
+**Status: Pending**
+- [ ] Confirm exact working preview URL.
+- [ ] Test all public pages and portal workflows end-to-end.
+- [ ] Final review of responsive behavior, links, forms, and role permissions.
+- [ ] Prepare release checklist and report unresolved issues.
+
+## Phase 8 — Production Launch
+**Status: Blocked pending explicit approval**
+- [ ] Production backup and rollback plan.
+- [ ] Review and approve database migrations.
+- [ ] Deploy only after explicit approval.
+- [ ] Verify live domain and production workflows.
