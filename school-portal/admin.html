@@ -163,7 +163,7 @@ dialog input,dialog select{margin-bottom:2px}
 </main>
 <dialog id="studentDialog" style="border:0;border-radius:15px;padding:20px;width:min(510px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="studentForm"><h2 id="dialogTitle">Add student</h2><input id="studentId" type="hidden"><div class="grid section"><div><label for="admission">Admission number</label><input id="admission" maxlength="40" required></div><div><label for="fullName">Full name</label><input id="fullName" maxlength="120" required></div><div class="full"><label for="studentClass">Class / Section / Year</label><select id="studentClass" required><option value="">Select class</option></select></div><div><label for="admissionDate">Admission date</label><input id="admissionDate" type="date"></div><div id="activeWrap" class="hidden"><label for="active">Record status</label><select id="active"><option value="true">Active</option><option value="false">Archived</option></select></div></div><div id="dialogMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="cancel" class="secondary" type="button">Cancel</button><button>Save student</button></div></form></dialog>
 <dialog id="classSectionDialog" style="border:0;border-radius:15px;padding:20px;width:min(510px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="classSectionEditForm"><h2>Edit class / section</h2><input id="classSectionId" type="hidden"><div class="grid section"><div><label for="editClassName">Class name</label><input id="editClassName" maxlength="40" required></div><div><label for="editSectionName">Section</label><input id="editSectionName" maxlength="20" required></div><div class="full"><label for="editYear">Academic year</label><input id="editYear" pattern="[0-9]{4}-[0-9]{4}" required></div></div><div id="classEditMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="archiveClass" class="secondary" type="button">Archive</button><button id="cancelClassEdit" class="secondary" type="button">Cancel</button><button>Save changes</button></div></form></dialog>
-<dialog id="parentLinksDialog" aria-labelledby="parentLinksTitle" aria-describedby="parentLinksDescription" style="border:0;border-radius:16px;padding:20px;width:min(560px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="parentLinksForm"><h2 id="parentLinksTitle">Edit linked children</h2><input id="parentLinksAccountId" type="hidden"><p id="parentLinksDescription">Update the active students linked to this Parent login.</p><p id="parentLinksName"></p><div class="section"><label for="parentLinksSearch">Find active students</label><input id="parentLinksSearch" placeholder="Search by student name or admission number"><small>Keep existing children selected and add or remove links as needed (maximum 20).</small><select id="parentLinksResults" multiple size="8" aria-label="Students linked to this parent" style="margin-top:10px"></select></div><div id="parentLinksMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="cancelParentLinks" class="secondary" type="button">Cancel</button><button id="saveParentLinks">Save child links</button></div></form></dialog>
+<dialog id="parentLinksDialog" aria-labelledby="parentLinksTitle" aria-describedby="parentLinksDescription" style="border:0;border-radius:16px;padding:20px;width:min(560px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="parentLinksForm"><h2 id="parentLinksTitle">Edit linked children</h2><input id="parentLinksAccountId" type="hidden"><p id="parentLinksDescription">Update the active students linked to this Parent login.</p><p id="parentLinksName"></p><div class="section"><label for="parentLinksSearch">Find active students</label><input id="parentLinksSearch" placeholder="Search by student name or admission number"><small>Keep existing children selected and add or remove links as needed (maximum 20).</small><p id="parentLinksSearchStatus" class="muted" role="status" aria-live="polite">Type at least 2 characters to search active students.</p><select id="parentLinksResults" multiple size="8" aria-label="Students linked to this parent" style="margin-top:10px"></select></div><div id="parentLinksMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="cancelParentLinks" class="secondary" type="button">Cancel</button><button id="saveParentLinks">Save child links</button></div></form></dialog>
 <script>
 "use strict";
 const API="/api",$=id=>document.getElementById(id);let csrf="",students=[],classes=[],timer,page=0,studentRequestId=0,studentSaving=false,classSaving=false,importPreviewRequestId=0,importBatchId="",importPreview=null,importHistoryOffset=0,importHistoryHasMore=false,importHistoryLoading=false;const PAGE_SIZE=50,IMPORT_HISTORY_LIMIT=20;
@@ -264,12 +264,15 @@ function renderParentStudentOptions(items,selectedIds){
 }
 async function searchParentStudents(){
   const request=++parentSearchRequest,q=$("parentLinksSearch").value.trim();
-  if(q.length<2)return;
+  if(q.length<2){$("parentLinksSearchStatus").textContent="Type at least 2 characters to search active students.";return}
+  $("parentLinksSearchStatus").textContent="Searching active students…";
   try{
     const d=await api("/admin/students?"+new URLSearchParams({q,limit:"100"}).toString());
     if(request!==parentSearchRequest)return;
-    renderParentStudentOptions((d.students||[]).filter(s=>Number(s.isActive)===1));
-  }catch(x){if(request===parentSearchRequest)msg("parentLinksMsg",x.message,"error")}
+    const matches=(d.students||[]).filter(s=>Number(s.isActive)===1);
+    renderParentStudentOptions(matches);
+    $("parentLinksSearchStatus").textContent=matches.length?matches.length+" active student"+(matches.length===1?"":"s")+" found.":"No active students found.";
+  }catch(x){if(request===parentSearchRequest){$("parentLinksSearchStatus").textContent="Student search failed.";msg("parentLinksMsg",x.message,"error")}}
 }
 $("parentLinksSearch").addEventListener("input",()=>{parentSearchRequest++;clearTimeout(parentSearchTimer);parentSearchTimer=setTimeout(searchParentStudents,250)});
 $("cancelParentLinks").addEventListener("click",()=>$("parentLinksDialog").close());
@@ -294,6 +297,7 @@ $("accountRows").addEventListener("click",async e=>{
     $("parentLinksName").textContent="Parent: "+(editingParentAccount.fullName||editingParentAccount.username);
     parentSearchRequest++;clearTimeout(parentSearchTimer);
     $("parentLinksSearch").value="";
+    $("parentLinksSearchStatus").textContent="Type at least 2 characters to search active students.";
     const initial=(editingParentAccount.linkedStudents||[]).map(s=>({id:s.id,fullName:s.fullName,admissionNumber:s.admissionNumber,className:s.className,sectionName:s.sectionName}));
     $("parentLinksResults").innerHTML="";
     renderParentStudentOptions(initial,initial.map(s=>s.id));
