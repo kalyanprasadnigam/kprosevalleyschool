@@ -56,6 +56,13 @@ test("student register API validates and applies active/archive status filtering
   assert.match(source, /activeOnly, activeOnly, limit \+ 1, offset/);
 });
 
+test("Student Register announces loading and invalidates stale search responses", () => {
+  assert.match(adminPage, /id="pageInfo" role="status" aria-live="polite" aria-atomic="true"/);
+  assert.ok(adminPage.includes('$("pageInfo").textContent="Loading student records…"'));
+  assert.ok(adminPage.includes('$("search").addEventListener("input",()=>{++studentRequestId;$("pageInfo").textContent="Updating student results…"'));
+  assert.ok(adminPage.includes("No student records match these filters. Try changing filters or Clear filters."));
+});
+
 test("Student Register clear filters resets search, class, status and pagination", () => {
   assert.match(adminPage, /id="clearStudentFilters"[^>]*>Clear filters<\/button>/);
   assert.ok(adminPage.includes('$("clearStudentFilters").addEventListener("click",()=>{clearTimeout(timer);$("search").value="";$("filterClass").value="";$("filterStatus").value="all";$("search").focus();loadStudents(true)})'));
