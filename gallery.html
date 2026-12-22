@@ -496,6 +496,62 @@ to{opacity:1;transform:translateY(0);}
             outline-offset: 3px;
         }
         img { height: auto; }
+
+        /* GALLERY PAGE — editorial glass frames and depth */
+        .photo {
+            border: 1px solid rgba(255,255,255,.88);
+            background: linear-gradient(145deg,#fff,#f1f7ff);
+            box-shadow: 0 14px 32px rgba(8,48,100,.10),inset 0 1px 0 rgba(255,255,255,.9);
+            transition: transform .28s var(--kprv-ease),box-shadow .28s ease,border-color .28s ease;
+        }
+        .photo::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 1px solid rgba(255,255,255,.22);
+            border-radius: inherit;
+            pointer-events: none;
+        }
+        .photo img {
+            transition: transform .55s var(--kprv-ease),filter .35s ease;
+        }
+        .photo span {
+            padding: 18px 16px 15px;
+            background: linear-gradient(transparent,rgba(2,22,54,.88));
+            text-shadow: 0 2px 10px rgba(0,0,0,.35);
+        }
+        .highlight {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,.24);
+            background: radial-gradient(circle at 12% 0%,rgba(112,202,255,.24),transparent 38%),linear-gradient(135deg,#083f87,#005eff);
+            box-shadow: 0 22px 44px rgba(8,48,100,.18),inset 0 1px 0 rgba(255,255,255,.18);
+        }
+        .hamburger {
+            border: 1px solid rgba(26,100,190,.12);
+            background: rgba(255,255,255,.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 28px rgba(0,35,90,.16),inset 0 1px 0 #fff;
+        }
+        .sidebar a {
+            border: 1px solid rgba(255,255,255,.09);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+        }
+        @media (hover:hover) and (pointer:fine) {
+            .photo:hover {
+                transform: translateY(-6px);
+                border-color: rgba(61,151,235,.36);
+                box-shadow: 0 24px 46px rgba(8,48,100,.18),0 0 0 4px rgba(55,151,240,.05);
+            }
+            .photo:hover img { transform: scale(1.055); filter: saturate(1.06); }
+        }
+        @media (hover:none) {
+            .photo:active { transform: scale(.99); }
+        }
+        @media (prefers-reduced-motion:reduce) {
+            .photo,.photo img { transition:none !important; }
+        }
         @media (prefers-reduced-motion: no-preference) {
             a, button { transition-timing-function: var(--kprv-ease); }
         }
