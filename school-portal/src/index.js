@@ -834,8 +834,8 @@ async function handleAdminAccounts(request, env) {
       `SELECT u.id, u.username, u.role, u.is_active AS isActive,
               u.must_change_password AS mustChangePassword, u.created_at AS createdAt,
               COALESCE(tp.full_name, gp.full_name, s.full_name) AS fullName,
-              tp.staff_code AS staffCode, gp.phone AS phone, gp.email AS email,
-              s.admission_number AS admissionNumber
+              tp.id AS teacherProfileId, tp.staff_code AS staffCode,
+              gp.phone AS phone, gp.email AS email, s.admission_number AS admissionNumber
        FROM users u
        LEFT JOIN teacher_profiles tp ON tp.user_id = u.id
        LEFT JOIN guardian_profiles gp ON gp.user_id = u.id
