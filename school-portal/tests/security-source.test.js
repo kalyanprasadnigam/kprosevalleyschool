@@ -618,3 +618,10 @@ test("public pages use lightweight progressive loading and avoid animation depen
   assert.match(publicMotionCss, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(publicMotionJs, /gsap|framer-motion|anime\.js|navigator\.vibrate/i);
 });
+
+
+test("gallery image spacing is scoped to gallery and cannot distort contact action links", () => {
+  assert.match(publicMotionCss, /\\.page-gallery \\.learning-card>a\\{display:block;margin:-30px -30px 24px/);
+  assert.doesNotMatch(publicMotionCss, /(?:^|})\\.learning-card>a\\{display:block;margin:-30px -30px 24px/);
+  assert.match(publicMotionCss, /\\.page-contact \\.learning-section \\.learning-card \\.text-link/);
+});
