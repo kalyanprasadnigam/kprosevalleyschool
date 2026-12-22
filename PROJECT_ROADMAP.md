@@ -34,7 +34,8 @@ Working branch: `website-premium-upgrade`
 - [ ] Extend or refine interactions only where page content justifies them: gallery kinetic drag/snap only if a real carousel is introduced; text flip/counter tick only for genuine school information, never invented statistics.
 - [x] Review particle-dissolve/sand-crumble, liquid/gooey morph, shockwave, and haptic-style feedback: defer these decorative/heavy or device-dependent effects because they add little to a school information site; do not simulate hardware haptics.
 - [ ] Keep motion progressive-enhancement only: respect `prefers-reduced-motion`, keyboard/touch input, low-power/mobile devices, avoid layout shift and scroll hijacking, and keep core content/forms/navigation usable without animation.
-- [ ] Add source-level regression checks for reduced-motion handling, interaction semantics, and no unnecessary heavy animation dependency; browser/performance verification remains pending.
+- [x] Add source-level regression checks for reduced-motion handling, pointer-only interactions, no fake haptics, shared assets across all five public pages, accessible page shell, and JavaScript syntax. Latest workflow result is pending confirmation.
+- [ ] Browser/device visual, interaction, and performance verification remains pending.
 
 ## Phase 2 — Admin Dashboard & Account Management
 - [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression test added; CI verification pending).
