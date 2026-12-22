@@ -13,8 +13,8 @@ Working branch: `website-premium-upgrade`
 ## Phase 1 — Public Website Design & UI
 **Status: In progress**
 - [ ] Audit and finish Home, About, Admission, Gallery, and Contact pages.
-- [ ] Standardize premium Back-to-Top control and smooth-scroll behavior.
-- [ ] Standardize school-logo loading experience with polished animation and accessible/reduced-motion behavior.
+- [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; browser verification pending).
+- [x] Standardize school-logo loading experience with polished animation and accessible/reduced-motion behavior across all five public pages (code updated; browser verification pending).
 - [ ] Finish Aurora / Glassmorphism / 3D-depth visual language and micro-interactions.
 - [ ] Verify navigation, links, buttons, forms, and page consistency.
 - [ ] Verify responsive layouts on mobile, tablet, and desktop.
