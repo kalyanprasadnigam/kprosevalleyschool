@@ -44,6 +44,8 @@ Working branch: `website-premium-upgrade`
 - [x] Allow Admins to remove every child link from a Parent account; Worker + D1 tests verify empty-link saves and that malformed non-string IDs cannot clear valid links (GitHub Actions passed on commits `4421eb2` and `991e390`).
 - [x] Add Admin Dashboard regression checks for unique IDs, accessible labels on all visible form controls, and accessible names on buttons (GitHub Actions passed on commit `36db72a`).
 - [x] Verify that Parent child-link changes create an `account.update` audit entry with `parentLinksUpdated: true` (Worker + D1 integration CI passed on commit `bd4ff62`).
+- [x] Add Student login creation integration coverage: temporary password, forced first-login change, and duplicate-login prevention (Worker + D1 CI passed on commit `7adbacc`).
+- [x] Reject malformed non-string student ID arrays during Parent account creation and verify through Worker integration (source + Worker CI passed on commits `a54815d` and `7adbacc`).
 - [x] Exclude archived students from Parent linked-child account data and assert the active-student filter (GitHub Actions passed on commit `5d438aa`).
 - [x] Prevent duplicate submissions when creating Teacher/Student/Parent accounts and saving Parent child links; add regression coverage (GitHub Actions source and Worker suites passed on commit `05b8548`).
 - [x] Exercise password reset end-to-end: old sessions are revoked, temporary credentials force a password change, and the new password authenticates (Worker integration CI passed on commit `d8ef0ab`).
