@@ -118,6 +118,21 @@
   }
 
 
+  // Small pointer ripple on buttons; no external animation runtime or device APIs.
+  if (!motionPreference.matches) {
+    document.addEventListener("pointerdown", (event) => {
+      const button = event.target.closest(".button");
+      if (!button || button.disabled) return;
+      const bounds = button.getBoundingClientRect();
+      button.style.setProperty("--ripple-x", `${((event.clientX - bounds.left) / bounds.width) * 100}%`);
+      button.style.setProperty("--ripple-y", `${((event.clientY - bounds.top) / bounds.height) * 100}%`);
+      button.classList.remove("is-rippling");
+      void button.offsetWidth;
+      button.classList.add("is-rippling");
+      window.setTimeout(() => button.classList.remove("is-rippling"), 620);
+    }, { passive: true });
+  }
+
   // Enable scroll-reveal styling only after all enhancement setup succeeds.
   document.documentElement.classList.add("js-ready");
 })();
