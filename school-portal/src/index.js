@@ -846,7 +846,110 @@ async function handleAdminAccounts(request, env) {
     return json({ accounts: rows.results || [] });
   }
 
-  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "GET, POST" });
+  if (request.method === "PATCH") {
+    const match = new URL(request.url).pathname.match(/^\\/api\\/admin\\/accounts\\/([A-Za-z0-9-]{36})$/);
+    if (!match) return json({ error: "Account not found." }, 404);
+    let body;
+    try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+    const userId = match[1];
+    const existing = await env.DB.prepare(
+      "SELECT id, role, is_active AS isActive FROM users WHERE id = ? AND role <> 'admin'",
+    ).bind(userId).first();
+    if (!existing) return json({ error: "Account not found." }, 404);
+
+    const isActive = body.isActive === undefined ? Number(existing.isActive) :
+      (body.isActive === true ? 1 : body.isActive === false ? 0 : -1);
+    if (isActive < 0) return json({ error: "Account status must be active or inactive." }, 400);
+    const fullName = body.fullName === undefined ? null :
+      (typeof body.fullName === "string" ? body.fullName.trim() : "");
+    if (fullName !== null && (!fullName || fullName.length > 120)) {
+      return json({ error: "Enter a valid full name (maximum 120 characters)." }, 400);
+    }
+    const phone = body.phone === undefined ? null : (typeof body.phone === "string" ? body.phone.trim() : "");
+    const email = body.email === undefined ? null : (typeof body.email === "string" ? body.email.trim().toLowerCase() : "");
+    if ((phone !== null && phone.length > 20) ||
+        (email !== null && email.length > 254) ||
+        (email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))) {
+      return json({ error: "Enter a valid phone number or email address." }, 400);
+    }
+
+    let studentIds = null;
+    if (existing.role === "parent" && body.studentIds !== undefined) {
+      if (!Array.isArray(body.studentIds)) return json({ error: "Student links must be a list." }, 400);
+      studentIds = [...new Set(body.studentIds.filter((id) => typeof id === "string").map((id) => id.trim()))];
+      if (!studentIds.length || studentIds.length > 20 ||
+          studentIds.some((id) => !/^[A-Za-z0-9-]{36}$/.test(id))) {
+        return json({ error: "Select between 1 and 20 valid students for this parent." }, 400);
+      }
+      const placeholders = studentIds.map(() => "?").join(",");
+      const linked = await env.DB.prepare(
+        `SELECT id FROM students WHERE is_active = 1 AND id IN (${placeholders})`,
+      ).bind(...studentIds).all();
+      if ((linked.results || []).length !== studentIds.length) {
+        return json({ error: "One or more selected students are unavailable." }, 404);
+      }
+    }
+
+    const resetPassword = body.resetPassword === true;
+    const temporaryPassword = resetPassword ? randomToken(18) : null;
+    const statements = [
+      env.DB.prepare("UPDATE users SET is_active = ?, updated_at = ? WHERE id = ?")
+        .bind(isActive, new Date().toISOString(), userId),
+    ];
+    if (existing.role === "teacher") {
+      statements.push(env.DB.prepare(
+        "UPDATE teacher_profiles SET is_active = ?, full_name = COALESCE(?, full_name) WHERE user_id = ?",
+      ).bind(isActive, fullName, userId));
+    } else if (existing.role === "student" && fullName !== null) {
+      statements.push(env.DB.prepare(
+        "UPDATE students SET full_name = ?, updated_at = ? WHERE user_id = ?",
+      ).bind(fullName, new Date().toISOString(), userId));
+    } else if (existing.role === "parent") {
+      statements.push(env.DB.prepare(
+        "UPDATE guardian_profiles SET full_name = COALESCE(?, full_name), phone = COALESCE(?, phone), email = COALESCE(?, email), updated_at = ? WHERE user_id = ?",
+      ).bind(fullName, phone, email, new Date().toISOString(), userId));
+      if (studentIds !== null) {
+        const guardian = await env.DB.prepare(
+          "SELECT id FROM guardian_profiles WHERE user_id = ?",
+        ).bind(userId).first();
+        if (!guardian) return json({ error: "Parent profile not found." }, 409);
+        statements.push(env.DB.prepare("DELETE FROM student_guardians WHERE guardian_id = ?").bind(guardian.id));
+        for (const id of studentIds) {
+          statements.push(env.DB.prepare(
+            "INSERT INTO student_guardians (student_id, guardian_id, relationship, is_primary) VALUES (?, ?, ?, ?)",
+          ).bind(id, guardian.id, typeof body.relationship === "string" ? body.relationship.trim().slice(0, 40) || null : null,
+            id === studentIds[0] ? 1 : 0));
+        }
+      }
+    }
+    if (resetPassword) {
+      statements.push(env.DB.prepare(
+        "UPDATE users SET password_hash = ?, must_change_password = 1, updated_at = ? WHERE id = ?",
+      ).bind(await hashPassword(temporaryPassword), new Date().toISOString(), userId));
+      statements.push(env.DB.prepare(
+        "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
+      ).bind(new Date().toISOString(), userId));
+    }
+    statements.push(env.DB.prepare(
+      "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'account.update', 'user', ?, ?)",
+    ).bind(crypto.randomUUID(), auth.session.user_id, userId,
+      JSON.stringify({ role: existing.role, isActive, nameChanged: fullName !== null, passwordReset: resetPassword, parentLinksUpdated: studentIds !== null })));
+    try {
+      await env.DB.batch(statements);
+    } catch {
+      return json({ error: "Account changes could not be saved. Check the selected student links." }, 409);
+    }
+    return json({
+      success: true,
+      account: { id: userId, role: existing.role, isActive: Boolean(isActive), mustChangePassword: resetPassword || undefined },
+      ...(temporaryPassword ? { temporaryPassword } : {}),
+      message: temporaryPassword
+        ? "Password reset. Share the temporary password securely; the user must change it at next login."
+        : "Account updated.",
+    });
+  }
+
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "GET, POST, PATCH" });
   let body;
   try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
 
