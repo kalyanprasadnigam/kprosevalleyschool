@@ -488,15 +488,101 @@ animation:pulse 1.5s infinite;
 from{opacity:0;transform:translateY(45px);}
 to{opacity:1;transform:translateY(0);}
 }
+
+/* PHASE 1 — PREMIUM BRAND LOADER & FLOATING TOP CONTROL */
+#loader {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    padding: 24px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 42%, rgba(53,143,255,.30), transparent 34%), linear-gradient(145deg,#04152f 0%,#073d82 52%,#075be8 100%);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .65s ease, visibility .65s ease;
+}
+#loader::before, #loader::after {
+    content: "";
+    position: absolute;
+    width: min(72vw,420px);
+    aspect-ratio: 1;
+    border: 1px solid rgba(255,255,255,.13);
+    border-radius: 50%;
+    box-shadow: 0 0 55px rgba(83,174,255,.12), inset 0 0 45px rgba(83,174,255,.08);
+    animation: loader-orbit 8s linear infinite;
+}
+#loader::after { width: min(88vw,520px); animation-direction: reverse; animation-duration: 13s; opacity: .55; }
+#loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+#loader .loader-brand {
+    position: relative; z-index: 1; display: grid; place-items: center;
+    width: 154px; height: 154px; border-radius: 50%;
+    background: linear-gradient(145deg,rgba(255,255,255,.25),rgba(255,255,255,.04));
+    border: 1px solid rgba(255,255,255,.55);
+    box-shadow: 0 0 0 9px rgba(255,255,255,.055),0 18px 65px rgba(0,0,0,.28),0 0 42px rgba(105,190,255,.45);
+    animation: loader-float 2.8s ease-in-out infinite;
+}
+#loader .loader-brand img {
+    width: 116px; height: 116px; object-fit: contain; border-radius: 50%;
+    background: #fff; padding: 7px; box-shadow: 0 5px 24px rgba(0,0,0,.2);
+}
+#loader h1 {
+    position: relative; z-index: 1; color: #fff;
+    font-size: clamp(20px,4vw,29px); font-weight: 800;
+    letter-spacing: .035em; text-align: center;
+    text-shadow: 0 3px 18px rgba(0,0,0,.28);
+}
+#loader .loader-caption {
+    position: relative; z-index: 1; color: rgba(232,244,255,.82);
+    font-size: 13px; letter-spacing: .16em; text-transform: uppercase;
+}
+#loader .loader-track {
+    position: relative; z-index: 1; width: min(210px,62vw); height: 4px;
+    overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.18);
+}
+#loader .loader-track::after {
+    content: ""; display: block; width: 42%; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg,#fff,#8bd8ff);
+    box-shadow: 0 0 14px rgba(139,216,255,.85);
+    animation: loader-progress 1.45s ease-in-out infinite;
+}
+@keyframes loader-float { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-7px) scale(1.025)} }
+@keyframes loader-orbit { to{transform:rotate(360deg)} }
+@keyframes loader-progress { from{transform:translateX(-110%)} to{transform:translateX(250%)} }
+.float-top {
+    width: 54px; height: 54px; right: max(18px,env(safe-area-inset-right));
+    border: 1px solid rgba(255,255,255,.62);
+    background: linear-gradient(145deg,#42b8ff,#0754dc 72%);
+    pointer-events: none; transform: translateY(14px) scale(.82);
+    transition: opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1),visibility .28s;
+    backdrop-filter: blur(12px);
+}
+.float-top.show { pointer-events: auto; transform: translateY(0) scale(1); }
+.float-top:hover { transform: translateY(-4px) scale(1.06); box-shadow: 0 16px 34px rgba(0,70,190,.38),0 0 0 5px rgba(35,145,255,.13); }
+.float-top:active { transform: scale(.94); }
+.float-top:focus-visible { outline: 3px solid #ffd000; outline-offset: 4px; }
+@media(max-width:600px) {
+    .float-top,.float-wa { width:48px; height:48px; right:14px; font-size:20px; }
+    .float-top { bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
+@media(prefers-reduced-motion:reduce) {
+    #loader::before,#loader::after,#loader .loader-brand,#loader .loader-track::after { animation:none !important; }
+    #loader,.float-top { transition-duration:.01ms !important; }
+}
 </style>
 </head>
 
 <body>
 
 <!-- LOADER -->
-<div id="loader">
-<img src="logo.png">
+<div id="loader" role="status" aria-live="polite" aria-label="Loading K.P. Rose Valley School">
+<div class="loader-brand"><img src="logo.png" alt="K.P. Rose Valley School logo"></div>
 <h1>KP Rose Valley School</h1>
+<p class="loader-caption">A brighter future begins here</p>
+<div class="loader-track" aria-hidden="true"></div>
 </div>
 
 <!-- NOTICE -->
@@ -646,7 +732,7 @@ Our fee structure is designed for transparency and value. Annual charges include
 </footer>
 
 <!-- FLOAT -->
-<a href="#" class="float-top" id="topBtn"><i class="fas fa-arrow-up"></i></a>
+<a href="#" class="float-top" id="topBtn" aria-label="Back to top" title="Back to top"><i class="fas fa-arrow-up"></i></a>
 
 <a href="https://wa.me/919580890503" class="float-wa" target="_blank">
 <i class="fab fa-whatsapp"></i>
@@ -707,6 +793,14 @@ notice.innerHTML=
 
 } 
 
+}
+
+const topBtn = document.getElementById("topBtn");
+if (topBtn) {
+    topBtn.addEventListener("click", function(event) {
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
 }
 </script>
 
