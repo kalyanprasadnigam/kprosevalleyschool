@@ -659,6 +659,72 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     ]);
   });
 
+  it("resets account passwords, revokes old sessions and requires a first-login password change", async () => {
+    const created = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        role: "teacher",
+        username: "password-reset-integration",
+        fullName: "Password Reset Integration",
+      },
+    });
+    expect(created.status).toBe(201);
+    const createdPayload = await created.json();
+    const account = createdPayload.account;
+
+    const firstLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username: account.username, password: createdPayload.temporaryPassword },
+    });
+    expect(firstLogin.status).toBe(200);
+    const firstLoginPayload = await firstLogin.json();
+    expect(firstLoginPayload.user.mustChangePassword).toBe(true);
+    const firstSessionMatch = (firstLogin.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(firstSessionMatch).not.toBeNull();
+    const firstCookie = `__Host-kprv_session=${firstSessionMatch[1]}; __Host-kprv_csrf=${firstLoginPayload.csrfToken}`;
+
+    const reset = await call("/api/admin/accounts/" + account.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { resetPassword: true },
+    });
+    expect(reset.status).toBe(200);
+    const resetPayload = await reset.json();
+    expect(resetPayload.temporaryPassword).toBeTruthy();
+
+    const oldSession = await call("/api/auth/me", { headers: { Cookie: firstCookie } });
+    expect(oldSession.status).toBe(401);
+
+    const forcedLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username: account.username, password: resetPayload.temporaryPassword },
+    });
+    expect(forcedLogin.status).toBe(200);
+    const forcedPayload = await forcedLogin.json();
+    expect(forcedPayload.user.mustChangePassword).toBe(true);
+    const forcedSessionMatch = (forcedLogin.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(forcedSessionMatch).not.toBeNull();
+    const forcedCookie = `__Host-kprv_session=${forcedSessionMatch[1]}; __Host-kprv_csrf=${forcedPayload.csrfToken}`;
+
+    const changed = await call("/api/auth/change-password", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: forcedCookie, "X-CSRF-Token": forcedPayload.csrfToken },
+      body: { currentPassword: resetPayload.temporaryPassword, newPassword: "Updated-Teacher-Password-123!" },
+    });
+    expect(changed.status).toBe(200);
+
+    const verifiedLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username: account.username, password: "Updated-Teacher-Password-123!" },
+    });
+    expect(verifiedLogin.status).toBe(200);
+    expect((await verifiedLogin.json()).user.mustChangePassword).toBe(false);
+  });
+
   it("rejects an expired authentication session", async () => {
     const sessionToken = "expired-session-token-for-integration-test";
     const csrf = "expired-session-csrf-token";
