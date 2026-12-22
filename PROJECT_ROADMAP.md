@@ -41,7 +41,8 @@ Working branch: `website-premium-upgrade`
 - [x] Prevent duplicate teacher assignment create/remove requests in the Admin UI; regression check added (GitHub Actions passed).
 - [x] Add static regression checks for Admin responsive breakpoints, reduced-motion/focus styles, dynamic output escaping, same-origin credentials, and CSRF write headers (GitHub Actions passed).
 - [x] Run Worker + local D1 integration tests for teacher assignment creation/filtering/deactivation/reactivation, Parent account creation/child-link updates/listing, and authenticated student search (GitHub Actions passed on commits `66b6ac1` and `b07e722`).
-- [ ] Verify the newly atomic teacher-assignment + audit-log write through Worker integration CI (test added; latest run pending).
+- [x] Verify the atomic teacher-assignment + audit-log write through Worker integration CI (GitHub Actions passed on commits `f33ad20` and `d880026`).
+- [ ] Verify the additional active-teacher/class rechecks in the upsert and response query (latest CI pending).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
 **Status: Pending**
