@@ -330,6 +330,9 @@ async function handleAdminStudents(request, env) {
     const url = new URL(request.url);
     const search = (url.searchParams.get("q") || "").trim().slice(0, 80);
     const classSectionId = (url.searchParams.get("classSectionId") || "").trim().slice(0, 80);
+    const status = (url.searchParams.get("status") || "all").trim().toLowerCase();
+    if (!["all", "active", "archived"].includes(status)) return json({ error: "Invalid student status filter." }, 400);
+    const activeOnly = status === "active" ? 1 : status === "archived" ? 0 : null;
     const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 50), 1), 100);
     const offset = Math.max(Number(url.searchParams.get("offset") || 0), 0);
     const rows = await env.DB.prepare(
@@ -340,8 +343,9 @@ async function handleAdminStudents(request, env) {
        FROM students s LEFT JOIN class_sections cs ON cs.id = s.class_section_id
        WHERE (? = '' OR s.full_name LIKE '%' || ? || '%' OR s.admission_number LIKE '%' || ? || '%')
          AND (? = '' OR s.class_section_id = ?)
+         AND (? IS NULL OR s.is_active = ?)
        ORDER BY s.full_name COLLATE NOCASE LIMIT ? OFFSET ?`,
-    ).bind(search, search, search, classSectionId, classSectionId, limit + 1, offset).all();
+    ).bind(search, search, search, classSectionId, classSectionId, activeOnly, activeOnly, limit + 1, offset).all();
     const results = rows.results || [];
     const hasMore = results.length > limit;
     return json({ students: results.slice(0, limit), limit, offset, hasMore });
