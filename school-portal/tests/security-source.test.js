@@ -197,7 +197,7 @@ test("Admin dashboard exposes teacher assignment controls and removal action", (
 
 
 test("Admin dashboard inline JavaScript parses without syntax errors", () => {
-  const scripts = [...adminPage.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+  const scripts = [...adminPage.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1, "Expected one inline Admin dashboard script.");
   assert.doesNotThrow(() => new Script(scripts[0][1]));
 });
