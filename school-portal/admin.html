@@ -272,15 +272,21 @@ async function loadTeacherAssignments(){
     $("assignmentRows").innerHTML=rows.length?rows.map(a=>'<tr><td>'+esc(a.teacherName)+(a.staffCode?' ('+esc(a.staffCode)+')':'')+'</td><td>'+esc(a.className+" - "+a.sectionName)+'</td><td>'+esc(a.academicYear)+'</td><td><span class="pill '+(Number(a.isActive)===1?"":"off")+'">'+(Number(a.isActive)===1?"Active":"Inactive")+'</span></td><td>'+(Number(a.isActive)===1?'<button class="secondary" type="button" data-assignment-remove="'+esc(a.id)+'">Remove</button>':"—")+'</td></tr>').join(""):'<tr><td colspan="5">No teacher assignments yet.</td></tr>';
   }catch(x){$("assignmentRows").innerHTML='<tr><td colspan="5">'+esc(x.message)+'</td></tr>'}
 }
+let assignmentSaving=false;
 $("teacherAssignmentForm").addEventListener("submit",async e=>{
-  e.preventDefault();const body={teacherId:$("assignmentTeacher").value,classSectionId:$("assignmentClass").value};
+  e.preventDefault();if(assignmentSaving)return;
+  const form=e.currentTarget,submit=form.querySelector('button[type="submit"]');
+  const body={teacherId:$("assignmentTeacher").value,classSectionId:$("assignmentClass").value};
+  assignmentSaving=true;if(submit){submit.disabled=true;submit.textContent="Assigning…"}
   try{await api("/admin/teacher-assignments",{method:"POST",body:JSON.stringify(body)});msg("assignmentMsg","Teacher assigned to class/section.","success");await loadTeacherAssignments()}
   catch(x){msg("assignmentMsg",x.message,"error")}
+  finally{assignmentSaving=false;if(submit){submit.disabled=false;submit.textContent="Assign teacher"}}
 });
 $("assignmentRows").addEventListener("click",async e=>{
-  const b=e.target.closest("[data-assignment-remove]");if(!b||!confirm("Remove this teacher's class assignment?"))return;
+  const b=e.target.closest("[data-assignment-remove]");if(!b||b.disabled||!confirm("Remove this teacher's class assignment?"))return;
+  b.disabled=true;b.textContent="Removing…";
   try{await api("/admin/teacher-assignments/"+encodeURIComponent(b.dataset.assignmentRemove),{method:"DELETE"});msg("assignmentMsg","Teacher assignment removed.","success");await loadTeacherAssignments()}
-  catch(x){msg("assignmentMsg",x.message,"error")}
+  catch(x){msg("assignmentMsg",x.message,"error");b.disabled=false;b.textContent="Remove"}
 });
 
 async function loadImportHistory(reset=false){
