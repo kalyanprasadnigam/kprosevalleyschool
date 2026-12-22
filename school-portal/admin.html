@@ -121,6 +121,7 @@ dialog input,dialog select{margin-bottom:2px}
 </main>
 <dialog id="studentDialog" style="border:0;border-radius:15px;padding:20px;width:min(510px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="studentForm"><h2 id="dialogTitle">Add student</h2><input id="studentId" type="hidden"><div class="grid section"><div><label for="admission">Admission number</label><input id="admission" maxlength="40" required></div><div><label for="fullName">Full name</label><input id="fullName" maxlength="120" required></div><div class="full"><label for="studentClass">Class / Section / Year</label><select id="studentClass" required><option value="">Select class</option></select></div><div><label for="admissionDate">Admission date</label><input id="admissionDate" type="date"></div><div id="activeWrap" class="hidden"><label for="active">Record status</label><select id="active"><option value="true">Active</option><option value="false">Archived</option></select></div></div><div id="dialogMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="cancel" class="secondary" type="button">Cancel</button><button>Save student</button></div></form></dialog>
 <dialog id="classSectionDialog" style="border:0;border-radius:15px;padding:20px;width:min(510px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="classSectionEditForm"><h2>Edit class / section</h2><input id="classSectionId" type="hidden"><div class="grid section"><div><label for="editClassName">Class name</label><input id="editClassName" maxlength="40" required></div><div><label for="editSectionName">Section</label><input id="editSectionName" maxlength="20" required></div><div class="full"><label for="editYear">Academic year</label><input id="editYear" pattern="[0-9]{4}-[0-9]{4}" required></div></div><div id="classEditMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="archiveClass" class="secondary" type="button">Archive</button><button id="cancelClassEdit" class="secondary" type="button">Cancel</button><button>Save changes</button></div></form></dialog>
+<dialog id="parentLinksDialog" style="border:0;border-radius:16px;padding:20px;width:min(560px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="parentLinksForm"><h2>Edit linked children</h2><input id="parentLinksAccountId" type="hidden"><p id="parentLinksName"></p><div class="section"><label for="parentLinksSearch">Find active students</label><input id="parentLinksSearch" placeholder="Search by student name or admission number"><small>Keep existing children selected and add or remove links as needed (maximum 20).</small><select id="parentLinksResults" multiple size="8" aria-label="Students linked to this parent" style="margin-top:10px"></select></div><div id="parentLinksMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="cancelParentLinks" class="secondary" type="button">Cancel</button><button id="saveParentLinks">Save child links</button></div></form></dialog>
 <script>
 "use strict";
 const API="/api",$=id=>document.getElementById(id);let csrf="",students=[],classes=[],timer,page=0,studentRequestId=0,studentSaving=false,classSaving=false,importPreviewRequestId=0,importBatchId="",importPreview=null,importHistoryOffset=0,importHistoryHasMore=false,importHistoryLoading=false;const PAGE_SIZE=50,IMPORT_HISTORY_LIMIT=20;
@@ -173,9 +174,10 @@ async function loadAccounts(){
   $("accountRows").innerHTML='<tr><td colspan="5">Loading accounts…</td></tr>';
   try{
     const d=await api("/admin/accounts"),rows=d.accounts||[];
+    window.currentAccounts=rows;
     $("accountRows").innerHTML=rows.length?rows.map(a=>{
       const active=Number(a.isActive)===1;
-      return '<tr><td>'+esc(a.role)+'</td><td>'+esc(a.username)+'</td><td>'+esc(a.fullName||"—")+'</td><td><span class="pill '+(active?"":"off")+'">'+(active?"Active":"Inactive")+'</span></td><td><div class="actions"><button class="secondary" type="button" data-account-toggle="'+esc(a.id)+'" data-active="'+(active?"1":"0")+'">'+(active?"Deactivate":"Reactivate")+'</button><button class="secondary" type="button" data-account-reset="'+esc(a.id)+'">Reset password</button></div></td></tr>';
+      return '<tr><td>'+esc(a.role)+'</td><td>'+esc(a.username)+'</td><td>'+esc(a.fullName||"—")+'</td><td><span class="pill '+(active?"":"off")+'">'+(active?"Active":"Inactive")+'</span></td><td><div class="actions">'+(a.role==="parent"?'<button class="secondary" type="button" data-account-links="'+esc(a.id)+'">Edit children</button>':"")+'<button class="secondary" type="button" data-account-toggle="'+esc(a.id)+'" data-active="'+(active?"1":"0")+'">'+(active?"Deactivate":"Reactivate")+'</button><button class="secondary" type="button" data-account-reset="'+esc(a.id)+'">Reset password</button></div></td></tr>';
     }).join(""):'<tr><td colspan="5">No accounts created yet.</td></tr>';
     const teachers=rows.filter(a=>a.role==="teacher"&&a.teacherProfileId&&Number(a.isActive)===1);
     $("assignmentTeacher").innerHTML='<option value="">Select teacher</option>'+teachers.map(a=>'<option value="'+esc(a.teacherProfileId)+'">'+esc(a.fullName||a.username)+'</option>').join("");
@@ -205,8 +207,50 @@ $("copyCredential").addEventListener("click",async()=>{
   try{await navigator.clipboard.writeText(text);msg("accountMsg","Temporary credentials copied. Share them privately.","success")}
   catch(x){msg("accountMsg","Clipboard unavailable. Select and copy the temporary credentials manually.","error")}
 });
+let editingParentAccount=null,parentSearchTimer=null,parentSearchRequest=0;
+function renderParentStudentOptions(items,selectedIds){
+  const select=$("parentLinksResults");
+  const chosen=new Set(selectedIds||Array.from(select.selectedOptions).map(o=>o.value));
+  const existing=new Map(Array.from(select.options).map(o=>[o.value,o.textContent]));
+  for(const item of items)existing.set(item.id,item.fullName+" — "+item.admissionNumber+" — "+(item.className||"")+" "+(item.sectionName||""));
+  select.innerHTML=Array.from(existing,([id,label])=>'<option value="'+esc(id)+'">'+esc(label)+'</option>').join("");
+  Array.from(select.options).forEach(o=>o.selected=chosen.has(o.value));
+}
+async function searchParentStudents(){
+  const request=++parentSearchRequest,q=$("parentLinksSearch").value.trim();
+  if(q.length<2)return;
+  try{
+    const d=await api("/admin/students?"+new URLSearchParams({q,limit:"100"}).toString());
+    if(request!==parentSearchRequest)return;
+    renderParentStudentOptions((d.students||[]).filter(s=>Number(s.isActive)===1));
+  }catch(x){msg("parentLinksMsg",x.message,"error")}
+}
+$("parentLinksSearch").addEventListener("input",()=>{clearTimeout(parentSearchTimer);parentSearchTimer=setTimeout(searchParentStudents,250)});
+$("cancelParentLinks").addEventListener("click",()=>$("parentLinksDialog").close());
+$("parentLinksForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const ids=Array.from($("parentLinksResults").selectedOptions).map(o=>o.value);
+  if(!ids.length||ids.length>20){msg("parentLinksMsg","Select between 1 and 20 active students.","error");return}
+  const save=$("saveParentLinks");save.disabled=true;save.textContent="Saving…";
+  try{
+    const d=await api("/admin/accounts/"+encodeURIComponent(editingParentAccount.id),{method:"PATCH",body:JSON.stringify({studentIds:ids})});
+    $("parentLinksDialog").close();msg("accountMsg",d.message+" Child links updated.","success");await loadAccounts();
+  }catch(x){msg("parentLinksMsg",x.message,"error")}
+  finally{save.disabled=false;save.textContent="Save child links"}
+});
 $("accountRows").addEventListener("click",async e=>{
-  const toggle=e.target.closest("[data-account-toggle]"),reset=e.target.closest("[data-account-reset]");
+  const links=e.target.closest("[data-account-links]"),toggle=e.target.closest("[data-account-toggle]"),reset=e.target.closest("[data-account-reset]");
+  if(links){
+    editingParentAccount=(window.currentAccounts||[]).find(a=>a.id===links.dataset.accountLinks);
+    if(!editingParentAccount)return;
+    $("parentLinksAccountId").value=editingParentAccount.id;
+    $("parentLinksName").textContent="Parent: "+(editingParentAccount.fullName||editingParentAccount.username);
+    $("parentLinksSearch").value="";
+    const initial=(editingParentAccount.linkedStudents||[]).map(s=>({id:s.id,fullName:s.fullName,admissionNumber:s.admissionNumber,className:s.className,sectionName:s.sectionName}));
+    $("parentLinksResults").innerHTML="";
+    renderParentStudentOptions(initial,initial.map(s=>s.id));
+    hide("parentLinksMsg");$("parentLinksDialog").showModal();
+  }
   if(toggle){
     const active=toggle.dataset.active==="1";
     if(!confirm((active?"Deactivate":"Reactivate")+" this login account?"))return;
