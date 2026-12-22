@@ -346,4 +346,8 @@ test("Admin account list supports accessible search and role/status filters", ()
   assert.ok(adminPage.includes('No matching accounts. Try changing the search or filters.'));
   assert.ok(adminPage.includes('$("accountRoleFilter").addEventListener("change",renderAccountRows)'));
   assert.ok(adminPage.includes('$("accountStatusFilter").addEventListener("change",renderAccountRows)'));
+  assert.ok(adminPage.includes('id="clearAccountFilters"'));
+  assert.ok(adminPage.includes('$("clearAccountFilters").addEventListener("click"'));
+  assert.ok(adminPage.includes('a.staffCode,a.phone,a.email,...linked'));
+  assert.ok(adminPage.includes('$("accountListSearch").focus()'));
 });
