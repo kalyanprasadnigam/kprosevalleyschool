@@ -151,3 +151,45 @@ test("Admin dashboard provides a parent child-link editor", () => {
   assert.ok(adminPage.includes('id="parentLinksResults"'));
   assert.ok(adminPage.includes('body:JSON.stringify({studentIds:ids})'));
 });
+
+
+test("teacher assignment API is admin-protected and supports filtered listing", () => {
+  assert.match(source, /async function handleAdminTeacherAssignments\(request, env\)[\s\S]*?requireAdmin\(request, env\)/);
+  assert.match(source, /url\.searchParams\.get\("teacherId"\)/);
+  assert.match(source, /Invalid teacher ID\./);
+  assert.match(source, /FROM teacher_class_sections tcs[\s\S]*?JOIN teacher_profiles tp[\s\S]*?JOIN class_sections cs/);
+  assert.match(source, /WHERE \(\? = '' OR tcs\.teacher_id = \?\)/);
+});
+
+test("teacher assignment creation validates teacher and class-section IDs and active records", () => {
+  assert.match(source, /if \(request\.method === "POST"\)[\s\S]*?Select a valid teacher and class\/section\./);
+  assert.match(source, /tp\.is_active = 1 AND u\.is_active = 1 AND u\.role = 'teacher'/);
+  assert.match(source, /class_sections WHERE id = \? AND is_active = 1/);
+  assert.match(source, /The selected teacher account is inactive or unavailable\./);
+  assert.match(source, /The selected class\/section is inactive or unavailable\./);
+});
+
+test("teacher assignment creation safely reactivates a unique existing assignment", () => {
+  assert.match(source, /INSERT INTO teacher_class_sections[\s\S]*?ON CONFLICT\(teacher_id, class_section_id\) DO UPDATE SET[\s\S]*?is_active = 1/);
+  assert.match(source, /SELECT id FROM teacher_class_sections WHERE teacher_id = \? AND class_section_id = \? AND is_active = 1/);
+  assert.match(source, /teacher\.assignment\.create/);
+});
+
+test("teacher assignment removal validates the ID and records deactivation", () => {
+  assert.match(source, /request\.method === "DELETE"[\s\S]*?url\.pathname\.match\(\/\^\\\/api\\\/admin\\\/teacher-assignments/);
+  assert.match(source, /if \(!existing\) return json\(\{ error: "Assignment not found\." \}, 404\)/);
+  assert.match(source, /alreadyInactive: true/);
+  assert.match(source, /UPDATE teacher_class_sections SET is_active = 0 WHERE id = \? AND is_active = 1/);
+  assert.match(source, /teacher\.assignment\.deactivate/);
+});
+
+test("teacher assignment routes dispatch base and detail paths to the protected handler", () => {
+  assert.match(source, /url\.pathname === "\/api\/admin\/teacher-assignments" \|\| url\.pathname\.startsWith\("\/api\/admin\/teacher-assignments\/"\)\) return await handleAdminTeacherAssignments\(request, env\)/);
+});
+
+test("Admin dashboard exposes teacher assignment controls and removal action", () => {
+  assert.ok(adminPage.includes('id="teacherAssignmentForm"') || adminPage.includes('teacher-assignments'));
+  assert.ok(adminPage.includes('/admin/teacher-assignments'));
+  assert.ok(adminPage.includes('data-assignment-remove'));
+  assert.ok(adminPage.includes('Teacher assigned to class/section.'));
+});
