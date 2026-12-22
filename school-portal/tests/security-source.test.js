@@ -124,6 +124,14 @@ test("admin account list includes parent-linked student details", () => {
   assert.match(source, /FROM student_guardians sg[\s\S]*?JOIN students s ON s\.id = sg\.student_id AND s\.is_active = 1[\s\S]*?account\.linkedStudents = account\.role === "parent"/);
 });
 
+test("Admin account listing exposes only approved account fields", () => {
+  const handler = source.slice(source.indexOf("async function handleAdminAccounts"), source.indexOf("async function handleAdminTeacherAssignments"));
+  const listing = handler.slice(handler.indexOf('if (request.method === "GET")'), handler.indexOf('if (request.method === "PATCH")'));
+  assert.match(listing, /SELECT u\.id, u\.username, u\.role, u\.is_active AS isActive/);
+  assert.doesNotMatch(listing, /password_hash|session_token|csrf_token/i);
+  assert.match(listing, /return json\(\{ accounts \}\)/);
+});
+
 test("admin account creation validates student and parent links", () => {
   assert.match(source, /role === "student" && !\/\^\[A-Za-z0-9-\]\{36\}\$\//);
   assert.match(source, /role === "parent" && \(!studentIds\.length \|\| studentIds\.length > 20/);
