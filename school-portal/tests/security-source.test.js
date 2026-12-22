@@ -503,14 +503,14 @@ test("public page images have alternative text and new-tab links are protected",
 test("public page local navigation, image, stylesheet, and script references resolve", async () => {
   for (const [index, page] of publicPages.entries()) {
     const pageUrl = new URL(`../../upgrade-preview/${publicPageNames[index]}`, import.meta.url);
-    const ids = new Set([...page.matchAll(/\\bid=["']([^"']+)["']/gi)].map(([, id]) => id));
+    const ids = new Set([...page.matchAll(/\bid=["']([^"']+)["']/gi)].map(([, id]) => id));
     const references = [
-      ...[...page.matchAll(/<a\\b([^>]*)>/gi)].map(([, attrs]) => attrs.match(/\\bhref=["']([^"'#][^"']*)["']/i)?.[1]),
-      ...[...page.matchAll(/<(?:img|script|link)\\b([^>]*)>/gi)].map(([, attrs]) =>
-        attrs.match(/\\b(?:src|href)=["']([^"']+)["']/i)?.[1]),
+      ...[...page.matchAll(/<a\b([^>]*)>/gi)].map(([, attrs]) => attrs.match(/\bhref=["']([^"'#][^"']*)["']/i)?.[1]),
+      ...[...page.matchAll(/<(?:img|script|link)\b([^>]*)>/gi)].map(([, attrs]) =>
+        attrs.match(/\b(?:src|href)=["']([^"']+)["']/i)?.[1]),
     ].filter(Boolean);
     for (const reference of references) {
-      if (/^(?:https?:|mailto:|tel:|data:|javascript:|\\/\\/)/i.test(reference)) continue;
+      if (/^(?:https?:|mailto:|tel:|data:|javascript:|\/\/)/i.test(reference)) continue;
       const resolved = new URL(reference, pageUrl);
       if (resolved.origin !== pageUrl.origin) continue;
       await assert.doesNotReject(
@@ -518,8 +518,8 @@ test("public page local navigation, image, stylesheet, and script references res
         `${publicPageNames[index]} references missing local resource: ${reference}`,
       );
     }
-    for (const [, attrs] of page.matchAll(/<a\\b([^>]*)>/gi)) {
-      const href = attrs.match(/\\bhref=["']#([^"']*)["']/i)?.[1];
+    for (const [, attrs] of page.matchAll(/<a\b([^>]*)>/gi)) {
+      const href = attrs.match(/\bhref=["']#([^"']*)["']/i)?.[1];
       if (href) assert.ok(ids.has(href), `${publicPageNames[index]} links to missing section #${href}`);
     }
   }
