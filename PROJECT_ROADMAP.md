@@ -38,6 +38,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add a regression check that each of the five public pages exposes exactly one `aria-current="page"` navigation link pointing to that page; correct the test's regex escaping after the first run exposed a test-pattern issue. GitHub Actions workflow run 51106908488 completed successfully (source regression and Worker + local D1 integration tests passed).
 - [ ] Browser/device visual, interaction, and performance verification remains pending; exact preview URL and real browser access are not yet verified.
 - [x] Add a regression guard ensuring favicon, Apple touch icon, loader logo, and header logo all use the same approved school logo on every public page (GitHub Actions workflow run 51108518753 completed successfully; source regression and Worker + local D1 integration tests passed).
+- [x] Add public-page accessibility regression checks for one primary heading and one main landmark per page, alternative text on every image, and `noopener` on links opening new tabs (static audit found all five pages compliant; GitHub Actions run 51109939387 pending).
 
 ## Phase 2 — Admin Dashboard & Account Management
 - [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression test added; CI verification pending).
