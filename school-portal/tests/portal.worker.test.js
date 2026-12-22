@@ -657,6 +657,16 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
         sectionName: "A",
       }),
     ]);
+
+    const archived = await call("/api/admin/students/" + student.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { isActive: false },
+    });
+    expect(archived.status).toBe(200);
+    const refreshedAccounts = await call("/api/admin/accounts", { headers: { Cookie: authCookie } });
+    const refreshedParent = (await refreshedAccounts.json()).accounts.find((item) => item.id === parent.id);
+    expect(refreshedParent.linkedStudents).toEqual([]);
   });
 
   it("resets account passwords, revokes old sessions and requires a first-login password change", async () => {
