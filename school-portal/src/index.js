@@ -1138,6 +1138,13 @@ async function handleAdminTeacherAssignments(request, env) {
            ON CONFLICT(teacher_id, class_section_id) DO UPDATE SET
              is_active = 1, assigned_by = excluded.assigned_by`,
         ).bind(id, teacherId, classSectionId, auth.session.user_id, teacherId, classSectionId),
+        env.DB.prepare(
+          `INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json)
+           SELECT ?, ?, 'teacher.assignment.create', 'teacher_class_section', tcs.id, ?
+           FROM teacher_class_sections tcs
+           WHERE tcs.teacher_id = ? AND tcs.class_section_id = ? AND tcs.is_active = 1`,
+        ).bind(crypto.randomUUID(), auth.session.user_id,
+          JSON.stringify({ teacherId, classSectionId }), teacherId, classSectionId),
       ]);
     } catch {
       return json({ error: "The teacher assignment could not be saved." }, 409);
@@ -1146,10 +1153,6 @@ async function handleAdminTeacherAssignments(request, env) {
       "SELECT id FROM teacher_class_sections WHERE teacher_id = ? AND class_section_id = ? AND is_active = 1",
     ).bind(teacherId, classSectionId).first();
     if (!saved) return json({ error: "Teacher or class/section became unavailable. Refresh and try again." }, 409);
-    await env.DB.prepare(
-      "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) " +
-      "VALUES (?, ?, 'teacher.assignment.create', 'teacher_class_section', ?, ?)",
-    ).bind(crypto.randomUUID(), auth.session.user_id, saved.id, JSON.stringify({ teacherId, classSectionId })).run();
     return json({ success: true, assignment: { id: saved.id, teacherId, classSectionId, isActive: true } }, 201);
   }
 
