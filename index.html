@@ -25,41 +25,135 @@
             overflow-x: hidden;
         }
 
-        /* LOADER */
+        /* SCHOOL BRAND LOADER */
         #loader {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(135deg, #001a4d, #00359e, #0060ff);
+            inset: 0;
             display: flex;
+            flex-direction: column;
             justify-content: center;
             align-items: center;
-            flex-direction: column;
+            gap: 18px;
+            padding: 24px;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 50% 42%, rgba(53, 143, 255, .30), transparent 34%),
+                linear-gradient(145deg, #04152f 0%, #073d82 52%, #075be8 100%);
             z-index: 999999;
-            transition: 0.4s;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity .65s ease, visibility .65s ease;
         }
 
-        #loader img {
-            width: 110px;
-            height: 110px;
+        #loader::before,
+        #loader::after {
+            content: "";
+            position: absolute;
+            width: min(72vw, 420px);
+            aspect-ratio: 1;
+            border: 1px solid rgba(255,255,255,.13);
+            border-radius: 50%;
+            box-shadow: 0 0 55px rgba(83, 174, 255, .12), inset 0 0 45px rgba(83,174,255,.08);
+            animation: loader-orbit 8s linear infinite;
+        }
+
+        #loader::after {
+            width: min(88vw, 520px);
+            animation-direction: reverse;
+            animation-duration: 13s;
+            opacity: .55;
+        }
+
+        #loader.is-hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .loader-brand {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            place-items: center;
+            width: 154px;
+            height: 154px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, rgba(255,255,255,.25), rgba(255,255,255,.04));
+            border: 1px solid rgba(255,255,255,.55);
+            box-shadow: 0 0 0 9px rgba(255,255,255,.055), 0 18px 65px rgba(0,0,0,.28), 0 0 42px rgba(105,190,255,.45);
+            animation: loader-float 2.8s ease-in-out infinite;
+        }
+
+        .loader-brand img {
+            width: 116px;
+            height: 116px;
+            object-fit: contain;
             border-radius: 50%;
             background: #fff;
-            padding: 8px;
-            animation: pulse 1s infinite;
+            padding: 7px;
+            box-shadow: 0 5px 24px rgba(0,0,0,.2);
         }
 
         #loader h1 {
+            position: relative;
+            z-index: 1;
             color: #fff;
-            font-size: 30px;
-            margin-top: 15px;
+            font-size: clamp(20px, 4vw, 29px);
+            font-weight: 800;
+            letter-spacing: .035em;
+            text-align: center;
+            text-shadow: 0 3px 18px rgba(0,0,0,.28);
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
+        .loader-caption {
+            position: relative;
+            z-index: 1;
+            color: rgba(232,244,255,.82);
+            font-size: 13px;
+            letter-spacing: .16em;
+            text-transform: uppercase;
+        }
+
+        .loader-track {
+            position: relative;
+            z-index: 1;
+            width: min(210px, 62vw);
+            height: 4px;
+            overflow: hidden;
+            border-radius: 99px;
+            background: rgba(255,255,255,.18);
+        }
+
+        .loader-track::after {
+            content: "";
+            display: block;
+            width: 42%;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #fff, #8bd8ff);
+            box-shadow: 0 0 14px rgba(139,216,255,.85);
+            animation: loader-progress 1.45s ease-in-out infinite;
+        }
+
+        @keyframes loader-float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-7px) scale(1.025); }
+        }
+
+        @keyframes loader-orbit {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes loader-progress {
+            from { transform: translateX(-110%); }
+            to { transform: translateX(250%); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #loader::before, #loader::after, .loader-brand, .loader-track::after {
+                animation: none !important;
+            }
+            #loader, .float-top { transition-duration: .01ms !important; }
         }
 
         /* NOTICE */
@@ -342,40 +436,63 @@
             font-weight: 700;
         }
 
-        /* FLOAT BUTTONS */
+        /* PREMIUM FLOATING CONTROLS */
         .float-top, .float-wa {
             position: fixed;
-            right: 18px;
-            width: 56px;
-            height: 56px;
+            right: max(18px, env(safe-area-inset-right));
+            width: 54px;
+            height: 54px;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
             color: #fff;
-            font-size: 24px;
+            font-size: 22px;
             text-decoration: none;
-            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 12px 28px rgba(0, 20, 65, .24);
             z-index: 999;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .float-top {
-            bottom: 88px;
-            background: #0066ff;
+            bottom: calc(88px + env(safe-area-inset-bottom));
+            border: 1px solid rgba(255,255,255,.62);
+            background: linear-gradient(145deg, #42b8ff, #0754dc 72%);
             opacity: 0;
             visibility: hidden;
-            transition: 0.2s;
+            pointer-events: none;
+            transform: translateY(14px) scale(.82);
+            transition: opacity .28s ease, transform .32s cubic-bezier(.2,.8,.2,1), visibility .28s;
+            backdrop-filter: blur(12px);
         }
 
         .float-top.show {
             opacity: 1;
             visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+
+        .float-top:hover {
+            transform: translateY(-4px) scale(1.06);
+            box-shadow: 0 16px 34px rgba(0, 70, 190, .38), 0 0 0 5px rgba(35,145,255,.13);
+        }
+
+        .float-top:active { transform: scale(.94); }
+        .float-top:focus-visible {
+            outline: 3px solid #ffd000;
+            outline-offset: 4px;
         }
 
         .float-wa {
-            bottom: 18px;
+            bottom: calc(18px + env(safe-area-inset-bottom));
             background: #25D366;
-            animation: pulse-float 1.5s infinite;
+            animation: pulse-float 1.8s infinite;
+        }
+
+        @media (max-width: 600px) {
+            .float-top, .float-wa { width: 48px; height: 48px; right: 14px; font-size: 20px; }
+            .float-top { bottom: calc(78px + env(safe-area-inset-bottom)); }
         }
 
         @keyframes fadeUp {
@@ -410,9 +527,11 @@
 <body>
 
     <!-- LOADER -->
-    <div id="loader">
-        <img src="logo.png">
+    <div id="loader" role="status" aria-live="polite" aria-label="Loading K.P. Rose Valley School">
+        <div class="loader-brand"><img src="logo.png" alt="K.P. Rose Valley School logo"></div>
         <h1>KP Rose Valley School</h1>
+        <p class="loader-caption">A brighter future begins here</p>
+        <div class="loader-track" aria-hidden="true"></div>
     </div>
 
     <!-- NOTICE -->
@@ -609,23 +728,18 @@
     </a>
 
     <script>
-        // Hide loader on page load
         function hideLoader() {
-            let loader = document.getElementById("loader");
-            if (loader) {
-                loader.style.opacity = "0";
-                loader.style.visibility = "hidden";
-            }
+            const loader = document.getElementById("loader");
+            if (loader) loader.classList.add("is-hidden");
         }
 
-        // Show content FAST
         document.addEventListener("DOMContentLoaded", function() {
-            setTimeout(hideLoader, 300);
             updateAdmissionNotice();
+            window.setTimeout(hideLoader, 420);
         });
 
-        // Fallback - hide loader after 2 seconds max
-        setTimeout(hideLoader, 2000);
+        // Safety fallback: never leave the loading screen stuck.
+        window.setTimeout(hideLoader, 2200);
 
         function openMenu() {
             document.getElementById("menu").classList.add("active");
@@ -637,107 +751,36 @@
             document.getElementById("overlay").classList.remove("show");
         }
 
-        window.addEventListener("scroll", function() {
-            let btn = document.getElementById("topBtn");
-            if (window.scrollY > 300) {
-                btn.classList.add("show");
-            } else {
-                btn.classList.remove("show");
-            }
-        });
+        const topBtn = document.getElementById("topBtn");
+        function updateTopButton() {
+            if (!topBtn) return;
+            topBtn.classList.toggle("show", window.scrollY > 320);
+        }
 
-        let topBtn = document.getElementById("topBtn");
+        window.addEventListener("scroll", updateTopButton, { passive: true });
+        updateTopButton();
+
         if (topBtn) {
-            topBtn.addEventListener("click", function(e) {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
+            topBtn.addEventListener("click", function(event) {
+                event.preventDefault();
+                window.scrollTo({ top: 0, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
             });
         }
 
-        /* AUTO NOTICE */
         function updateAdmissionNotice() {
-            let today = new Date();
-            let year = today.getFullYear();
-
-            let start = new Date(year, 1, 20);
-            let end = new Date(year, 6, 20);
-
-            let notice = document.getElementById("adNotice");
+            const today = new Date();
+            const year = today.getFullYear();
+            const start = new Date(year, 1, 20);
+            const end = new Date(year, 6, 20);
+            const notice = document.getElementById("adNotice");
             if (!notice) return;
 
             if (today >= start && today <= end) {
-                notice.innerHTML =
-                    "Admissions Open For Session " + year + "-" + (year + 1) +
+                notice.textContent = "Admissions Open For Session " + year + "-" + (year + 1) +
                     " | Contact: +91 9125806276, 9580890503 | Excellence In Education At KP Rose Valley School";
             } else {
-                let nextYear = today > end ? year + 1 : year;
-                notice.innerHTML =
-                    "Admissions Closed | Next Admission Starts 20 February " + nextYear +
-                    " | Contact: +91 9125806276, 9580890503";
-            }
-        }
-    </script>
-</body>
-</html>
-
-    <!-- FLOAT -->
-    <a href="#" class="float-top" id="topBtn"><i class="fas fa-arrow-up"></i></a>
-
-    <a href="https://wa.me/919580890503" class="float-wa" target="_blank">
-        <i class="fab fa-whatsapp"></i>
-    </a>
-
-    <script>
-        function openMenu() {
-            document.getElementById("menu").classList.add("active");
-            document.getElementById("overlay").classList.add("show");
-        }
-
-        function closeMenu() {
-            document.getElementById("menu").classList.remove("active");
-            document.getElementById("overlay").classList.remove("show");
-        }
-
-        window.addEventListener("scroll", function() {
-            let btn = document.getElementById("topBtn");
-            if (window.scrollY > 300) {
-                btn.classList.add("show");
-            } else {
-                btn.classList.remove("show");
-            }
-        });
-
-        document.getElementById("topBtn").addEventListener("click", function(e) {
-            e.preventDefault();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        window.onload = function() {
-            setTimeout(function() {
-                document.getElementById("loader").style.opacity = "0";
-                document.getElementById("loader").style.visibility = "hidden";
-            }, 1600);
-            updateAdmissionNotice();
-        }
-
-        /* AUTO NOTICE */
-        function updateAdmissionNotice() {
-            let today = new Date();
-            let year = today.getFullYear();
-
-            let start = new Date(year, 1, 20);
-            let end = new Date(year, 6, 20);
-
-            let notice = document.getElementById("adNotice");
-
-            if (today >= start && today <= end) {
-                notice.innerHTML =
-                    "Admissions Open For Session " + year + "-" + (year + 1) +
-                    " | Contact: +91 9125806276, 9580890503 | Excellence In Education At KP Rose Valley School";
-            } else {
-                let nextYear = today > end ? year + 1 : year;
-                notice.innerHTML =
-                    "Admissions Closed | Next Admission Starts 20 February " + nextYear +
+                const nextYear = today > end ? year + 1 : year;
+                notice.textContent = "Admissions Closed | Next Admission Starts 20 February " + nextYear +
                     " | Contact: +91 9125806276, 9580890503";
             }
         }
