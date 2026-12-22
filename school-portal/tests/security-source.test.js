@@ -252,6 +252,15 @@ test("Account and Parent student searches ignore stale responses", () => {
   assert.ok(adminPage.includes("parentSearchRequest++;clearTimeout(parentSearchTimer)"));
 });
 
+test("Account creation and Parent child-link saving prevent duplicate submissions", () => {
+  assert.ok(adminPage.includes("let accountSaving=false"));
+  assert.ok(adminPage.includes("if(accountSaving)return"));
+  assert.ok(adminPage.includes('accountSaving=true;button.disabled=true;button.textContent="Creating…"'));
+  assert.ok(adminPage.includes("let parentLinksSaving=false"));
+  assert.ok(adminPage.includes("if(parentLinksSaving)return"));
+  assert.ok(adminPage.includes('parentLinksSaving=true;save.disabled=true;save.textContent="Saving…"'));
+});
+
 test("Teacher assignment controls prevent duplicate create and remove requests", () => {
   assert.ok(adminPage.includes("let assignmentSaving=false"));
   assert.ok(adminPage.includes("if(assignmentSaving)return"));
