@@ -106,8 +106,13 @@ const viewports = [
           if (viewport.width === 1440 || viewport.width === 390) {
             await page.evaluate(() => {
               if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
-              window.scrollTo(0, 0);
+              document.documentElement.style.scrollBehavior = "auto";
+              document.body.style.scrollBehavior = "auto";
+              window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+              document.documentElement.scrollTop = 0;
+              document.body.scrollTop = 0;
             });
+            await page.waitForFunction(() => window.scrollY === 0, null, { timeout: 3000 });
             await page.waitForTimeout(150);
             await page.screenshot({
               path: path.join(artifactDir, file.replace(".html", "") + "-" + viewport.name + ".png"),
