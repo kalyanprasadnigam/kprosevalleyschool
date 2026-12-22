@@ -447,6 +447,15 @@ test("all five public pages load the shared motion assets and accessible page sh
   }
 });
 
+test("each public page identifies exactly one current navigation destination", () => {
+  const currentTargets = ['#top', 'about.html', 'admission.html', 'gallery.html', 'contact.html'];
+  for (const [index, page] of publicPages.entries()) {
+    const currentLinks = [...page.matchAll(/<a\\b(?=[^>]*\\bclass="[^"]*\\bactive\\b[^"]*")(?=[^>]*\\baria-current="page")[^>]*href="([^"]+)"/g)];
+    assert.equal(currentLinks.length, 1, `${publicPageNames[index]} must expose exactly one current page link`);
+    assert.equal(currentLinks[0][1], currentTargets[index], `${publicPageNames[index]} current link must point to its own page`);
+  }
+});
+
 test("shared public motion JavaScript parses without syntax errors", () => {
   assert.doesNotThrow(() => new Script(publicMotionJs, { filename: "school-site.js" }));
 });
