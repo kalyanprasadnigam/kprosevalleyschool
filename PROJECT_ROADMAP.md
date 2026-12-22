@@ -22,6 +22,7 @@ Working branch: `website-premium-upgrade`
 - [x] Repair About-page scroll/Back-to-Top and Escape-key listener structure; add glass-card, icon-tile, and image-depth styling (static verification passed; browser verification pending).
 - [x] Add Admission-page glass-card styling, polished fee-table surface, and pointer-aware button/card feedback (code updated; browser verification pending).
 - [x] Add Gallery-page editorial image frames, refined captions, aurora highlight panel, and pointer-aware interactions (code updated; browser verification pending).
+- [x] Add Contact-page glass contact cards, calm static card presentation, aurora CTA panel, and pointer-aware action feedback (code updated; browser verification pending).
 - [x] Add restrained glass surfaces, tactile card depth, gradient accents, and pointer-aware hover/touch feedback to the Home page (code updated; browser visual verification pending).
 - [x] Standardize the public-page navigation toggle as an accessible button with expanded state and Escape-to-close behavior across all five pages (browser verification pending).
 - [ ] Verify navigation, links, buttons, forms, and page consistency.
