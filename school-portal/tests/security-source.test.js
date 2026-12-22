@@ -117,3 +117,35 @@ test("Student and class forms prevent duplicate submissions while saving", () =>
   assert.ok(adminPage.includes('submit.textContent="Adding…"'));
   assert.ok(adminPage.includes("finally{classSaving=false"));
 });
+
+
+test("admin account list includes parent-linked student details", () => {
+  assert.match(source, /FROM student_guardians sg[\s\S]*?JOIN students s ON s\.id = sg\.student_id[\s\S]*?account\.linkedStudents = account\.role === "parent"/);
+});
+
+test("admin account creation validates student and parent links", () => {
+  assert.match(source, /role === "student" && !\/\^\[A-Za-z0-9-\]\{36\}\$\//);
+  assert.match(source, /role === "parent" && \(!studentIds\.length \|\| studentIds\.length > 20/);
+  assert.match(source, /This student already has a login account/);
+});
+
+test("parent child-link updates deduplicate and validate active student records", () => {
+  assert.match(source, /existing\.role === "parent" && body\.studentIds !== undefined/);
+  assert.match(source, /\[\.\.\.new Set\(body\.studentIds\.filter/);
+  assert.match(source, /SELECT id FROM students WHERE is_active = 1 AND id IN/);
+  assert.match(source, /DELETE FROM student_guardians WHERE guardian_id = \?/);
+  assert.match(source, /parentLinksUpdated: studentIds !== null/);
+});
+
+test("student search endpoint exposes the account UI search contract", () => {
+  assert.match(source, /url\.searchParams\.get\("q"\)/);
+  assert.match(source, /url\.searchParams\.get\("limit"\)/);
+  assert.match(source, /admissionNumber[\s\S]*?fullName[\s\S]*?className[\s\S]*?sectionName[\s\S]*?isActive/);
+});
+
+test("Admin dashboard provides a parent child-link editor", () => {
+  assert.ok(adminPage.includes('id="parentLinksDialog"'));
+  assert.ok(adminPage.includes('data-account-links='));
+  assert.ok(adminPage.includes('id="parentLinksResults"'));
+  assert.ok(adminPage.includes('body:JSON.stringify({studentIds:ids})'));
+});
