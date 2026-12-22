@@ -36,6 +36,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add regression-source tests for teacher assignment admin protection, filtered listing, active teacher/class validation, duplicate reactivation, deactivation/audit logging, route dispatch, and Admin UI controls (GitHub Actions source regression suite passed).
 - [x] Add Parent child-link editor: load existing linked children, search active students, select up to 20, and save through the existing validated account PATCH endpoint (static code checks and Worker API integration passed; real authenticated browser UI test pending).
 - [x] Verify the student search endpoint supports `q`, `limit` (capped at 100), and the account UI's required student fields (`id`, `fullName`, `admissionNumber`, `className`, `sectionName`, `isActive`) (static contract review and authenticated Worker integration test passed).
+- [x] Move responsive dashboard styles into the document head and add a regression guard against content after `</html>` (GitHub Actions passed on commit `5f8ce81`).
 - [ ] Complete real-device responsive and security review of Admin Dashboard.
 - [x] Run strengthened Worker tests for anonymous access rejection, CSRF enforcement, inactive-teacher assignment rejection, and deactivation audit logging (GitHub Actions passed on commit `686ab22`).
 - [x] Prevent duplicate teacher assignment create/remove requests in the Admin UI; regression check added (GitHub Actions passed).
