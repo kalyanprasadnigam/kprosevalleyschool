@@ -63,6 +63,7 @@ Working branch: `website-premium-upgrade`
 - [x] Give the Parent child-link dialog an accessible title and description, with a source regression guard (GitHub Actions passed on commit `a889fdc`).
 - [x] Add live announcements for Parent student-search progress and result counts; source regression assertion corrected and follow-up CI passed (commit `f3863b3`).
 - [x] Add Login Accounts search across role, username, full name, staff code, parent contact details, and linked student name/admission/class details; add a one-tap Clear filters control that restores defaults and returns keyboard focus to search (code and source regression checks added; stale test assertion corrected in commit `1b00f00`, final CI pending).
+- [x] Make Admin Login Accounts refresh race-safe: announce loading state, ignore stale concurrent responses, and show a clear retry message if loading fails (source regression coverage added; GitHub Actions verification pending).
 
 - [x] Add an Admin Student Register status filter for All / Active / Archived, validated and applied server-side alongside search, class filtering, and pagination; add source regression checks for the API contract and accessible UI (code committed; CI pending on commit `9d602f7`).
 
