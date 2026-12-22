@@ -29,7 +29,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add mobile-specific layout refinements and keyboard-focus styling to all five public pages (browser/device verification pending).
 - [ ] Check performance, accessibility, and browser-console errors.
 - [ ] Verify a working preview URL and visually inspect all five pages.
-- [ ] Add a curated motion-interaction system to all five public pages: evaluate Magic UI, Aceternity UI, Motion Primitives, Animista, Uiverse, Hover.css, GSAP, and Framer Motion as reference/tooling options; select only lightweight, dependency-appropriate patterns rather than importing every library.
+- [x] Evaluate Magic UI, Aceternity UI, Motion Primitives, Animista, Uiverse, Hover.css, GSAP, and Framer Motion as references; select lightweight, dependency-appropriate vanilla CSS/JS patterns rather than importing unnecessary animation runtimes (browser/device review pending).
 - [x] Implement the first curated motion pass in the upgrade-preview assets: existing desktop-only magnetic CTA pull and 3D tilt retained; added a restrained spotlight border on cards, springy CTA press, and pointer tap ripple without an external animation runtime (static code review complete; automated/browser verification pending).
 - [ ] Extend or refine interactions only where page content justifies them: gallery kinetic drag/snap only if a real carousel is introduced; text flip/counter tick only for genuine school information, never invented statistics.
 - [x] Review particle-dissolve/sand-crumble, liquid/gooey morph, shockwave, and haptic-style feedback: defer these decorative/heavy or device-dependent effects because they add little to a school information site; do not simulate hardware haptics.
@@ -37,7 +37,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add source-level regression checks for reduced-motion handling, pointer-only interactions, no fake haptics, shared assets across all five public pages, accessible page shell, and JavaScript syntax. GitHub Actions workflow run 51099393363 completed successfully, including source regression and Worker + local D1 integration tests.
 - [x] Add a regression check that each of the five public pages exposes exactly one `aria-current="page"` navigation link pointing to that page; correct the test's regex escaping after the first run exposed a test-pattern issue. GitHub Actions workflow run 51106908488 completed successfully (source regression and Worker + local D1 integration tests passed).
 - [ ] Browser/device visual, interaction, and performance verification remains pending; exact preview URL and real browser access are not yet verified.
-- [x] Add a regression guard ensuring favicon, Apple touch icon, loader logo, and header logo all use the same approved school logo on every public page (CI verification pending).
+- [x] Add a regression guard ensuring favicon, Apple touch icon, loader logo, and header logo all use the same approved school logo on every public page (GitHub Actions workflow run 51108518753 completed successfully; source regression and Worker + local D1 integration tests passed).
 
 ## Phase 2 — Admin Dashboard & Account Management
 - [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression test added; CI verification pending).
