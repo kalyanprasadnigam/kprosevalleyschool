@@ -227,6 +227,14 @@ test("Admin dashboard has dedicated mobile, tablet and desktop responsive rules"
 });
 
 
+test("Account and Parent student searches ignore stale responses", () => {
+  assert.ok(adminPage.includes("accountStudentRequest=0"));
+  assert.ok(adminPage.includes("if(request!==accountStudentRequest)return"));
+  assert.ok(adminPage.includes("accountStudentRequest++;clearTimeout(accountSearchTimer)"));
+  assert.ok(adminPage.includes("if(request!==parentSearchRequest)return"));
+  assert.ok(adminPage.includes("parentSearchRequest++;clearTimeout(parentSearchTimer)"));
+});
+
 test("Teacher assignment controls prevent duplicate create and remove requests", () => {
   assert.ok(adminPage.includes("let assignmentSaving=false"));
   assert.ok(adminPage.includes("if(assignmentSaving)return"));
