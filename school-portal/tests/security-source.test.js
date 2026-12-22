@@ -479,21 +479,21 @@ test("shared public motion JavaScript parses without syntax errors", () => {
 
 test("public pages keep one clear primary heading and main landmark", () => {
   for (const [index, page] of publicPages.entries()) {
-    assert.equal((page.match(/<h1\\b/gi) || []).length, 1, `${publicPageNames[index]} must have exactly one primary heading`);
-    assert.equal((page.match(/<main\\b/gi) || []).length, 1, `${publicPageNames[index]} must have exactly one main landmark`);
+    assert.equal((page.match(/<h1\b/gi) || []).length, 1, `${publicPageNames[index]} must have exactly one primary heading`);
+    assert.equal((page.match(/<main\b/gi) || []).length, 1, `${publicPageNames[index]} must have exactly one main landmark`);
   }
 });
 
 test("public page images have alternative text and new-tab links are protected", () => {
   for (const [index, page] of publicPages.entries()) {
-    const images = [...page.matchAll(/<img\\b([^>]*)>/gi)];
+    const images = [...page.matchAll(/<img\b([^>]*)>/gi)];
     for (const [, attributes] of images) {
-      assert.match(attributes, /\\balt\\s*=/i, `${publicPageNames[index]} contains an image without alt text`);
+      assert.match(attributes, /\balt\s*=/i, `${publicPageNames[index]} contains an image without alt text`);
     }
-    const links = [...page.matchAll(/<a\\b([^>]*)>/gi)];
+    const links = [...page.matchAll(/<a\b([^>]*)>/gi)];
     for (const [, attributes] of links) {
-      if (/\\btarget="_blank"/i.test(attributes)) {
-        assert.match(attributes, /\\brel="[^"]*noopener/i, `${publicPageNames[index]} has a new-tab link without noopener`);
+      if (/\btarget="_blank"/i.test(attributes)) {
+        assert.match(attributes, /\brel="[^"]*noopener/i, `${publicPageNames[index]} has a new-tab link without noopener`);
       }
     }
   }
