@@ -144,7 +144,7 @@ dialog input,dialog select{margin-bottom:2px}
     <div id="staffCodeWrap"><label for="accountStaffCode">Staff code (optional)</label><input id="accountStaffCode" maxlength="40"></div>
     <div id="parentPhoneWrap" class="hidden"><label for="accountPhone">Parent phone (optional)</label><input id="accountPhone" maxlength="20" inputmode="tel"></div>
     <div id="parentEmailWrap" class="hidden"><label for="accountEmail">Parent email (optional)</label><input id="accountEmail" type="email" maxlength="254"></div>
-    <div id="studentLinkWrap" class="full hidden"><label for="accountStudentSearch">Find student by name or admission number</label><input id="accountStudentSearch" placeholder="Type at least 2 characters to search"><select id="accountStudentResults" multiple size="5" aria-label="Matching student records"></select><small id="studentLinkHint">Choose one student for a Student login, or multiple students for a Parent login.</small></div>
+    <div id="studentLinkWrap" class="full hidden"><label for="accountStudentSearch">Find student by name or admission number</label><input id="accountStudentSearch" placeholder="Type at least 2 characters to search"><p id="accountStudentSearchStatus" class="muted" role="status" aria-live="polite">Type at least 2 characters to search active students.</p><select id="accountStudentResults" multiple size="5" aria-label="Matching student records"></select><small id="studentLinkHint">Choose one student for a Student login, or multiple students for a Parent login.</small></div>
     <div class="full form-actions"><button id="createAccount" type="submit">Create account</button></div>
   </form>
   <div id="accountMsg" class="notice hidden" role="status"></div>
@@ -205,13 +205,15 @@ function updateAccountRole(){
 $("accountRole").addEventListener("change",updateAccountRole);updateAccountRole();
 async function searchAccountStudents(){
   const request=++accountStudentRequest,q=$("accountStudentSearch").value.trim();
-  if(q.length<2){$("accountStudentResults").innerHTML="";accountStudentResults=[];return}
+  if(q.length<2){$("accountStudentResults").innerHTML="";accountStudentResults=[];$("accountStudentSearchStatus").textContent="Type at least 2 characters to search active students.";return}
+  $("accountStudentSearchStatus").textContent="Searching active students…";
   try{
     const d=await api("/admin/students?"+new URLSearchParams({q,limit:"100"}).toString());
     if(request!==accountStudentRequest)return;
     accountStudentResults=(d.students||[]).filter(s=>Number(s.isActive)===1);
     $("accountStudentResults").innerHTML=accountStudentResults.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.fullName+" — "+s.admissionNumber+" — "+(s.className||"")+" "+(s.sectionName||""))+'</option>').join("")||'<option value="">No active matching students</option>';
-  }catch(x){if(request===accountStudentRequest)msg("accountMsg",x.message,"error")}
+    $("accountStudentSearchStatus").textContent=accountStudentResults.length?accountStudentResults.length+" active student"+(accountStudentResults.length===1?"":"s")+" found.":"No active students found.";
+  }catch(x){if(request===accountStudentRequest){$("accountStudentSearchStatus").textContent="Student search failed.";msg("accountMsg",x.message,"error")}}
 }
 $("accountStudentSearch").addEventListener("input",()=>{accountStudentRequest++;clearTimeout(accountSearchTimer);accountSearchTimer=setTimeout(searchAccountStudents,250)});
 function selectedStudentIds(){return Array.from($("accountStudentResults").selectedOptions).map(o=>o.value).filter(Boolean)}
