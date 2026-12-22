@@ -447,6 +447,19 @@ test("all five public pages load the shared motion assets and accessible page sh
   }
 });
 
+test("all five public pages use the approved school logo for favicon, loader and header", () => {
+  for (const [index, page] of publicPages.entries()) {
+    const icon = page.match(/<link rel="icon"[^>]*href="([^"]+)"/)?.[1];
+    const touchIcon = page.match(/<link rel="apple-touch-icon"[^>]*href="([^"]+)"/)?.[1];
+    const loaderLogo = page.match(/id="siteLoader"[\\s\\S]*?<img src="([^"]+)"/)?.[1];
+    const headerLogo = page.match(/class="brand"[\\s\\S]*?<img src="([^"]+)"/)?.[1];
+    assert.ok(icon, `${publicPageNames[index]} must declare a favicon`);
+    assert.equal(touchIcon, icon, `${publicPageNames[index]} touch icon must match its favicon`);
+    assert.equal(loaderLogo, icon, `${publicPageNames[index]} loader must use the approved logo`);
+    assert.equal(headerLogo, icon, `${publicPageNames[index]} header must use the approved logo`);
+  }
+});
+
 test("each public page identifies exactly one current navigation destination", () => {
   const currentTargets = ['#top', 'about.html', 'admission.html', 'gallery.html', 'contact.html'];
   for (const [index, page] of publicPages.entries()) {
