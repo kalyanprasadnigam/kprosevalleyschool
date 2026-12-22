@@ -1170,7 +1170,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
       if (url.pathname === "/api/admin/teacher-assignments" || url.pathname.startsWith("/api/admin/teacher-assignments/")) return await handleAdminTeacherAssignments(request, env);
-      if (url.pathname === "/api/admin/accounts") return await handleAdminAccounts(request, env);
+      if (url.pathname === "/api/admin/accounts" || url.pathname.startsWith("/api/admin/accounts/")) return await handleAdminAccounts(request, env);
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
       if (url.pathname === "/api/admin/students/import/history" && request.method === "GET") return await handleAdminStudentImportHistory(request, env);
       const reportPath = url.pathname.split("/");
