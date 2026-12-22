@@ -849,7 +849,7 @@ async function handleAdminAccounts(request, env) {
               s.full_name AS studentName, s.admission_number AS admissionNumber,
               cs.class_name AS className, cs.section_name AS sectionName
        FROM student_guardians sg
-       JOIN students s ON s.id = sg.student_id
+       JOIN students s ON s.id = sg.student_id AND s.is_active = 1
        LEFT JOIN class_sections cs ON cs.id = s.class_section_id
        ORDER BY s.full_name COLLATE NOCASE`,
     ).all();
