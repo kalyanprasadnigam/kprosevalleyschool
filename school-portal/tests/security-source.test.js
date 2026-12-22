@@ -553,7 +553,7 @@ test("public navigation opens accessibly and moves focus to the first link", () 
 test("public navigation closes after link selection and restores focus when toggled closed", () => {
   assert.match(publicMotionJs, /mainNav\.querySelectorAll\("a"\)\.forEach\(\(link\)\s*=>\s*\{\s*link\.addEventListener\("click",\s*closeMenu\)/);
   assert.match(publicMotionJs, /if\s*\(returnFocus\s*&&\s*wasOpen\)\s*menuToggle\.focus\(\)/);
-  assert.match(publicMotionJs, /else\s*\{\s*menuToggle\.focus\(\)\s*\}/);
+  assert.match(publicMotionJs, /else\\s*\\{\\s*menuToggle\\.focus\\(\\)\\s*;?\\s*\\}/);
 });
 
 test("public navigation supports Escape, outside-pointer dismissal, and desktop resize reset", () => {
