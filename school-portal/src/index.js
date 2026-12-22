@@ -892,39 +892,56 @@ async function handleAdminAccounts(request, env) {
   const profileId = crypto.randomUUID();
   const temporaryPassword = randomToken(18);
   const passwordHash = await hashPassword(temporaryPassword);
-  const statements = [
-    env.DB.prepare(
-      "INSERT INTO users (id, username, password_hash, role, must_change_password) VALUES (?, ?, ?, ?, 1)",
-    ).bind(userId, username, passwordHash, role),
-  ];
+  const userInsert = role === "student"
+    ? env.DB.prepare(
+        "INSERT INTO users (id, username, password_hash, role, must_change_password) " +
+        "SELECT ?, ?, ?, ?, 1 WHERE EXISTS (SELECT 1 FROM students WHERE id = ? AND is_active = 1 AND user_id IS NULL)",
+      ).bind(userId, username, passwordHash, role, studentId)
+    : role === "parent"
+      ? env.DB.prepare(
+          "INSERT INTO users (id, username, password_hash, role, must_change_password) " +
+          "SELECT ?, ?, ?, ?, 1 WHERE (SELECT COUNT(*) FROM students WHERE is_active = 1 AND id IN (${studentIds.map(() => "?").join(",")})) = ?",
+        ).bind(userId, username, passwordHash, role, ...studentIds, studentIds.length)
+      : env.DB.prepare(
+          "INSERT INTO users (id, username, password_hash, role, must_change_password) VALUES (?, ?, ?, ?, 1)",
+        ).bind(userId, username, passwordHash, role);
 
+  const statements = [userInsert];
   if (role === "teacher") {
     statements.push(env.DB.prepare(
-      "INSERT INTO teacher_profiles (id, user_id, staff_code, full_name) VALUES (?, ?, ?, ?)",
-    ).bind(profileId, userId, staffCode || null, fullName));
+      "INSERT INTO teacher_profiles (id, user_id, staff_code, full_name) SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)",
+    ).bind(profileId, userId, staffCode || null, fullName, userId));
   } else if (role === "student") {
-    statements.push(env.DB.prepare("UPDATE students SET user_id = ?, updated_at = ? WHERE id = ? AND user_id IS NULL")
-      .bind(userId, new Date().toISOString(), studentId));
+    statements.push(env.DB.prepare(
+      "UPDATE students SET user_id = ?, updated_at = ? WHERE id = ? AND user_id IS NULL AND EXISTS (SELECT 1 FROM users WHERE id = ?)",
+    ).bind(userId, new Date().toISOString(), studentId, userId));
   } else {
     statements.push(env.DB.prepare(
-      "INSERT INTO guardian_profiles (id, user_id, full_name, phone, email) VALUES (?, ?, ?, ?, ?)",
-    ).bind(profileId, userId, fullName, phone || null, email || null));
+      "INSERT INTO guardian_profiles (id, user_id, full_name, phone, email) SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)",
+    ).bind(profileId, userId, fullName, phone || null, email || null, userId));
     for (const id of studentIds) {
       statements.push(env.DB.prepare(
-        "INSERT INTO student_guardians (student_id, guardian_id, relationship, is_primary) VALUES (?, ?, ?, ?)",
+        "INSERT INTO student_guardians (student_id, guardian_id, relationship, is_primary) " +
+        "SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM guardian_profiles WHERE id = ?) " +
+        "AND EXISTS (SELECT 1 FROM students WHERE id = ? AND is_active = 1)",
       ).bind(id, profileId, typeof body.relationship === "string" ? body.relationship.trim().slice(0, 40) || null : null,
-        id === studentIds[0] ? 1 : 0));
+        id === studentIds[0] ? 1 : 0, profileId, id));
     }
   }
   statements.push(env.DB.prepare(
-    "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'account.create', 'user', ?, ?)",
-  ).bind(crypto.randomUUID(), auth.session.user_id, userId, JSON.stringify({ role, username })));
+    "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) " +
+    "SELECT ?, ?, 'account.create', 'user', ?, ? WHERE EXISTS (SELECT 1 FROM users WHERE id = ?)",
+  ).bind(crypto.randomUUID(), auth.session.user_id, userId, JSON.stringify({ role, username }), userId));
 
   try {
-    await env.DB.batch(statements);
+    const results = await env.DB.batch(statements);
+    if (Number(results?.[0]?.meta?.changes || 0) !== 1) {
+      return json({ error: "The selected student link is no longer available, or the account could not be created." }, 409);
+    }
   } catch {
     return json({ error: "Account could not be created. Check username, staff code and student links for duplicates." }, 409);
   }
+
   return json({
     success: true,
     account: { id: userId, username, role, fullName, mustChangePassword: true },
