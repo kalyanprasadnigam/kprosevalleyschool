@@ -904,16 +904,18 @@ async function handleAdminAccounts(request, env) {
     if (existing.role === "parent" && body.studentIds !== undefined) {
       if (!Array.isArray(body.studentIds)) return json({ error: "Student links must be a list." }, 400);
       studentIds = [...new Set(body.studentIds.filter((id) => typeof id === "string").map((id) => id.trim()))];
-      if (!studentIds.length || studentIds.length > 20 ||
+      if (studentIds.length > 20 ||
           studentIds.some((id) => !/^[A-Za-z0-9-]{36}$/.test(id))) {
-        return json({ error: "Select between 1 and 20 valid students for this parent." }, 400);
+        return json({ error: "Select up to 20 valid students for this parent." }, 400);
       }
-      const placeholders = studentIds.map(() => "?").join(",");
-      const linked = await env.DB.prepare(
-        `SELECT id FROM students WHERE is_active = 1 AND id IN (${placeholders})`,
-      ).bind(...studentIds).all();
-      if ((linked.results || []).length !== studentIds.length) {
-        return json({ error: "One or more selected students are unavailable." }, 404);
+      if (studentIds.length) {
+        const placeholders = studentIds.map(() => "?").join(",");
+        const linked = await env.DB.prepare(
+          `SELECT id FROM students WHERE is_active = 1 AND id IN (${placeholders})`,
+        ).bind(...studentIds).all();
+        if ((linked.results || []).length !== studentIds.length) {
+          return json({ error: "One or more selected students are unavailable." }, 404);
+        }
       }
     }
 
