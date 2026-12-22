@@ -58,6 +58,7 @@ Working branch: `website-premium-upgrade`
 - [x] Run Worker + local D1 integration tests for teacher assignment creation/filtering/deactivation/reactivation, Parent account creation/child-link updates/listing, and authenticated student search (GitHub Actions passed on commits `66b6ac1` and `b07e722`).
 - [x] Verify the atomic teacher-assignment + audit-log write through Worker integration CI (GitHub Actions passed on commits `f33ad20` and `d880026`).
 - [x] Verify the additional active-teacher/class rechecks in the upsert and response query (Worker + source regression CI passed on commit `085dcf3`).
+- [x] Extend Worker + D1 integration coverage so Admin account and teacher-assignment listing routes reject anonymous sessions, and Admin account create/update routes reject writes without CSRF (GitHub Actions passed on commit `f8232c9`).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
 **Status: Pending**
