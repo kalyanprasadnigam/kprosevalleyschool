@@ -431,3 +431,22 @@ test("public magnetic tilt is restricted to fine pointers and tap ripple is opt-
   assert.match(publicMotionCss, /kprvJellyPress/);
   assert.match(publicMotionCss, /learning-card:hover::before/);
 });
+
+
+const publicPageNames = ["index.html", "about.html", "admission.html", "gallery.html", "contact.html"];
+const publicPages = await Promise.all(publicPageNames.map((name) => readFile(new URL(`../../upgrade-preview/${name}`, import.meta.url), "utf8")));
+
+test("all five public pages load the shared motion assets and accessible page shell", () => {
+  for (const [index, page] of publicPages.entries()) {
+    assert.match(page, /href="premium\.css"/, `${publicPageNames[index]} must load shared CSS`);
+    assert.match(page, /src="school-site\.js" defer/, `${publicPageNames[index]} must load shared JS`);
+    assert.match(page, /class="skip-link" href="#main-content"/);
+    assert.match(page, /id="main-content"/);
+    assert.match(page, /id="siteLoader"/);
+    assert.match(page, /id="menuToggle"/);
+  }
+});
+
+test("shared public motion JavaScript parses without syntax errors", () => {
+  assert.doesNotThrow(() => new Script(publicMotionJs, { filename: "school-site.js" }));
+});
