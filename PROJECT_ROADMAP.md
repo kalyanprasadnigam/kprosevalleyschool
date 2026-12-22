@@ -40,6 +40,7 @@ Working branch: `website-premium-upgrade`
 - [x] Prevent stale/out-of-order student-search responses from overwriting newer results in Student and Parent account editors; add regression coverage (GitHub Actions source and Worker suites passed on commit `3616ed4`).
 - [x] Add semantic Admin tab/tab-panel relationships and Arrow/Home/End keyboard navigation (GitHub Actions passed on commit `06596f7`).
 - [x] Add a Node syntax-parse regression check for the Admin inline JavaScript (GitHub Actions passed on commit `43336c7`).
+- [x] Exclude archived students from Parent linked-child account data and assert the active-student filter (GitHub Actions passed on commit `5d438aa`).
 - [ ] Complete real-device responsive and security review of Admin Dashboard.
 - [x] Run strengthened Worker tests for anonymous access rejection, CSRF enforcement, inactive-teacher assignment rejection, and deactivation audit logging (GitHub Actions passed on commit `686ab22`).
 - [x] Prevent duplicate teacher assignment create/remove requests in the Admin UI; regression check added (GitHub Actions passed).
