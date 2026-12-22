@@ -207,6 +207,14 @@ test("Admin API client uses same-origin credentials and attaches CSRF to writes"
   assert.match(adminPage, /if\(opt\.method!=="GET"\)[\s\S]*?X-CSRF-Token/);
 });
 
+test("Admin dashboard keeps responsive styles inside the document head", () => {
+  const bodyStart = adminPage.indexOf("<body>");
+  const styleEnd = adminPage.lastIndexOf("</style>");
+  const htmlEnd = adminPage.lastIndexOf("</html>");
+  assert.ok(bodyStart > 0 && styleEnd < bodyStart, "Styles must be inside head before body.");
+  assert.ok(htmlEnd > 0 && adminPage.slice(htmlEnd + 7).trim() === "", "No content should follow the closing html element.");
+});
+
 test("Admin dashboard has dedicated mobile, tablet and desktop responsive rules", () => {
   assert.ok(adminPage.includes('name="viewport"'));
   assert.ok(adminPage.includes('@media(max-width:620px)'));
