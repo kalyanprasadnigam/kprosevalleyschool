@@ -98,8 +98,27 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
   });
 
   it("rejects Admin API access without a session", async () => {
-    const response = await call("/api/admin/class-sections");
-    expect(response.status).toBe(401);
+    const paths = ["/api/admin/class-sections", "/api/admin/accounts", "/api/admin/teacher-assignments"];
+    for (const path of paths) {
+      const response = await call(path);
+      expect(response.status).toBe(401);
+    }
+  });
+
+  it("requires CSRF for Admin account create and update routes", async () => {
+    const create = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie },
+      body: { role: "teacher", username: "csrf-account-check", fullName: "CSRF Account Check" },
+    });
+    expect(create.status).toBe(403);
+
+    const update = await call("/api/admin/accounts/00000000-0000-4000-8000-000000000000", {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie },
+      body: { isActive: false },
+    });
+    expect(update.status).toBe(403);
   });
 
   it("requires CSRF for Admin write requests", async () => {
