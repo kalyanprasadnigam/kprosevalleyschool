@@ -326,3 +326,11 @@ test("Parent child-link student search announces progress and result counts", ()
   assert.ok(adminPage.includes('$("parentLinksSearchStatus").textContent=matches.length?'));
   assert.ok(adminPage.includes('"No active students found."'));
 });
+
+
+test("Account student search announces progress and result counts", () => {
+  assert.match(adminPage, /id="accountStudentSearchStatus"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.ok(adminPage.includes('$("accountStudentSearchStatus").textContent="Searching active students…"'));
+  assert.ok(adminPage.includes('"No active students found."'));
+  assert.ok(adminPage.includes('$("accountStudentSearchStatus").textContent="Student search failed."'));
+});
