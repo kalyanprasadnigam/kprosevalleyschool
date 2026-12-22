@@ -575,9 +575,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(removed.status).toBe(200);
     expect((await removed.json()).assignment.isActive).toBe(false);
     const deactivationAudit = await env.DB.prepare(
-      "SELECT action, entity_id FROM audit_logs WHERE entity_id = ? AND action = ? ORDER BY rowid DESC LIMIT 1",
+      "SELECT COUNT(*) AS total FROM audit_logs WHERE entity_id = ? AND action = ?",
     ).bind(assignment.id, "teacher.assignment.deactivate").first();
-    expect(deactivationAudit).toMatchObject({ action: "teacher.assignment.deactivate", entity_id: assignment.id });
+    expect(Number(deactivationAudit.total)).toBe(1);
 
     const reactivated = await call("/api/admin/teacher-assignments", {
       method: "POST",
