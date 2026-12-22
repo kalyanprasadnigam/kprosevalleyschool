@@ -78,6 +78,16 @@ const viewports = [
             assert.ok(linkResponse.status() < 400, file + " has a broken local link: " + href + " (" + linkResponse.status() + ")");
           }
 
+          if (file === "contact.html" && viewport.width <= 680) {
+            const actionLink = page.locator(".page-contact .learning-card a.text-link").first();
+            const margins = await actionLink.evaluate(el => {
+              const style = getComputedStyle(el);
+              return { left: parseFloat(style.marginLeft), right: parseFloat(style.marginRight) };
+            });
+            assert.ok(margins.left >= 0 && margins.right >= 0,
+              "Contact action links must not inherit the Gallery image's negative mobile margins");
+          }
+
           if (viewport.width <= 680) {
             const toggle = page.locator("#menuToggle");
             await toggle.click();
