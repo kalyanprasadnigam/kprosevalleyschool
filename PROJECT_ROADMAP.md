@@ -59,6 +59,7 @@ Working branch: `website-premium-upgrade`
 - [x] Verify the atomic teacher-assignment + audit-log write through Worker integration CI (GitHub Actions passed on commits `f33ad20` and `d880026`).
 - [x] Verify the additional active-teacher/class rechecks in the upsert and response query (Worker + source regression CI passed on commit `085dcf3`).
 - [x] Extend Worker + D1 integration coverage so Admin account and teacher-assignment listing routes reject anonymous sessions, and Admin account create/update routes reject writes without CSRF (GitHub Actions passed on commit `f8232c9`).
+- [x] Add a source regression guard confirming the Admin account-list query returns only approved profile/account fields and never selects credential/session/CSRF secrets (GitHub Actions passed on commit `bb8494e`).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
 **Status: Pending**
