@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { Script } from "node:vm";
 
 const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
+const adminPage = await readFile(new URL("../admin.html", import.meta.url), "utf8");
 
 test("admin writes require same-origin CSRF validation", () => {
   assert.match(source, /async function requireAdmin\(request, env\)[\s\S]*?request\.method !== "GET"[\s\S]*?requireCsrf\(request, session\)/);
@@ -74,7 +75,6 @@ test("class section changes are recorded in audit log", () => {
   assert.match(source, /'class_section\.update', 'class_section'/);
 });
 
-const adminPage = await readFile(new URL("../admin.html", import.meta.url), "utf8");
 
 test("Admin dashboard exposes an Excel import tab and preview table", () => {
   assert.ok(adminPage.includes('data-tab="import"'));
