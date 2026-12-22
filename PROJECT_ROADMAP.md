@@ -37,7 +37,8 @@ Working branch: `website-premium-upgrade`
 - [x] Add Parent child-link editor: load existing linked children, search active students, select up to 20, and save through the existing validated account PATCH endpoint (static code checks passed; live UI/API test pending).
 - [x] Verify the student search endpoint supports `q`, `limit` (capped at 100), and the account UI's required student fields (`id`, `fullName`, `admissionNumber`, `className`, `sectionName`, `isActive`) (static contract review complete; authenticated API test pending).
 - [ ] Complete real-device responsive and security review of Admin Dashboard.
-- [x] Add static regression checks for Admin responsive breakpoints, reduced-motion/focus styles, dynamic output escaping, same-origin credentials, and CSRF write headers (latest CI run pending).
+- [ ] Run strengthened Worker tests for anonymous access rejection, CSRF enforcement, inactive-teacher assignment rejection, and deactivation audit logging (latest CI run pending).
+- [x] Add static regression checks for Admin responsive breakpoints, reduced-motion/focus styles, dynamic output escaping, same-origin credentials, and CSRF write headers (GitHub Actions passed).
 - [x] Run Worker + local D1 integration tests for teacher assignment creation/filtering/deactivation/reactivation and Parent account creation/child-link updates/listing (GitHub Actions passed on commit `66b6ac1`).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
