@@ -573,31 +573,31 @@ test("public navigation dismissal resets visual and accessibility state together
 
 test("all five public pages keep the same accessible navigation and school identity", () => {
   for (const [index, page] of publicPages.entries()) {
-    assert.equal((page.match(/<nav\\b/gi) || []).length, 1, `${publicPageNames[index]} must have one main navigation`);
-    assert.match(page, /<button\\b(?=[^>]*id="menuToggle")(?=[^>]*type="button")(?=[^>]*aria-controls="mainNav")(?=[^>]*aria-expanded="false")[^>]*>/i);
-    assert.match(page, /<nav\\b[^>]*id="mainNav"[^>]*aria-label="Main navigation"/i);
-    assert.match(page, /<footer\\b[^>]*class="site-footer"/i);
-    assert.match(page, /href="premium\\.css"/);
-    assert.match(page, /src="school-site\\.js" defer/);
-    assert.match(page, /href="\\.\\.\\/logo\\.png"/);
+    assert.equal((page.match(/<nav\b/gi) || []).length, 1, `${publicPageNames[index]} must have one main navigation`);
+    assert.match(page, /<button\b(?=[^>]*id="menuToggle")(?=[^>]*type="button")(?=[^>]*aria-controls="mainNav")(?=[^>]*aria-expanded="false")[^>]*>/i);
+    assert.match(page, /<nav\b[^>]*id="mainNav"[^>]*aria-label="Main navigation"/i);
+    assert.match(page, /<footer\b[^>]*class="site-footer"/i);
+    assert.match(page, /href="premium\.css"/);
+    assert.match(page, /src="school-site\.js" defer/);
+    assert.match(page, /href="\.\.\/logo\.png"/);
   }
 });
 
 test("public enquiry actions are real links and do not expose a nonfunctional form", () => {
   for (const [index, page] of publicPages.entries()) {
-    assert.equal((page.match(/<form\\b/gi) || []).length, 0, `${publicPageNames[index]} must not show a form without a submission endpoint`);
+    assert.equal((page.match(/<form\b/gi) || []).length, 0, `${publicPageNames[index]} must not show a form without a submission endpoint`);
   }
   const admission = publicPages[2];
   const contact = publicPages[4];
-  assert.match(admission, /href="\\.\\.\\/admission-form\\.pdf"/);
-  assert.match(contact, /href="tel:\\+919580890503"/);
-  assert.match(contact, /href="mailto:admin@kprosevalleyschool\\.edu\\.in"/);
-  assert.match(contact, /href="https:\\/\\/wa\\.me\\/919580890503"/);
+  assert.match(admission, /href="\.\.\/admission-form\.pdf"/);
+  assert.match(contact, /href="tel:\+919580890503"/);
+  assert.match(contact, /href="mailto:admin@kprosevalleyschool\.edu\.in"/);
+  assert.match(contact, /href="https:\/\/wa\.me\/919580890503"/);
 });
 
 test("gallery image links open safely in a new tab and retain descriptive image text", () => {
   const gallery = publicPages[3];
-  const imageLinks = [...gallery.matchAll(/<a\\b([^>]*)>\\s*<img\\b([^>]*)>/gi)];
+  const imageLinks = [...gallery.matchAll(/<a\b([^>]*)>\s*<img\b([^>]*)>/gi)];
   assert.ok(imageLinks.length >= 5, "Gallery should expose its school photos as openable image links");
   for (const [, linkAttributes, imageAttributes] of imageLinks) {
     assert.match(linkAttributes, /target="_blank"/i);
@@ -608,13 +608,13 @@ test("gallery image links open safely in a new tab and retain descriptive image 
 
 test("public pages use lightweight progressive loading and avoid animation dependencies", () => {
   for (const [index, page] of publicPages.entries()) {
-    assert.match(page, /school-site\\.js" defer/);
-    assert.match(page, /premium\\.css/);
-    const images = [...page.matchAll(/<img\\b([^>]*)>/gi)];
+    assert.match(page, /school-site\.js" defer/);
+    assert.match(page, /premium\.css/);
+    const images = [...page.matchAll(/<img\b([^>]*)>/gi)];
     assert.ok(images.length >= 3, `${publicPageNames[index]} should retain its visual school identity`);
-    for (const [, attributes] of images) assert.match(attributes, /\\balt=/i);
+    for (const [, attributes] of images) assert.match(attributes, /\balt=/i);
   }
-  assert.match(publicPages[0], /rel="preload" as="image" href="\\.\\.\\/banner\\.jpeg" fetchpriority="high"/);
-  assert.match(publicMotionCss, /prefers-reduced-motion:\\s*reduce/);
-  assert.doesNotMatch(publicMotionJs, /gsap|framer-motion|anime\\.js|navigator\\.vibrate/i);
+  assert.match(publicPages[0], /rel="preload" as="image" href="\.\.\/banner\.jpeg" fetchpriority="high"/);
+  assert.match(publicMotionCss, /prefers-reduced-motion:\s*reduce/);
+  assert.doesNotMatch(publicMotionJs, /gsap|framer-motion|anime\.js|navigator\.vibrate/i);
 });
