@@ -642,6 +642,11 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     });
     expect(updated.status).toBe(200);
     expect((await updated.json()).account).toMatchObject({ id: parent.id, role: "parent" });
+    const linkAudit = await env.DB.prepare(
+      "SELECT details_json FROM audit_logs WHERE entity_id = ? AND action = ? ORDER BY created_at DESC LIMIT 1",
+    ).bind(parent.id, "account.update").first();
+    expect(linkAudit).not.toBeNull();
+    expect(JSON.parse(linkAudit.details_json).parentLinksUpdated).toBe(true);
 
     const accounts = await call("/api/admin/accounts", {
       headers: { Cookie: authCookie },
