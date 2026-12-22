@@ -34,11 +34,11 @@ Working branch: `website-premium-upgrade`
 **Status: In progress**
 - [x] Add regression-source tests for parent-linked account details, account creation/update validation, student search, and Parent child-link editor UI (GitHub Actions source regression suite passed).
 - [x] Add regression-source tests for teacher assignment admin protection, filtered listing, active teacher/class validation, duplicate reactivation, deactivation/audit logging, route dispatch, and Admin UI controls (GitHub Actions source regression suite passed).
-- [x] Add Parent child-link editor: load existing linked children, search active students, select up to 20, and save through the existing validated account PATCH endpoint (static code checks passed; live UI/API test pending).
-- [x] Verify the student search endpoint supports `q`, `limit` (capped at 100), and the account UI's required student fields (`id`, `fullName`, `admissionNumber`, `className`, `sectionName`, `isActive`) (static contract review complete; authenticated API test pending).
+- [x] Add Parent child-link editor: load existing linked children, search active students, select up to 20, and save through the existing validated account PATCH endpoint (static code checks and Worker API integration passed; real authenticated browser UI test pending).
+- [x] Verify the student search endpoint supports `q`, `limit` (capped at 100), and the account UI's required student fields (`id`, `fullName`, `admissionNumber`, `className`, `sectionName`, `isActive`) (static contract review complete; authenticated Worker integration test added, CI pending).
 - [ ] Complete real-device responsive and security review of Admin Dashboard.
 - [x] Run strengthened Worker tests for anonymous access rejection, CSRF enforcement, inactive-teacher assignment rejection, and deactivation audit logging (GitHub Actions passed on commit `686ab22`).
-- [x] Prevent duplicate teacher assignment create/remove requests in the Admin UI; regression check added (latest UI regression CI pending).
+- [x] Prevent duplicate teacher assignment create/remove requests in the Admin UI; regression check added (GitHub Actions passed).
 - [x] Add static regression checks for Admin responsive breakpoints, reduced-motion/focus styles, dynamic output escaping, same-origin credentials, and CSRF write headers (GitHub Actions passed).
 - [x] Run Worker + local D1 integration tests for teacher assignment creation/filtering/deactivation/reactivation and Parent account creation/child-link updates/listing (GitHub Actions passed on commit `66b6ac1`).
 
