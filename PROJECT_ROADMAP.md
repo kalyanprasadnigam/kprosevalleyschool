@@ -29,6 +29,11 @@ Working branch: `website-premium-upgrade`
 - [x] Add mobile-specific layout refinements and keyboard-focus styling to all five public pages (browser/device verification pending).
 - [ ] Check performance, accessibility, and browser-console errors.
 - [ ] Verify a working preview URL and visually inspect all five pages.
+- [ ] Add a curated motion-interaction system to all five public pages: evaluate Magic UI, Aceternity UI, Motion Primitives, Animista, Uiverse, Hover.css, GSAP, and Framer Motion as reference/tooling options; select only lightweight, dependency-appropriate patterns rather than importing every library.
+- [ ] Implement the best-fit effects where they improve clarity and feel: magnetic/elastic hover on key desktop CTAs, subtle 3D tactile press/tilt, jelly-spring feedback, spotlight-border reveal, restrained ripple/glow feedback, kinetic drag-and-snap only for suitable gallery/carousel interactions, and tasteful text/counter transitions where real content supports them.
+- [ ] Evaluate particle-dissolve/sand-crumble, liquid/gooey morph, shockwave, and haptic-style feedback; use only if accessible, performant, touch-safe, and genuinely useful—otherwise document why they are omitted. No fake device haptics.
+- [ ] Keep motion progressive-enhancement only: respect `prefers-reduced-motion`, keyboard/touch input, low-power/mobile devices, avoid layout shift and scroll hijacking, and keep core content/forms/navigation usable without animation.
+- [ ] Add source-level regression checks for reduced-motion handling, interaction semantics, and no unnecessary heavy animation dependency; browser/performance verification remains pending.
 
 ## Phase 2 — Admin Dashboard & Account Management
 - [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression test added; CI verification pending).
