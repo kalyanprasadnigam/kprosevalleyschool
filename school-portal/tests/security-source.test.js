@@ -542,3 +542,30 @@ test("public website keeps core content visible without JavaScript or Intersecti
   assert.match(publicMotionCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   assert.match(publicMotionCss, /\.button:active\s*\{\s*animation:none!important\s*\}/);
 });
+
+test("public navigation opens accessibly and moves focus to the first link", () => {
+  assert.match(publicMotionJs, /menuToggle\.addEventListener\("click",\s*\(\)\s*=>\s*\{/);
+  assert.match(publicMotionJs, /setAttribute\("aria-expanded",\s*String\(!isOpen\)\)/);
+  assert.match(publicMotionJs, /setAttribute\("aria-label",\s*isOpen\s*\?\s*"Open navigation"\s*:\s*"Close navigation"\)/);
+  assert.match(publicMotionJs, /if\s*\(!isOpen\)\s*\{\s*const firstLink\s*=\s*mainNav\.querySelector\("a"\);\s*if\s*\(firstLink\)\s*firstLink\.focus\(\)/);
+});
+
+test("public navigation closes after link selection and restores focus when toggled closed", () => {
+  assert.match(publicMotionJs, /mainNav\.querySelectorAll\("a"\)\.forEach\(\(link\)\s*=>\s*\{\s*link\.addEventListener\("click",\s*closeMenu\)/);
+  assert.match(publicMotionJs, /if\s*\(returnFocus\s*&&\s*wasOpen\)\s*menuToggle\.focus\(\)/);
+  assert.match(publicMotionJs, /else\s*\{\s*menuToggle\.focus\(\)\s*\}/);
+});
+
+test("public navigation supports Escape, outside-pointer dismissal, and desktop resize reset", () => {
+  assert.match(publicMotionJs, /document\.addEventListener\("keydown",\s*\(event\)\s*=>\s*\{\s*if\s*\(event\.key\s*===\s*"Escape"\)\s*closeMenu\(true\)/);
+  assert.match(publicMotionJs, /document\.addEventListener\("pointerdown",[\s\S]*?!mainNav\.contains\(event\.target\)\s*&&\s*!menuToggle\.contains\(event\.target\)\)\s*closeMenu\(\)/);
+  assert.match(publicMotionJs, /window\.addEventListener\("resize",[\s\S]*?window\.innerWidth\s*>\s*820\)\s*closeMenu\(\)/);
+});
+
+test("public navigation dismissal resets visual and accessibility state together", () => {
+  assert.match(publicMotionJs, /menuToggle\.setAttribute\("aria-expanded",\s*"false"\)/);
+  assert.match(publicMotionJs, /menuToggle\.setAttribute\("aria-label",\s*"Open navigation"\)/);
+  assert.match(publicMotionJs, /mainNav\.classList\.remove\("is-open"\)/);
+  assert.match(publicMotionJs, /document\.body\.classList\.remove\("menu-open"\)/);
+});
+
