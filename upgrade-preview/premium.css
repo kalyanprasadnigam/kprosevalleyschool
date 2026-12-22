@@ -9,12 +9,12 @@
 a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .learning-card{border-radius:5px}
 .learning-card:hover{border-color:rgba(232,189,99,.65)}
-.learning-card>a{display:block;margin:-30px -30px 24px;overflow:hidden;border-radius:5px 5px 0 0}
-.learning-card>a>img{display:block;width:100%;height:210px;object-fit:cover;transition:transform .7s cubic-bezier(.2,.75,.25,1),filter .5s}
-.learning-card>a:hover>img{transform:scale(1.045);filter:saturate(1.08)}
+.page-gallery .learning-card>a{display:block;margin:-30px -30px 24px;overflow:hidden;border-radius:5px 5px 0 0}
+.page-gallery .learning-card>a>img{display:block;width:100%;height:210px;object-fit:cover;transition:transform .7s cubic-bezier(.2,.75,.25,1),filter .5s}
+.page-gallery .learning-card>a:hover>img{transform:scale(1.045);filter:saturate(1.08)}
 .admissions-action .button{width:100%;justify-content:space-between}
-@media(max-width:680px){.learning-card>a{margin:-25px -25px 22px}.learning-card>a>img{height:220px}}
-@media(prefers-reduced-motion:reduce){.button,.button::after,.learning-card>a>img{transition:none}.button:hover,.button:active,.learning-card:hover{transform:none}}
+@media(max-width:680px){.page-gallery .learning-card>a{margin:-25px -25px 22px}.page-gallery .learning-card>a>img{height:220px}}
+@media(prefers-reduced-motion:reduce){.button,.button::after,.page-gallery .learning-card>a>img{transition:none}.button:hover,.button:active,.learning-card:hover{transform:none}}
 
 
 /* KPRV Aurora Studio — shared premium visual layer */
@@ -160,8 +160,8 @@ body::before{
   .hero-content{max-width:1240px;width:100%;margin-inline:auto}
   .learning-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
   .learning-card{min-height:320px;padding:34px}
-  .learning-card>a{margin:-34px -34px 26px}
-  .learning-card>a>img{height:230px}
+  .page-gallery .learning-card>a{margin:-34px -34px 26px}
+  .page-gallery .learning-card>a>img{height:230px}
   .values-grid{gap:clamp(64px,8vw,120px)}
   .admissions-panel{padding:76px clamp(56px,6vw,88px)}
   .learning-card:hover{box-shadow:0 28px 64px rgba(12,35,68,.15),0 0 0 1px rgba(131,231,224,.16)}
@@ -180,8 +180,8 @@ body::before{
   .intro-visual{grid-column:2}
   .learning-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .learning-card{min-height:260px;padding:25px}
-  .learning-card>a{margin:-25px -25px 20px}
-  .learning-card>a>img{height:190px}
+  .page-gallery .learning-card>a{margin:-25px -25px 20px}
+  .page-gallery .learning-card>a>img{height:190px}
   .values-grid{gap:34px}
   .values-photo img{height:370px}
   .admissions-panel{grid-template-columns:1.1fr .9fr;gap:24px;padding:42px 34px}
