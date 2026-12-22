@@ -48,6 +48,19 @@ test("student pagination reports whether another page exists", () => {
   assert.match(source, /students: results\.slice\(0, limit\), limit, offset, hasMore/);
 });
 
+test("student register API validates and applies active/archive status filtering", () => {
+  assert.match(source, /\["all", "active", "archived"\]\.includes\(status\)/);
+  assert.match(source, /const activeOnly = status === "active" \? 1 : status === "archived" \? 0 : null/);
+  assert.match(source, /s\.is_active = \?/);
+  assert.match(source, /activeOnly, activeOnly, limit \+ 1, offset/);
+});
+
+test("Student Management exposes an accessible status filter and resets pagination on change", () => {
+  assert.match(adminPage, /id="filterStatus" aria-label="Filter student status"/);
+  assert.ok(adminPage.includes('q.set("status",$("filterStatus").value)'));
+  assert.ok(adminPage.includes('$("filterStatus").addEventListener("change",()=>loadStudents(true))'));
+});
+
 test("class section updates are admin-only and validate fields", () => {
   assert.match(source, /if \(request\.method === "PATCH"\)[\s\S]*?className\.length > 40[\s\S]*?sectionName\.length > 20[\s\S]*?academicYear/);
 });
