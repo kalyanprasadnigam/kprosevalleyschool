@@ -170,6 +170,23 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       fullName: "Integration Test Student",
       classSectionId: section.id,
     });
+
+    const searched = await call("/api/admin/students?q=Integration&limit=100", {
+      headers: { Cookie: authCookie },
+    });
+    expect(searched.status).toBe(200);
+    const searchPayload = await searched.json();
+    expect(searchPayload.students).toEqual(
+      expect.arrayContaining([expect.objectContaining({
+        id: expect.any(String),
+        fullName: "Integration Test Student",
+        admissionNumber: "KPRV-TEST-001",
+        className: "Class 7",
+        sectionName: "A",
+        isActive: 1,
+      })]),
+    );
+    expect(searchPayload.students.length).toBeLessThanOrEqual(100);
   });
 
   it("previews XLSX rows, flags duplicates and does not create students", async () => {
