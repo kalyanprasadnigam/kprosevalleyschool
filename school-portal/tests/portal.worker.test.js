@@ -658,6 +658,23 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       }),
     ]);
 
+    const unlinked = await call("/api/admin/accounts/" + parent.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { studentIds: [] },
+    });
+    expect(unlinked.status).toBe(200);
+    const afterUnlink = await call("/api/admin/accounts", { headers: { Cookie: authCookie } });
+    const parentAfterUnlink = (await afterUnlink.json()).accounts.find((item) => item.id === parent.id);
+    expect(parentAfterUnlink.linkedStudents).toEqual([]);
+
+    const relinked = await call("/api/admin/accounts/" + parent.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { studentIds: [student.id] },
+    });
+    expect(relinked.status).toBe(200);
+
     const archived = await call("/api/admin/students/" + student.id, {
       method: "PATCH",
       headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
