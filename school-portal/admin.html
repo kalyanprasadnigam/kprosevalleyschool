@@ -190,7 +190,7 @@ $("archiveClass").addEventListener("click",async()=>{const id=$("classSectionId"
 $("classForm").addEventListener("submit",async e=>{e.preventDefault();if(classSaving)return;classSaving=true;const submit=$("classForm").querySelector("button:not([type])");if(submit){submit.disabled=true;submit.textContent="Adding…"}try{await api("/admin/class-sections",{method:"POST",body:JSON.stringify({className:$("className").value.trim(),sectionName:$("sectionName").value.trim(),academicYear:$("year").value.trim()})});$("classForm").reset();msg("classMsg","Class / section added.","success");await loadClasses()}catch(x){msg("classMsg",x.message,"error")}finally{classSaving=false;if(submit){submit.disabled=false;submit.textContent="Add class / section"}}});
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",String(t===b)));$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");$("accountsTab").classList.toggle("hidden",b.dataset.tab!=="accounts");if(b.dataset.tab==="import")loadImportHistory(true);if(b.dataset.tab==="accounts"){loadAccounts();loadTeacherAssignments()}}));
 
-let accountSearchTimer=null,accountStudentResults=[];
+let accountSearchTimer=null,accountStudentResults=[],accountStudentRequest=0;
 function updateAccountRole(){
   const role=$("accountRole").value;
   $("staffCodeWrap").classList.toggle("hidden",role!=="teacher");
@@ -202,15 +202,16 @@ function updateAccountRole(){
 }
 $("accountRole").addEventListener("change",updateAccountRole);updateAccountRole();
 async function searchAccountStudents(){
-  const q=$("accountStudentSearch").value.trim();
+  const request=++accountStudentRequest,q=$("accountStudentSearch").value.trim();
   if(q.length<2){$("accountStudentResults").innerHTML="";accountStudentResults=[];return}
   try{
     const d=await api("/admin/students?"+new URLSearchParams({q,limit:"100"}).toString());
+    if(request!==accountStudentRequest)return;
     accountStudentResults=(d.students||[]).filter(s=>Number(s.isActive)===1);
     $("accountStudentResults").innerHTML=accountStudentResults.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.fullName+" — "+s.admissionNumber+" — "+(s.className||"")+" "+(s.sectionName||""))+'</option>').join("")||'<option value="">No active matching students</option>';
-  }catch(x){msg("accountMsg",x.message,"error")}
+  }catch(x){if(request===accountStudentRequest)msg("accountMsg",x.message,"error")}
 }
-$("accountStudentSearch").addEventListener("input",()=>{clearTimeout(accountSearchTimer);accountSearchTimer=setTimeout(searchAccountStudents,250)});
+$("accountStudentSearch").addEventListener("input",()=>{accountStudentRequest++;clearTimeout(accountSearchTimer);accountSearchTimer=setTimeout(searchAccountStudents,250)});
 function selectedStudentIds(){return Array.from($("accountStudentResults").selectedOptions).map(o=>o.value).filter(Boolean)}
 async function loadAccounts(){
   $("accountRows").innerHTML='<tr><td colspan="5">Loading accounts…</td></tr>';
@@ -267,7 +268,7 @@ async function searchParentStudents(){
     renderParentStudentOptions((d.students||[]).filter(s=>Number(s.isActive)===1));
   }catch(x){msg("parentLinksMsg",x.message,"error")}
 }
-$("parentLinksSearch").addEventListener("input",()=>{clearTimeout(parentSearchTimer);parentSearchTimer=setTimeout(searchParentStudents,250)});
+$("parentLinksSearch").addEventListener("input",()=>{parentSearchRequest++;clearTimeout(parentSearchTimer);parentSearchTimer=setTimeout(searchParentStudents,250)});
 $("cancelParentLinks").addEventListener("click",()=>$("parentLinksDialog").close());
 $("parentLinksForm").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -287,6 +288,7 @@ $("accountRows").addEventListener("click",async e=>{
     if(!editingParentAccount)return;
     $("parentLinksAccountId").value=editingParentAccount.id;
     $("parentLinksName").textContent="Parent: "+(editingParentAccount.fullName||editingParentAccount.username);
+    parentSearchRequest++;clearTimeout(parentSearchTimer);
     $("parentLinksSearch").value="";
     const initial=(editingParentAccount.linkedStudents||[]).map(s=>({id:s.id,fullName:s.fullName,admissionNumber:s.admissionNumber,className:s.className,sectionName:s.sectionName}));
     $("parentLinksResults").innerHTML="";
