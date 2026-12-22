@@ -32,11 +32,12 @@ Working branch: `website-premium-upgrade`
 
 ## Phase 2 — Admin Dashboard & Account Management
 **Status: In progress**
-- [x] Add regression-source tests for account list parent-linked student details, account creation link validation, parent-child-link update validation, student search contract, and the Parent child-link editor UI (test execution pending).
-- [x] Add regression-source tests for teacher assignment admin protection, filtered listing, active teacher/class validation, duplicate reactivation, deactivation/audit logging, route dispatch, and Admin UI controls (test execution pending).
+- [x] Add regression-source tests for parent-linked account details, account creation/update validation, student search, and Parent child-link editor UI (GitHub Actions source regression suite passed).
+- [x] Add regression-source tests for teacher assignment admin protection, filtered listing, active teacher/class validation, duplicate reactivation, deactivation/audit logging, route dispatch, and Admin UI controls (GitHub Actions source regression suite passed).
 - [x] Add Parent child-link editor: load existing linked children, search active students, select up to 20, and save through the existing validated account PATCH endpoint (static code checks passed; live UI/API test pending).
 - [x] Verify the student search endpoint supports `q`, `limit` (capped at 100), and the account UI's required student fields (`id`, `fullName`, `admissionNumber`, `className`, `sectionName`, `isActive`) (static contract review complete; authenticated API test pending).
-- [ ] Responsive and security review of Admin Dashboard.
+- [ ] Complete responsive and security review of Admin Dashboard.
+- [ ] Run new Worker + local D1 integration tests for teacher assignments and Parent child-link management (tests added; CI result pending).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
 **Status: Pending**
