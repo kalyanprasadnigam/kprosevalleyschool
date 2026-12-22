@@ -56,6 +56,15 @@ test("student register API validates and applies active/archive status filtering
   assert.match(source, /activeOnly, activeOnly, limit \+ 1, offset/);
 });
 
+test("Admin account refresh announces loading and ignores stale responses", () => {
+  assert.ok(adminPage.includes("let accountLoadRequest=0"));
+  assert.ok(adminPage.includes("const request=++accountLoadRequest"));
+  assert.ok(adminPage.includes('$("accountListSummary").textContent="Loading login accounts…"'));
+  assert.ok(adminPage.includes("if(request!==accountLoadRequest)return"));
+  assert.ok(adminPage.includes("Account loading failed. Select Refresh to retry."));
+  assert.ok(adminPage.includes("Could not load accounts. Select Refresh to try again."));
+});
+
 test("Student Register announces loading and invalidates stale search responses", () => {
   assert.match(adminPage, /id="pageInfo" role="status" aria-live="polite" aria-atomic="true"/);
   assert.ok(adminPage.includes('$("pageInfo").textContent="Loading student records…"'));
