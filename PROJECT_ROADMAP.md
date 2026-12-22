@@ -31,6 +31,7 @@ Working branch: `website-premium-upgrade`
 - [ ] Verify a working preview URL and visually inspect all five pages.
 
 ## Phase 2 — Admin Dashboard & Account Management
+- [x] Preserve the selected teacher and class/section in the assignment form when refreshing login accounts; retain selections only while the teacher/class remains available (source regression test added; CI verification pending).
 **Status: In progress**
 - [x] Add regression-source tests for parent-linked account details, account creation/update validation, student search, and Parent child-link editor UI (GitHub Actions source regression suite passed).
 - [x] Add regression-source tests for teacher assignment admin protection, filtered listing, active teacher/class validation, duplicate reactivation, deactivation/audit logging, route dispatch, and Admin UI controls (GitHub Actions source regression suite passed).
