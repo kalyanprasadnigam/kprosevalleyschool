@@ -35,8 +35,9 @@ Working branch: `website-premium-upgrade`
 - [x] Review particle-dissolve/sand-crumble, liquid/gooey morph, shockwave, and haptic-style feedback: defer these decorative/heavy or device-dependent effects because they add little to a school information site; do not simulate hardware haptics.
 - [ ] Keep motion progressive-enhancement only: respect `prefers-reduced-motion`, keyboard/touch input, low-power/mobile devices, avoid layout shift and scroll hijacking, and keep core content/forms/navigation usable without animation.
 - [x] Add source-level regression checks for reduced-motion handling, pointer-only interactions, no fake haptics, shared assets across all five public pages, accessible page shell, and JavaScript syntax. GitHub Actions workflow run 51099393363 completed successfully, including source regression and Worker + local D1 integration tests.
-- [x] Add a regression check that each of the five public pages exposes exactly one `aria-current="page"` navigation link pointing to that page; correct the test's regex escaping after the first run exposed a test-pattern issue. Latest verification: workflow run 51106908488 is in progress.
+- [x] Add a regression check that each of the five public pages exposes exactly one `aria-current="page"` navigation link pointing to that page; correct the test's regex escaping after the first run exposed a test-pattern issue. GitHub Actions workflow run 51106908488 completed successfully (source regression and Worker + local D1 integration tests passed).
 - [ ] Browser/device visual, interaction, and performance verification remains pending; exact preview URL and real browser access are not yet verified.
+- [x] Add a regression guard ensuring favicon, Apple touch icon, loader logo, and header logo all use the same approved school logo on every public page (CI verification pending).
 
 ## Phase 2 — Admin Dashboard & Account Management
 - [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression test added; CI verification pending).
