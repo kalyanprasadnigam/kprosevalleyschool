@@ -52,7 +52,8 @@ const viewports = [
             heading: document.querySelector("main h1")?.innerText?.trim(),
             images: [...document.images].map(img => ({ alt: img.getAttribute("alt"), src: img.currentSrc || img.src })),
             links: [...document.querySelectorAll("a[href]")].map(a => a.getAttribute("href")),
-            resources: performance.getEntriesByType("resource").map(r => ({ name: r.name, duration: Math.round(r.duration), size: r.transferSize || 0 }))
+            resources: performance.getEntriesByType("resource").map(r => ({ name: r.name, duration: Math.round(r.duration), size: r.transferSize || 0 })),
+            navigation: (() => { const nav = performance.getEntriesByType("navigation")[0]; return nav ? { domContentLoadedMs: Math.round(nav.domContentLoadedEventEnd), loadEventMs: Math.round(nav.loadEventEnd), transferSize: nav.transferSize || 0 } : null; })()
           }));
 
           assert.ok(layout.title.length > 0, file + " should have a document title");
@@ -86,7 +87,7 @@ const viewports = [
             assert.equal(await toggle.evaluate(el => document.activeElement === el), true,
               file + " should restore focus to the navigation toggle after Escape");
             await toggle.click();
-            await page.locator("main").click({ position: { x: 8, y: 8 } });
+            await page.mouse.click(12, viewport.height - 12);
             assert.equal(await toggle.getAttribute("aria-expanded"), "false", file + " navigation should close after outside click");
             await toggle.click();
             await page.setViewportSize({ width: 768, height: 1024 });
@@ -102,11 +103,13 @@ const viewports = [
           await page.waitForTimeout(450);
           const brokenImages = await page.locator("img").evaluateAll(images => images.filter(img => img.complete && img.naturalWidth === 0).map(img => img.currentSrc || img.src));
           assert.deepEqual(brokenImages, [], file + " should load all school images: " + brokenImages.join(", "));
-          await page.screenshot({
-            path: path.join(artifactDir, file.replace(".html", "") + "-" + viewport.name + ".png"),
-            fullPage: true,
-            animations: "disabled"
-          });
+          if (viewport.width === 1440 || viewport.width === 390) {
+            await page.screenshot({
+              path: path.join(artifactDir, file.replace(".html", "") + "-" + viewport.name + ".png"),
+              fullPage: true,
+              animations: "disabled"
+            });
+          }
 
           assert.deepEqual(pageErrors, [], file + " should not throw browser JavaScript errors: " + pageErrors.join(" | "));
           assert.deepEqual(consoleErrors, [], file + " should not emit browser console errors: " + consoleErrors.join(" | "));
@@ -120,6 +123,9 @@ const viewports = [
             result: "PASS",
             loadMs: Date.now() - started,
             resources: layout.resources.length,
+            resourceBytes: layout.resources.reduce((total, resource) => total + resource.size, 0),
+            maxResourceMs: Math.max(0, ...layout.resources.map(resource => resource.duration)),
+            navigation: layout.navigation,
             heading: layout.heading.replace(/\s+/g, " ").slice(0, 90)
           });
           console.log("PASS " + file + " @ " + viewport.name + " (" + (Date.now() - started) + "ms)");
