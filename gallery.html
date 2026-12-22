@@ -604,14 +604,18 @@ btn.classList.remove("show");
 }
 });
 
-window.onload=function(){
-setTimeout(function(){
-document.getElementById("loader").style.opacity="0";
-document.getElementById("loader").style.visibility="hidden";
-},1600);
-
-updateAdmissionNotice();
+function hideLoader() {
+    const loader = document.getElementById("loader");
+    if (loader) loader.classList.add("is-hidden");
 }
+
+document.addEventListener("DOMContentLoaded", function() {
+    updateAdmissionNotice();
+    window.setTimeout(hideLoader, 420);
+});
+
+// Fallback: ensure the loader cannot remain on screen indefinitely.
+window.setTimeout(hideLoader, 2200);
 
 /* AUTO NOTICE */
 function updateAdmissionNotice(){
