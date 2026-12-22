@@ -250,8 +250,11 @@ async function loadAccounts(){
     const rows=d.accounts||[];
     window.currentAccounts=rows;renderAccountRows();
     const teachers=rows.filter(a=>a.role==="teacher"&&a.teacherProfileId&&Number(a.isActive)===1);
+    const selectedTeacher=$("assignmentTeacher").value,selectedClass=$("assignmentClass").value;
     $("assignmentTeacher").innerHTML='<option value="">Select teacher</option>'+teachers.map(a=>'<option value="'+esc(a.teacherProfileId)+'">'+esc(a.fullName||a.username)+'</option>').join("");
     $("assignmentClass").innerHTML='<option value="">Select class/section</option>'+classes.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.className+" - "+a.sectionName+" ("+a.academicYear+")")+'</option>').join("");
+    if(teachers.some(a=>String(a.teacherProfileId)===selectedTeacher))$("assignmentTeacher").value=selectedTeacher;
+    if(classes.some(a=>String(a.id)===selectedClass))$("assignmentClass").value=selectedClass;
   }catch(x){
     if(request!==accountLoadRequest)return;
     $("accountRows").innerHTML='<tr><td colspan="5">Could not load accounts. Select Refresh to try again.</td></tr>';
