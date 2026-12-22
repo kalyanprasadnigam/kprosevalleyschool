@@ -1,0 +1,55 @@
+name: Public website browser checks
+
+on:
+  push:
+    branches:
+      - website-premium-upgrade
+    paths:
+      - "upgrade-preview/**"
+      - "logo.png"
+      - "banner.jpeg"
+      - "about.jpg"
+      - "memory*.jpg"
+      - ".github/workflows/public-website-browser.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-checks:
+    name: Public pages - desktop, tablet, mobile
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --no-audit --no-fund playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local static preview server
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/public-preview.log 2>&1 &
+          echo $! > /tmp/public-preview.pid
+          for attempt in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:4173/upgrade-preview/index.html > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/public-preview.log
+          exit 1
+      - name: Run real-browser responsive, interaction, link and console checks
+        run: node upgrade-preview/tests/browser-check.cjs
+      - name: Upload screenshots and browser report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-website-browser-report
+          path: artifacts/public-website/
+          if-no-files-found: warn
+          retention-days: 7
