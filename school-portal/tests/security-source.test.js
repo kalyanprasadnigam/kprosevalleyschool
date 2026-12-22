@@ -532,7 +532,7 @@ test("public website has explicit desktop, tablet, mobile and narrow-screen resp
   assert.match(publicMotionCss, /@media\s*\(max-width:\s*680px\)/);
   assert.match(publicMotionCss, /@media\s*\(max-width:\s*380px\)/);
   assert.match(publicMotionCss, /\.container\s*\{[^}]*width:min\(1160px,calc\(100%\s*-\s*48px\)\)/);
-  assert.match(publicMotionCss, /\.footer-contact\s*\{\s*min-width:0\s*\}/);
+  assert.match(publicMotionCss, /,\.footer-contact\s*\{\s*min-width:0\s*\}/);
 });
 
 test("public website keeps core content visible without JavaScript or IntersectionObserver", () => {
