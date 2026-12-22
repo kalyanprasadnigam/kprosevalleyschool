@@ -318,3 +318,11 @@ test("Parent child-link dialog exposes an accessible name and description", () =
   assert.match(adminPage, /<h2 id="parentLinksTitle">Edit linked children<\/h2>/);
   assert.match(adminPage, /<p id="parentLinksDescription">Update the active students linked to this Parent login\.<\/p>/);
 });
+
+
+test("Parent child-link student search announces progress and result counts", () => {
+  assert.match(adminPage, /id="parentLinksSearchStatus"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.ok(adminPage.includes('$("parentLinksSearchStatus").textContent="Searching active students…"'));
+  assert.ok(adminPage.includes('$("parentLinksSearchStatus").textContent=matches.length?'));
+  assert.ok(adminPage.includes('$("parentLinksSearchStatus").textContent="No active students found."'));
+});
