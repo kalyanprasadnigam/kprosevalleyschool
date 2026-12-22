@@ -193,3 +193,27 @@ test("Admin dashboard exposes teacher assignment controls and removal action", (
   assert.ok(adminPage.includes('data-assignment-remove'));
   assert.ok(adminPage.includes('Teacher assigned to class/section.'));
 });
+
+
+test("Admin dashboard escapes dynamic values before inserting markup", () => {
+  assert.match(adminPage, /function esc\(v\)[\s\S]*?replace\(\/\[&<>"'\]\/g/);
+  assert.ok(adminPage.includes('esc(a.fullName||a.username)'));
+  assert.ok(adminPage.includes('esc(s.fullName)'));
+  assert.ok(adminPage.includes('esc(a.teacherName)'));
+});
+
+test("Admin API client uses same-origin credentials and attaches CSRF to writes", () => {
+  assert.match(adminPage, /async function api\(path,opt\)[\s\S]*?credentials:"same-origin"/);
+  assert.match(adminPage, /if\(opt\.method!=="GET"\)[\s\S]*?X-CSRF-Token/);
+});
+
+test("Admin dashboard has dedicated mobile, tablet and desktop responsive rules", () => {
+  assert.ok(adminPage.includes('name="viewport"'));
+  assert.ok(adminPage.includes('@media(max-width:620px)'));
+  assert.ok(adminPage.includes('@media(min-width:621px) and (max-width:900px)'));
+  assert.ok(adminPage.includes('@media(min-width:901px)'));
+  assert.ok(adminPage.includes('@media(max-width:360px)'));
+  assert.ok(adminPage.includes('overflow-x:auto'));
+  assert.ok(adminPage.includes('prefers-reduced-motion:reduce'));
+  assert.ok(adminPage.includes(':focus-visible'));
+});
