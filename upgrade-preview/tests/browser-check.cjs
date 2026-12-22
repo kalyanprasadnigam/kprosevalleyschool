@@ -77,7 +77,7 @@ const viewports = [
             assert.ok(linkResponse.status() < 400, file + " has a broken local link: " + href + " (" + linkResponse.status() + ")");
           }
 
-          if (viewport.width <= 820) {
+          if (viewport.width <= 680) {
             const toggle = page.locator("#menuToggle");
             await toggle.click();
             assert.equal(await toggle.getAttribute("aria-expanded"), "true", file + " mobile navigation should open");
@@ -91,7 +91,9 @@ const viewports = [
           }
 
           await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-          await page.waitForTimeout(200);
+          await page.waitForTimeout(450);
+          const brokenImages = await page.locator("img").evaluateAll(images => images.filter(img => img.complete && img.naturalWidth === 0).map(img => img.currentSrc || img.src));
+          assert.deepEqual(brokenImages, [], file + " should load all school images: " + brokenImages.join(", "));
           await page.screenshot({
             path: path.join(artifactDir, file.replace(".html", "") + "-" + viewport.name + ".png"),
             fullPage: true,
@@ -100,6 +102,9 @@ const viewports = [
 
           assert.deepEqual(pageErrors, [], file + " should not throw browser JavaScript errors: " + pageErrors.join(" | "));
           assert.deepEqual(consoleErrors, [], file + " should not emit browser console errors: " + consoleErrors.join(" | "));
+          const localAssets = layout.resources.filter(resource => resource.name.startsWith(new URL(base).origin));
+          assert.ok(localAssets.some(resource => resource.name.endsWith("/premium.css")), file + " should load premium.css");
+          assert.ok(localAssets.some(resource => resource.name.endsWith("/school-site.js")), file + " should load school-site.js");
 
           report.push({
             page: file,
