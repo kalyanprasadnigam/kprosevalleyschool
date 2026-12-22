@@ -693,6 +693,11 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(reset.status).toBe(200);
     const resetPayload = await reset.json();
     expect(resetPayload.temporaryPassword).toBeTruthy();
+    const resetAudit = await env.DB.prepare(
+      "SELECT details_json FROM audit_logs WHERE entity_id = ? AND action = ? ORDER BY created_at DESC LIMIT 1",
+    ).bind(account.id, "account.update").first();
+    expect(resetAudit).not.toBeNull();
+    expect(JSON.parse(resetAudit.details_json).passwordReset).toBe(true);
 
     const oldSession = await call("/api/auth/me", { headers: { Cookie: firstCookie } });
     expect(oldSession.status).toBe(401);
