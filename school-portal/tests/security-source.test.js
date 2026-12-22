@@ -524,3 +524,21 @@ test("public page local navigation, image, stylesheet, and script references res
     }
   }
 });
+
+
+test("public website has explicit desktop, tablet, mobile and narrow-screen responsive rules", () => {
+  assert.match(publicMotionCss, /@media\s*\(min-width:\s*1024px\)/);
+  assert.match(publicMotionCss, /@media\s*\(min-width:\s*681px\)\s*and\s*\(max-width:\s*1023px\)/);
+  assert.match(publicMotionCss, /@media\s*\(max-width:\s*680px\)/);
+  assert.match(publicMotionCss, /@media\s*\(max-width:\s*380px\)/);
+  assert.match(publicMotionCss, /\.container\s*\{[^}]*width:min\(1160px,calc\(100%\s*-\s*48px\)\)/);
+  assert.match(publicMotionCss, /\.footer-contact\s*\{\s*min-width:0\s*\}/);
+});
+
+test("public website keeps core content visible without JavaScript or IntersectionObserver", () => {
+  assert.match(publicMotionJs, /if\s*\("IntersectionObserver"\s+in\s+window\)/);
+  assert.match(publicMotionJs, /revealItems\.forEach\(\(item\)\s*=>\s*item\.classList\.add\("is-visible"\)\)/);
+  assert.match(publicMotionJs, /document\.documentElement\.classList\.add\("js-ready"\)\s*;?\s*\}\)\(\)\s*;?\s*$/);
+  assert.match(publicMotionCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(publicMotionCss, /\.button:active\s*\{\s*animation:none!important\s*\}/);
+});
