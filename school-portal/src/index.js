@@ -993,8 +993,12 @@ async function handleAdminAccounts(request, env) {
   }
 
   const studentId = typeof body.studentId === "string" ? body.studentId.trim() : "";
+  if (role === "parent" && (!Array.isArray(body.studentIds) ||
+      body.studentIds.some((id) => typeof id !== "string"))) {
+    return json({ error: "Student links must be a list of student IDs." }, 400);
+  }
   const studentIds = Array.isArray(body.studentIds)
-    ? [...new Set(body.studentIds.filter((id) => typeof id === "string").map((id) => id.trim()))]
+    ? [...new Set(body.studentIds.map((id) => id.trim()))]
     : [];
   const staffCode = typeof body.staffCode === "string" ? body.staffCode.trim() : "";
   const phone = typeof body.phone === "string" ? body.phone.trim() : "";
