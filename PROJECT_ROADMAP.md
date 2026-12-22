@@ -16,6 +16,7 @@ Working branch: `website-premium-upgrade`
 - [ ] Audit and finish Home, About, Admission, Gallery, and Contact pages.
 - [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; browser verification pending).
 - [x] Standardize school-logo loading experience with polished animation and accessible/reduced-motion behavior across all five public pages; normalize quick hide timing and add a safety fallback (code updated; browser verification pending).
+- [x] Add a shared premium typography, readable text wrapping, design-token, and keyboard-focus consistency layer across all five public pages (static code verification complete; visual review pending).
 - [ ] Finish Aurora / Glassmorphism / 3D-depth visual language and micro-interactions.
 - [x] Standardize the public-page navigation toggle as an accessible button with expanded state and Escape-to-close behavior across all five pages (browser verification pending).
 - [ ] Verify navigation, links, buttons, forms, and page consistency.
