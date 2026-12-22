@@ -11,42 +11,45 @@ Working branch: `website-premium-upgrade`
 - Preserve the approved school logo and adapt public/portal UI for mobile, tablet, and desktop.
 
 ## Phase 1 — Public Website Design & UI
-**Status: In progress**
-- [x] Static-structure audit of all five public pages; repaired malformed Home-page doctype/script fragment and rechecked page boundaries, duplicate IDs, loader/Back-to-Top counts, and referenced local assets (browser visual testing still pending).
-- [x] Complete code-level audit and premium design pass for Home, About, Admission, Gallery, and Contact pages (final browser/device review remains pending).
-- [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; browser verification pending).
-- [x] Standardize school-logo loading experience with polished animation and accessible/reduced-motion behavior across all five public pages; normalize quick hide timing and add a safety fallback (code updated; browser verification pending).
-- [x] Add a shared premium typography, readable text wrapping, design-token, and keyboard-focus consistency layer across all five public pages (static code verification complete; visual review pending).
-- [x] Implement the planned Aurora / Glassmorphism / 3D-depth visual language and micro-interactions across the five public pages (browser/device verification pending).
+**Status: Browser verification complete; hosted preview URL blocked**
+- [x] Static-structure audit of all five public pages; repaired malformed Home-page doctype/script fragment and rechecked page boundaries, duplicate IDs, loader/Back-to-Top counts, and referenced local assets (real-browser visual review completed on Chromium).
+- [x] Complete code-level audit and premium design pass for Home, About, Admission, Gallery, and Contact pages (Chromium viewport review completed; physical-device review remains pending).
+- [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; Chromium browser verification completed).
+- [x] Standardize school-logo loading experience with polished animation and accessible/reduced-motion behavior across all five public pages; normalize quick hide timing and add a safety fallback (code updated; Chromium browser verification completed).
+- [x] Add a shared premium typography, readable text wrapping, design-token, and keyboard-focus consistency layer across all five public pages (static and Chromium visual verification completed).
+- [x] Implement the planned Aurora / Glassmorphism / 3D-depth visual language and micro-interactions across the five public pages (Chromium viewport verification completed; physical-device review remains pending).
 - [x] Repair About-page scroll/Back-to-Top and Escape-key listener structure; add glass-card, icon-tile, and image-depth styling (static verification passed; browser verification pending).
-- [x] Add Admission-page glass-card styling, polished fee-table surface, and pointer-aware button/card feedback (code updated; browser verification pending).
-- [x] Add Gallery-page editorial image frames, refined captions, aurora highlight panel, and pointer-aware interactions (code updated; browser verification pending).
-- [x] Add Contact-page glass contact cards, calm static card presentation, aurora CTA panel, and pointer-aware action feedback (code updated; browser verification pending).
+- [x] Add Admission-page glass-card styling, polished fee-table surface, and pointer-aware button/card feedback (code updated; Chromium browser verification completed).
+- [x] Add Gallery-page editorial image frames, refined captions, aurora highlight panel, and pointer-aware interactions (code updated; Chromium browser verification completed).
+- [x] Add Contact-page glass contact cards, calm static card presentation, aurora CTA panel, and pointer-aware action feedback (code updated; Chromium browser verification completed).
 - [x] Add restrained glass surfaces, tactile card depth, gradient accents, and pointer-aware hover/touch feedback to the Home page (code updated; browser visual verification pending).
-- [x] Standardize the public-page navigation toggle as an accessible button with expanded state and Escape-to-close behavior across all five pages (browser verification pending).
+- [x] Standardize the public-page navigation toggle as an accessible button with expanded state and Escape-to-close behavior across all five pages (Chromium viewport verification completed).
+- [x] Fix the mobile Contact action-link spacing regression found during screenshot inspection by scoping image-card spacing to `.page-gallery`; add a browser assertion that Contact links keep normal margins. Chromium run `51120415509` passed 20/20 page-viewport checks.
 - [x] Complete a source-level interaction and consistency audit across all five upgrade-preview pages: one accessible primary navigation/footer, matching shared assets, valid admission PDF action, working phone/email/WhatsApp contact links, and safe gallery image links; no nonfunctional online form was added because the public pages have no form-submission endpoint.
 - [x] Confirm the current Gallery is a linked photo grid rather than a carousel; keep direct image opening instead of adding unnecessary drag/kinetic behavior or fabricated counters.
 - [x] Complete a source-level performance/accessibility pass: deferred shared JavaScript, shared CSS, high-priority Home hero image preload, lazy/async supporting images, image alt text, reduced-motion rules, no external animation runtime, and no simulated hardware haptics.
-- [x] Add regression tests for consistent public-page navigation/identity, real enquiry actions, safe gallery image links, and lightweight progressive loading. CI's first test run identified two over-strict test selectors (focus branch formatting and the Gallery selector also matching the brand logo); updated selectors to match the actual source in commit `84cbb5266dcb8c2c86a81cc0079e0520391c44ae`. A fresh CI run for this corrected commit is not yet visible.
-- [x] Review responsive and reduced-motion source rules across desktop, tablet, mobile, and narrow screens; browser/device visual confirmation remains pending.
-- [ ] Verify navigation, links, buttons, forms, and page consistency in a real browser.
-- [ ] Verify responsive layouts on mobile, tablet, and desktop.
-- [x] Add mobile-specific layout refinements and keyboard-focus styling to all five public pages (browser/device verification pending).
-- [ ] Check performance, accessibility, and browser-console errors.
-- [ ] Verify a working preview URL and visually inspect all five pages.
-- [x] Evaluate Magic UI, Aceternity UI, Motion Primitives, Animista, Uiverse, Hover.css, GSAP, and Framer Motion as references; select lightweight, dependency-appropriate vanilla CSS/JS patterns rather than importing unnecessary animation runtimes (browser/device review pending).
-- [x] Implement the first curated motion pass in the upgrade-preview assets: existing desktop-only magnetic CTA pull and 3D tilt retained; added a restrained spotlight border on cards, springy CTA press, and pointer tap ripple without an external animation runtime (static code review complete; automated/browser verification pending).
+- [x] Add regression tests for consistent public-page navigation/identity, real enquiry actions, safe gallery image links, lightweight progressive loading, and Gallery-vs-Contact spacing isolation. Final source regression and Worker + local D1 integration CI passed in run `51120623502`.
+- [x] Review responsive and reduced-motion source rules across desktop, tablet, mobile, and narrow screens; Chromium viewport checks passed at 1440, 768, 390, and 360px.
+- [x] Verify navigation, links, buttons, page consistency, image loading, and mobile-menu interactions in Chromium; all five public pages passed.
+- [x] Verify responsive layouts in Chromium at desktop (1440px), tablet (768px), mobile (390px), and narrow mobile (360px); no horizontal overflow.
+- [x] Add mobile-specific layout refinements and keyboard-focus styling to all five public pages (Chromium viewport verification completed; physical-device review remains pending).
+- [x] Check browser performance timings/resource activity, accessible navigation and image alternatives, plus page errors and console errors; all five pages passed the browser checks.
+- [x] Run a temporary local static preview inside GitHub Actions and inspect full-page Chromium screenshots for all five pages (desktop and mobile); screenshot/report artifact uploaded.
+- [ ] Confirm a shareable hosted preview URL (Blocked: no verified active Codespaces forwarded URL; Vercel check reports build-rate-limit; no deployment made because the project is being kept off live/main).
+- [x] Evaluate Magic UI, Aceternity UI, Motion Primitives, Animista, Uiverse, Hover.css, GSAP, and Framer Motion as references; select lightweight, dependency-appropriate vanilla CSS/JS patterns rather than importing unnecessary animation runtimes (Chromium viewport review completed; physical-device review remains pending).
+- [x] Implement the first curated motion pass in the upgrade-preview assets: existing desktop-only magnetic CTA pull and 3D tilt retained; added a restrained spotlight border on cards, springy CTA press, and pointer tap ripple without an external animation runtime (static code review and automated Chromium verification completed).
 - [x] Review whether additional interactions are justified: the Gallery is a linked photo grid, not a carousel, so keep direct image opening; do not add decorative counters or text-flip effects without genuine supporting content.
 - [x] Review particle-dissolve/sand-crumble, liquid/gooey morph, shockwave, and haptic-style feedback: defer these decorative/heavy or device-dependent effects because they add little to a school information site; do not simulate hardware haptics.
-- [x] Keep motion progressive-enhancement in source: respect `prefers-reduced-motion`, limit pointer effects to fine-pointer devices, provide an IntersectionObserver fallback, and keep core content/navigation available without animation (real-device behavior still pending).
+- [x] Keep motion progressive-enhancement in source: respect `prefers-reduced-motion`, limit pointer effects to fine-pointer devices, provide an IntersectionObserver fallback, and keep core content/navigation available without animation (physical-device behavior review remains pending).
 - [x] Add source-level regression checks for reduced-motion handling, pointer-only interactions, no fake haptics, shared assets across all five public pages, accessible page shell, and JavaScript syntax. GitHub Actions workflow run 51099393363 completed successfully, including source regression and Worker + local D1 integration tests.
 - [x] Add a regression check that each of the five public pages exposes exactly one `aria-current="page"` navigation link pointing to that page; correct the test's regex escaping after the first run exposed a test-pattern issue. GitHub Actions workflow run 51106908488 completed successfully (source regression and Worker + local D1 integration tests passed).
-- [ ] Browser/device visual, interaction, and performance verification remains pending; exact preview URL and real browser access are not yet verified.
+- [x] Chromium real-browser visual, interaction, responsive, link, image, console, and performance smoke checks completed: 20/20 page-viewport combinations passed in run `51119733177`; follow-up Gallery/Contact style-isolation browser run `51120415509` also passed. Screenshots inspected for all five pages.
+- [ ] Physical-device spot checks and exact hosted preview URL remain pending; no live deployment was performed.
 - [x] Add a regression guard ensuring favicon, Apple touch icon, loader logo, and header logo all use the same approved school logo on every public page (GitHub Actions workflow run 51108518753 completed successfully; source regression and Worker + local D1 integration tests passed).
 - [x] Add public-page accessibility regression checks for one primary heading and one main landmark per page, alternative text on every image, and `noopener` on links opening new tabs (static audit found all five pages compliant; initial test regex corrected; workflow run 51110358050 passed).
 - [x] Add regression checks that every public-page local navigation target, same-page section anchor, image, stylesheet, and script reference resolves (static audit found all current links/anchors resolve; first run 51110697802 exposed an over-escaped slash regex in the test (not in page markup), corrected in commit `79314e913557a22708e565e0d3492610211d72ae`; follow-up GitHub Actions run 51110943732 passed both source regression and Worker + local D1 integration tests).
-- [x] Add source regression coverage for desktop/tablet/mobile/narrow-screen breakpoints, the no-IntersectionObserver reveal fallback, and reduced-motion button behavior (new assertions added to `school-portal/tests/security-source.test.js`; all 11 assertions were checked against the current branch CSS/JS; GitHub Actions was not triggered for the connector-authored test commit, so CI confirmation remains pending).
-- [x] Add source regression coverage for public navigation keyboard/focus behavior, link-selection close, Escape dismissal, outside-pointer dismissal, desktop resize reset, and synchronized ARIA/visual state (tests added to `school-portal/tests/security-source.test.js`; GitHub Actions confirmation pending).
+- [x] Add source regression coverage for desktop/tablet/mobile/narrow-screen breakpoints, the no-IntersectionObserver reveal fallback, and reduced-motion button behavior; final source regression CI passed in run `51120623502`.
+- [x] Add source regression coverage for public navigation keyboard/focus behavior, link-selection close, Escape dismissal, outside-pointer dismissal, tablet-breakpoint reset, and synchronized ARIA/visual state; CI passed in run `51120623502`.
 
 ## Phase 2 — Admin Dashboard & Account Management
 - [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression test added; CI verification pending).
@@ -121,8 +124,8 @@ Working branch: `website-premium-upgrade`
 - [ ] Cross-device, accessibility, and performance review.
 
 ## Phase 7 — Preview & Final Verification
-**Status: Pending**
-- [ ] Confirm exact working preview URL.
+**Status: Blocked on shareable hosted preview URL**
+- [ ] Confirm exact working preview URL (no active Codespaces port-forward URL verified; Vercel build-rate-limit status prevents its preview; no deployment made).
 - [ ] Test all public pages and portal workflows end-to-end.
 - [ ] Final review of responsive behavior, links, forms, and role permissions.
 - [ ] Prepare release checklist and report unresolved issues.
