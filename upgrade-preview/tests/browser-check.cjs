@@ -70,7 +70,7 @@ const viewports = [
             if (target.origin !== new URL(base).origin) continue;
             if (target.hash && (!target.pathname || target.pathname === new URL(url).pathname)) {
               const id = decodeURIComponent(target.hash.slice(1));
-              if (id) assert.ok(await page.locator("#" + CSS.escape(id)).count(), file + " has a broken in-page anchor: " + href);
+              if (id) assert.equal(await page.evaluate(anchorId => Boolean(document.getElementById(anchorId)), id), true, file + " has a broken in-page anchor: " + href);
               continue;
             }
             const linkResponse = await context.request.get(target.toString());
