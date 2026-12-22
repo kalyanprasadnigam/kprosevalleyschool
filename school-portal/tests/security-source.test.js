@@ -140,7 +140,9 @@ test("parent child-link updates deduplicate and validate active student records"
 test("student search endpoint exposes the account UI search contract", () => {
   assert.match(source, /url\.searchParams\.get\("q"\)/);
   assert.match(source, /url\.searchParams\.get\("limit"\)/);
-  assert.match(source, /admissionNumber[\s\S]*?fullName[\s\S]*?className[\s\S]*?sectionName[\s\S]*?isActive/);
+  for (const field of ["admissionNumber", "fullName", "className", "sectionName", "isActive"]) {
+    assert.ok(source.includes("AS " + field), "Missing student search field: " + field);
+  }
 });
 
 test("Admin dashboard provides a parent child-link editor", () => {
