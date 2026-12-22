@@ -141,7 +141,7 @@ test("Parent child-link editor permits removing every linked child", () => {
 test("Parent account creation rejects malformed student ID arrays", () => {
   assert.ok(source.includes('role === "parent" && (!Array.isArray(body.studentIds)'));
   assert.ok(source.includes('body.studentIds.some((id) => typeof id !== "string")'));
-  assert.match(source, /role === "parent" && (!studentIds.length || studentIds.length > 20/);
+  assert.ok(source.includes('role === "parent" && (!studentIds.length || studentIds.length > 20'));
 });
 
 test("parent child-link updates deduplicate and validate active student records", () => {
