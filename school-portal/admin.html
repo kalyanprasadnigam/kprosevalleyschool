@@ -239,15 +239,24 @@ $("clearAccountFilters").addEventListener("click",()=>{
   renderAccountRows();
   $("accountListSearch").focus();
 });
+let accountLoadRequest=0;
 async function loadAccounts(){
+  const request=++accountLoadRequest;
   $("accountRows").innerHTML='<tr><td colspan="5">Loading accounts…</td></tr>';
+  $("accountListSummary").textContent="Loading login accounts…";
   try{
-    const d=await api("/admin/accounts"),rows=d.accounts||[];
+    const d=await api("/admin/accounts");
+    if(request!==accountLoadRequest)return;
+    const rows=d.accounts||[];
     window.currentAccounts=rows;renderAccountRows();
     const teachers=rows.filter(a=>a.role==="teacher"&&a.teacherProfileId&&Number(a.isActive)===1);
     $("assignmentTeacher").innerHTML='<option value="">Select teacher</option>'+teachers.map(a=>'<option value="'+esc(a.teacherProfileId)+'">'+esc(a.fullName||a.username)+'</option>').join("");
     $("assignmentClass").innerHTML='<option value="">Select class/section</option>'+classes.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.className+" - "+a.sectionName+" ("+a.academicYear+")")+'</option>').join("");
-  }catch(x){$("accountRows").innerHTML='<tr><td colspan="5">'+esc(x.message)+'</td></tr>'}
+  }catch(x){
+    if(request!==accountLoadRequest)return;
+    $("accountRows").innerHTML='<tr><td colspan="5">Could not load accounts. Select Refresh to try again.</td></tr>';
+    $("accountListSummary").textContent="Account loading failed. Select Refresh to retry.";
+  }
 }
 $("refreshAccounts").addEventListener("click",()=>{loadAccounts();loadTeacherAssignments()});
 let accountSaving=false;
