@@ -824,6 +824,115 @@ async function handleAdminStudentImportCommit(request, env) {
   return json({ success: true, batchId, importedCount: prepared.length, message: "Student records imported successfully." });
 }
 
+
+async function handleAdminAccounts(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+
+  if (request.method === "GET") {
+    const rows = await env.DB.prepare(
+      `SELECT u.id, u.username, u.role, u.is_active AS isActive,
+              u.must_change_password AS mustChangePassword, u.created_at AS createdAt,
+              COALESCE(tp.full_name, gp.full_name, s.full_name) AS fullName,
+              tp.staff_code AS staffCode, gp.phone AS phone, gp.email AS email,
+              s.admission_number AS admissionNumber
+       FROM users u
+       LEFT JOIN teacher_profiles tp ON tp.user_id = u.id
+       LEFT JOIN guardian_profiles gp ON gp.user_id = u.id
+       LEFT JOIN students s ON s.user_id = u.id
+       WHERE u.role <> 'admin'
+       ORDER BY u.role, fullName COLLATE NOCASE`,
+    ).all();
+    return json({ accounts: rows.results || [] });
+  }
+
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "GET, POST" });
+  let body;
+  try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+
+  const role = typeof body.role === "string" ? body.role : "";
+  const username = typeof body.username === "string" ? body.username.trim() : "";
+  const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
+  if (!["teacher", "student", "parent"].includes(role)) return json({ error: "Choose Teacher, Student or Parent." }, 400);
+  if (!/^[a-zA-Z0-9._-]{3,40}$/.test(username) || !fullName || fullName.length > 120) {
+    return json({ error: "Enter a valid username (3-40 characters) and full name." }, 400);
+  }
+
+  const studentId = typeof body.studentId === "string" ? body.studentId.trim() : "";
+  const studentIds = Array.isArray(body.studentIds)
+    ? [...new Set(body.studentIds.filter((id) => typeof id === "string").map((id) => id.trim()))]
+    : [];
+  const staffCode = typeof body.staffCode === "string" ? body.staffCode.trim() : "";
+  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+  const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+  if (phone.length > 20 || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+    return json({ error: "Enter a valid phone number or email address." }, 400);
+  }
+  if (role === "teacher" && staffCode.length > 40) return json({ error: "Staff code is too long." }, 400);
+  if (role === "student" && !/^[A-Za-z0-9-]{36}$/.test(studentId)) {
+    return json({ error: "Select an existing student record to link this account." }, 400);
+  }
+  if (role === "parent" && (!studentIds.length || studentIds.length > 20 ||
+      studentIds.some((id) => !/^[A-Za-z0-9-]{36}$/.test(id)))) {
+    return json({ error: "Select at least one valid student for this parent account." }, 400);
+  }
+
+  const linkedIds = role === "student" ? [studentId] : role === "parent" ? studentIds : [];
+  if (linkedIds.length) {
+    const placeholders = linkedIds.map(() => "?").join(",");
+    const linked = await env.DB.prepare(
+      `SELECT id, user_id FROM students WHERE is_active = 1 AND id IN (${placeholders})`,
+    ).bind(...linkedIds).all();
+    const records = linked.results || [];
+    if (records.length !== linkedIds.length) return json({ error: "One or more selected students are unavailable." }, 404);
+    if (role === "student" && records[0].user_id) return json({ error: "This student already has a login account." }, 409);
+  }
+
+  const userId = crypto.randomUUID();
+  const profileId = crypto.randomUUID();
+  const temporaryPassword = randomToken(18);
+  const passwordHash = await hashPassword(temporaryPassword);
+  const statements = [
+    env.DB.prepare(
+      "INSERT INTO users (id, username, password_hash, role, must_change_password) VALUES (?, ?, ?, ?, 1)",
+    ).bind(userId, username, passwordHash, role),
+  ];
+
+  if (role === "teacher") {
+    statements.push(env.DB.prepare(
+      "INSERT INTO teacher_profiles (id, user_id, staff_code, full_name) VALUES (?, ?, ?, ?)",
+    ).bind(profileId, userId, staffCode || null, fullName));
+  } else if (role === "student") {
+    statements.push(env.DB.prepare("UPDATE students SET user_id = ?, updated_at = ? WHERE id = ? AND user_id IS NULL")
+      .bind(userId, new Date().toISOString(), studentId));
+  } else {
+    statements.push(env.DB.prepare(
+      "INSERT INTO guardian_profiles (id, user_id, full_name, phone, email) VALUES (?, ?, ?, ?, ?)",
+    ).bind(profileId, userId, fullName, phone || null, email || null));
+    for (const id of studentIds) {
+      statements.push(env.DB.prepare(
+        "INSERT INTO student_guardians (student_id, guardian_id, relationship, is_primary) VALUES (?, ?, ?, ?)",
+      ).bind(id, profileId, typeof body.relationship === "string" ? body.relationship.trim().slice(0, 40) || null : null,
+        id === studentIds[0] ? 1 : 0));
+    }
+  }
+  statements.push(env.DB.prepare(
+    "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'account.create', 'user', ?, ?)",
+  ).bind(crypto.randomUUID(), auth.session.user_id, userId, JSON.stringify({ role, username })));
+
+  try {
+    await env.DB.batch(statements);
+  } catch {
+    return json({ error: "Account could not be created. Check username, staff code and student links for duplicates." }, 409);
+  }
+  return json({
+    success: true,
+    account: { id: userId, username, role, fullName, mustChangePassword: true },
+    temporaryPassword,
+    message: "Account created. Share this temporary password securely; the user must change it at first login.",
+  }, 201);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -842,6 +951,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
+      if (url.pathname === "/api/admin/accounts") return await handleAdminAccounts(request, env);
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
       if (url.pathname === "/api/admin/students/import/history" && request.method === "GET") return await handleAdminStudentImportHistory(request, env);
       const reportPath = url.pathname.split("/");
