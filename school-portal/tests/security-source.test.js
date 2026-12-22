@@ -401,3 +401,15 @@ test("Refreshing accounts preserves valid teacher assignment form selections", (
   assert.ok(adminPage.includes('if(teachers.some(a=>String(a.teacherProfileId)===selectedTeacher))$("assignmentTeacher").value=selectedTeacher;'));
   assert.ok(adminPage.includes('if(classes.some(a=>String(a.id)===selectedClass))$("assignmentClass").value=selectedClass;'));
 });
+
+
+test("Class and section refresh is accessible, retryable and ignores stale responses", () => {
+  assert.match(adminPage, /id="refreshClasses"[^>]*type="button"/);
+  assert.match(adminPage, /id="classListStatus"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.ok(adminPage.includes("let classLoadRequest=0"));
+  assert.ok(adminPage.includes("if(request!==classLoadRequest)return"));
+  assert.ok(adminPage.includes('Select Refresh classes to retry.'));
+  assert.ok(adminPage.includes('$("refreshClasses").addEventListener("click",()=>loadClasses())'));
+  assert.ok(adminPage.includes('if(classes.some(c=>String(c.id)===previousFilter))$("filterClass").value=previousFilter'));
+  assert.ok(adminPage.includes('if(classes.some(c=>String(c.id)===previousStudentClass))$("studentClass").value=previousStudentClass'));
+});
