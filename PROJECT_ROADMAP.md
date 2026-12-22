@@ -18,6 +18,7 @@ Working branch: `website-premium-upgrade`
 - [ ] Finish Aurora / Glassmorphism / 3D-depth visual language and micro-interactions.
 - [ ] Verify navigation, links, buttons, forms, and page consistency.
 - [ ] Verify responsive layouts on mobile, tablet, and desktop.
+- [x] Add mobile-specific layout refinements and keyboard-focus styling to all five public pages (browser/device verification pending).
 - [ ] Check performance, accessibility, and browser-console errors.
 - [ ] Verify a working preview URL and visually inspect all five pages.
 
