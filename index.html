@@ -522,6 +522,130 @@
                 width: 290px;
             }
         }
+
+        /* RESPONSIVE HOME PAGE FINISHING */
+        .hamburger:focus-visible,
+        .sidebar a:focus-visible,
+        .hero-buttons a:focus-visible,
+        footer a:focus-visible {
+            outline: 3px solid #ffd000;
+            outline-offset: 4px;
+        }
+
+        @media (max-width: 600px) {
+            .notice {
+                min-height: 42px;
+                height: auto;
+                padding: 9px 58px 9px 12px;
+                font-size: 12px;
+                line-height: 1.45;
+            }
+
+            .hamburger {
+                top: 50px;
+                right: 12px;
+                padding: 9px 8px;
+                border-radius: 13px;
+            }
+
+            .hamburger span {
+                width: 28px;
+                height: 3px;
+                margin: 5px 0;
+            }
+
+            .sidebar {
+                width: min(88vw, 330px);
+                padding: 24px 18px;
+            }
+
+            .sidebar a {
+                min-height: 48px;
+                padding: 13px 15px;
+                font-size: 16px;
+            }
+
+            .hero {
+                height: auto;
+                min-height: 510px;
+                padding: 76px 18px 58px;
+                background-position: 58% center;
+            }
+
+            .hero-content h1 {
+                font-size: clamp(34px, 10vw, 44px);
+                line-height: 1.12;
+                margin-bottom: 14px;
+            }
+
+            .hero-content p {
+                max-width: 34rem;
+                font-size: 16px;
+                line-height: 1.65;
+                margin-bottom: 22px;
+            }
+
+            .hero-buttons {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 8px;
+            }
+
+            .hero-buttons a {
+                width: min(100%, 280px);
+                margin: 0;
+                padding: 13px 20px;
+                font-size: 16px;
+            }
+
+            .section,
+            .section-alt {
+                padding: 58px 5%;
+            }
+
+            .title {
+                font-size: clamp(29px, 8vw, 36px);
+                line-height: 1.16;
+            }
+
+            .grid {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 18px;
+            }
+
+            .card {
+                padding: 26px 22px;
+                border-radius: 20px;
+            }
+
+            .card h3 {
+                font-size: 21px;
+            }
+
+            .card p {
+                font-size: 15px;
+                line-height: 1.65;
+            }
+
+            .review {
+                padding: 48px 6%;
+            }
+
+            footer {
+                padding: 24px 18px;
+                font-size: 13px;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .hero { min-height: 470px; }
+            .hero-content h1 { font-size: 32px; }
+            .hero-content p { font-size: 15px; }
+            .card { padding: 23px 18px; }
+        }
+
     </style>
 </head>
 <body>
