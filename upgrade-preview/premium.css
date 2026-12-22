@@ -382,3 +382,20 @@ body::before{
   .footer-bottom{flex-direction:column;gap:7px}
 }
 a:focus-visible,button:focus-visible{outline-offset:4px}
+
+
+/* Curated motion pass: restrained spotlight, spring press, and tap ripple. */
+.button{overflow:hidden;isolation:isolate;will-change:transform}
+.button::before{content:"";position:absolute;z-index:-1;left:var(--ripple-x,50%);top:var(--ripple-y,50%);width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.38);opacity:0;transform:translate(-50%,-50%) scale(0);pointer-events:none}
+.button.is-rippling::before{animation:kprvTapRipple .58s cubic-bezier(.16,.75,.3,1) both}
+.button:active{animation:kprvJellyPress .34s cubic-bezier(.2,.8,.25,1)}
+.learning-card{isolation:isolate;overflow:hidden}
+.learning-card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:radial-gradient(260px circle at var(--spot-x,50%) var(--spot-y,50%),rgba(131,231,224,.8),rgba(232,189,99,.38) 38%,transparent 72%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;pointer-events:none;transition:opacity .28s ease}
+.learning-card:hover::before{opacity:1}
+@keyframes kprvTapRipple{0%{opacity:.65;transform:translate(-50%,-50%) scale(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(23)}}
+@keyframes kprvJellyPress{0%,100%{scale:1}35%{scale:1.035 .965}68%{scale:.99 1.01}}
+@media(hover:none){.learning-card::before{display:none}}
+@media(prefers-reduced-motion:reduce){
+ .button,.button::before,.learning-card::before{animation:none!important;transition:none!important}
+ .button:active{animation:none!important}
+}
