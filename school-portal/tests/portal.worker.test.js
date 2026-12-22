@@ -722,7 +722,20 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       body: { username: account.username, password: "Updated-Teacher-Password-123!" },
     });
     expect(verifiedLogin.status).toBe(200);
-    expect((await verifiedLogin.json()).user.mustChangePassword).toBe(false);
+    const verifiedPayload = await verifiedLogin.json();
+    expect(verifiedPayload.user.mustChangePassword).toBe(false);
+    const verifiedSessionMatch = (verifiedLogin.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(verifiedSessionMatch).not.toBeNull();
+    const verifiedCookie = `__Host-kprv_session=${verifiedSessionMatch[1]}; __Host-kprv_csrf=${verifiedPayload.csrfToken}`;
+
+    const deactivated = await call("/api/admin/accounts/" + account.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { isActive: false },
+    });
+    expect(deactivated.status).toBe(200);
+    const inactiveSession = await call("/api/auth/me", { headers: { Cookie: verifiedCookie } });
+    expect(inactiveSession.status).toBe(401);
   });
 
   it("rejects an expired authentication session", async () => {
