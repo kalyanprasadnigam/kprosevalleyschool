@@ -346,12 +346,25 @@ $("accountRows").addEventListener("click",async e=>{
     }catch(x){msg("accountMsg",x.message,"error")}
   }
 });
+let teacherAssignmentLoadRequest=0;
 async function loadTeacherAssignments(){
+  const request=++teacherAssignmentLoadRequest;
   $("assignmentRows").innerHTML='<tr><td colspan="5">Loading assignments…</td></tr>';
+  $("assignmentMsg").textContent="Loading teacher assignments…";
+  $("assignmentMsg").classList.remove("hidden","error","success");
   try{
-    const d=await api("/admin/teacher-assignments"),rows=d.assignments||[];
+    const d=await api("/admin/teacher-assignments");
+    if(request!==teacherAssignmentLoadRequest)return;
+    const rows=d.assignments||[];
     $("assignmentRows").innerHTML=rows.length?rows.map(a=>'<tr><td>'+esc(a.teacherName)+(a.staffCode?' ('+esc(a.staffCode)+')':'')+'</td><td>'+esc(a.className+" - "+a.sectionName)+'</td><td>'+esc(a.academicYear)+'</td><td><span class="pill '+(Number(a.isActive)===1?"":"off")+'">'+(Number(a.isActive)===1?"Active":"Inactive")+'</span></td><td>'+(Number(a.isActive)===1?'<button class="secondary" type="button" data-assignment-remove="'+esc(a.id)+'">Remove</button>':"—")+'</td></tr>').join(""):'<tr><td colspan="5">No teacher assignments yet.</td></tr>';
-  }catch(x){$("assignmentRows").innerHTML='<tr><td colspan="5">'+esc(x.message)+'</td></tr>'}
+    $("assignmentMsg").textContent=rows.length?rows.length+" teacher assignment"+(rows.length===1?"":"s")+" loaded.":"No teacher assignments yet.";
+    $("assignmentMsg").classList.remove("hidden","error");$("assignmentMsg").classList.add("success");
+  }catch(x){
+    if(request!==teacherAssignmentLoadRequest)return;
+    $("assignmentRows").innerHTML='<tr><td colspan="5">Could not load teacher assignments. Select Refresh to try again.</td></tr>';
+    $("assignmentMsg").textContent="Teacher assignments could not be loaded. Select Refresh to retry.";
+    $("assignmentMsg").classList.remove("hidden","success");$("assignmentMsg").classList.add("error");
+  }
 }
 let assignmentSaving=false;
 $("teacherAssignmentForm").addEventListener("submit",async e=>{
