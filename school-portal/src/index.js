@@ -899,8 +899,8 @@ async function handleAdminAccounts(request, env) {
       ).bind(userId, username, passwordHash, role, studentId)
     : role === "parent"
       ? env.DB.prepare(
-          "INSERT INTO users (id, username, password_hash, role, must_change_password) " +
-          "SELECT ?, ?, ?, ?, 1 WHERE (SELECT COUNT(*) FROM students WHERE is_active = 1 AND id IN (${studentIds.map(() => "?").join(",")})) = ?",
+          `INSERT INTO users (id, username, password_hash, role, must_change_password) ` +
+          `SELECT ?, ?, ?, ?, 1 WHERE (SELECT COUNT(*) FROM students WHERE is_active = 1 AND id IN (${studentIds.map(() => "?").join(",")})) = ?`,
         ).bind(userId, username, passwordHash, role, ...studentIds, studentIds.length)
       : env.DB.prepare(
           "INSERT INTO users (id, username, password_hash, role, must_change_password) VALUES (?, ?, ?, ?, 1)",
@@ -950,6 +950,104 @@ async function handleAdminAccounts(request, env) {
   }, 201);
 }
 
+
+async function handleAdminTeacherAssignments(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+  const url = new URL(request.url);
+
+  if (request.method === "GET") {
+    const teacherId = (url.searchParams.get("teacherId") || "").trim();
+    if (teacherId && !/^[A-Za-z0-9-]{36}$/.test(teacherId)) {
+      return json({ error: "Invalid teacher ID." }, 400);
+    }
+    const result = await env.DB.prepare(
+      `SELECT tcs.id, tcs.teacher_id AS teacherId, tp.full_name AS teacherName,
+              tp.staff_code AS staffCode, tcs.class_section_id AS classSectionId,
+              cs.class_name AS className, cs.section_name AS sectionName,
+              cs.academic_year AS academicYear, tcs.is_active AS isActive,
+              tcs.created_at AS createdAt
+       FROM teacher_class_sections tcs
+       JOIN teacher_profiles tp ON tp.id = tcs.teacher_id
+       JOIN users u ON u.id = tp.user_id
+       JOIN class_sections cs ON cs.id = tcs.class_section_id
+       WHERE (? = '' OR tcs.teacher_id = ?)
+       ORDER BY tp.full_name COLLATE NOCASE, cs.class_name, cs.section_name`,
+    ).bind(teacherId, teacherId).all();
+    return json({ assignments: result.results || [] });
+  }
+
+  if (request.method === "POST") {
+    let body;
+    try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+    const teacherId = typeof body.teacherId === "string" ? body.teacherId.trim() : "";
+    const classSectionId = typeof body.classSectionId === "string" ? body.classSectionId.trim() : "";
+    if (!/^[A-Za-z0-9-]{36}$/.test(teacherId) || !/^[A-Za-z0-9-]{36}$/.test(classSectionId)) {
+      return json({ error: "Select a valid teacher and class/section." }, 400);
+    }
+    const teacher = await env.DB.prepare(
+      "SELECT tp.id FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id " +
+      "WHERE tp.id = ? AND tp.is_active = 1 AND u.is_active = 1 AND u.role = 'teacher'",
+    ).bind(teacherId).first();
+    if (!teacher) return json({ error: "The selected teacher account is inactive or unavailable." }, 404);
+    const section = await env.DB.prepare(
+      "SELECT id FROM class_sections WHERE id = ? AND is_active = 1",
+    ).bind(classSectionId).first();
+    if (!section) return json({ error: "The selected class/section is inactive or unavailable." }, 404);
+
+    const id = crypto.randomUUID();
+    try {
+      await env.DB.batch([
+        env.DB.prepare(
+          `INSERT INTO teacher_class_sections (id, teacher_id, class_section_id, assigned_by, is_active)
+           SELECT ?, ?, ?, ?, 1
+           WHERE EXISTS (
+             SELECT 1 FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id
+             WHERE tp.id = ? AND tp.is_active = 1 AND u.is_active = 1
+           ) AND EXISTS (SELECT 1 FROM class_sections WHERE id = ? AND is_active = 1)
+           ON CONFLICT(teacher_id, class_section_id) DO UPDATE SET
+             is_active = 1, assigned_by = excluded.assigned_by`,
+        ).bind(id, teacherId, classSectionId, auth.session.user_id, teacherId, classSectionId),
+        env.DB.prepare(
+          "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) " +
+          "VALUES (?, ?, 'teacher.assignment.create', 'teacher_class_section', ?, ?)",
+        ).bind(crypto.randomUUID(), auth.session.user_id, id, JSON.stringify({ teacherId, classSectionId })),
+      ]);
+    } catch {
+      return json({ error: "The teacher assignment could not be saved." }, 409);
+    }
+    const saved = await env.DB.prepare(
+      "SELECT id FROM teacher_class_sections WHERE teacher_id = ? AND class_section_id = ? AND is_active = 1",
+    ).bind(teacherId, classSectionId).first();
+    if (!saved) return json({ error: "Teacher or class/section became unavailable. Refresh and try again." }, 409);
+    return json({ success: true, assignment: { id: saved.id, teacherId, classSectionId, isActive: true } }, 201);
+  }
+
+  if (request.method === "DELETE") {
+    const match = url.pathname.match(/^\\/api\\/admin\\/teacher-assignments\\/([A-Za-z0-9-]{36})$/);
+    if (!match) return json({ error: "Assignment not found." }, 404);
+    const assignmentId = match[1];
+    const existing = await env.DB.prepare(
+      "SELECT id, teacher_id AS teacherId, class_section_id AS classSectionId, is_active AS isActive " +
+      "FROM teacher_class_sections WHERE id = ?",
+    ).bind(assignmentId).first();
+    if (!existing) return json({ error: "Assignment not found." }, 404);
+    if (!Number(existing.isActive)) return json({ success: true, alreadyInactive: true });
+    await env.DB.batch([
+      env.DB.prepare("UPDATE teacher_class_sections SET is_active = 0 WHERE id = ? AND is_active = 1")
+        .bind(assignmentId),
+      env.DB.prepare(
+        "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) " +
+        "VALUES (?, ?, 'teacher.assignment.deactivate', 'teacher_class_section', ?, ?)",
+      ).bind(crypto.randomUUID(), auth.session.user_id, assignmentId,
+        JSON.stringify({ teacherId: existing.teacherId, classSectionId: existing.classSectionId })),
+    ]);
+    return json({ success: true, assignment: { id: assignmentId, isActive: false } });
+  }
+
+  return json({ error: "Method not allowed." }, 405, { allow: "GET, POST, DELETE" });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -968,6 +1066,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
+      if (url.pathname === "/api/admin/teacher-assignments" || url.pathname.startsWith("/api/admin/teacher-assignments/")) return await handleAdminTeacherAssignments(request, env);
       if (url.pathname === "/api/admin/accounts") return await handleAdminAccounts(request, env);
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
       if (url.pathname === "/api/admin/students/import/history" && request.method === "GET") return await handleAdminStudentImportHistory(request, env);
