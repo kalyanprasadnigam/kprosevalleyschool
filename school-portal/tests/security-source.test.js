@@ -140,7 +140,7 @@ test("Parent child-link editor permits removing every linked child", () => {
 
 test("parent child-link updates deduplicate and validate active student records", () => {
   assert.match(source, /existing\.role === "parent" && body\.studentIds !== undefined/);
-  assert.match(source, /\[\.\.\.new Set\(body\.studentIds\.filter/);
+  assert.match(source, /\[\.\.\.new Set\(body\.studentIds\.map/);
   assert.match(source, /SELECT id FROM students WHERE is_active = 1 AND id IN/);
   assert.match(source, /DELETE FROM student_guardians WHERE guardian_id = \?/);
   assert.match(source, /parentLinksUpdated: studentIds !== null/);
