@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { Script } from "node:vm";
 
 const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
 
@@ -194,6 +195,12 @@ test("Admin dashboard exposes teacher assignment controls and removal action", (
   assert.ok(adminPage.includes('Teacher assigned to class/section.'));
 });
 
+
+test("Admin dashboard inline JavaScript parses without syntax errors", () => {
+  const scripts = [...adminPage.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)];
+  assert.equal(scripts.length, 1, "Expected one inline Admin dashboard script.");
+  assert.doesNotThrow(() => new Script(scripts[0][1]));
+});
 
 test("Admin dashboard escapes dynamic values before inserting markup", () => {
   assert.match(adminPage, /function esc\(v\)[\s\S]*?replace\(\/\[&<>"'\]\/g/);
