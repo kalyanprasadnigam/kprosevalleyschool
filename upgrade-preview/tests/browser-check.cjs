@@ -104,6 +104,11 @@ const viewports = [
           const brokenImages = await page.locator("img").evaluateAll(images => images.filter(img => img.complete && img.naturalWidth === 0).map(img => img.currentSrc || img.src));
           assert.deepEqual(brokenImages, [], file + " should load all school images: " + brokenImages.join(", "));
           if (viewport.width === 1440 || viewport.width === 390) {
+            await page.evaluate(() => {
+              if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+              window.scrollTo(0, 0);
+            });
+            await page.waitForTimeout(150);
             await page.screenshot({
               path: path.join(artifactDir, file.replace(".html", "") + "-" + viewport.name + ".png"),
               fullPage: true,
