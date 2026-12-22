@@ -266,7 +266,7 @@ async function searchParentStudents(){
     const d=await api("/admin/students?"+new URLSearchParams({q,limit:"100"}).toString());
     if(request!==parentSearchRequest)return;
     renderParentStudentOptions((d.students||[]).filter(s=>Number(s.isActive)===1));
-  }catch(x){msg("parentLinksMsg",x.message,"error")}
+  }catch(x){if(request===parentSearchRequest)msg("parentLinksMsg",x.message,"error")}
 }
 $("parentLinksSearch").addEventListener("input",()=>{parentSearchRequest++;clearTimeout(parentSearchTimer);parentSearchTimer=setTimeout(searchParentStudents,250)});
 $("cancelParentLinks").addEventListener("click",()=>$("parentLinksDialog").close());
