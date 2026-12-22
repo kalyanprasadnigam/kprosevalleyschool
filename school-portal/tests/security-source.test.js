@@ -394,3 +394,10 @@ test("Admin account list supports accessible search and role/status filters", ()
   assert.ok(adminPage.includes('a.staffCode,a.phone,a.email,...linked'));
   assert.ok(adminPage.includes('$("accountListSearch").focus()'));
 });
+
+
+test("Refreshing accounts preserves valid teacher assignment form selections", () => {
+  assert.ok(adminPage.includes('const selectedTeacher=$("assignmentTeacher").value,selectedClass=$("assignmentClass").value;'));
+  assert.ok(adminPage.includes('if(teachers.some(a=>String(a.teacherProfileId)===selectedTeacher))$("assignmentTeacher").value=selectedTeacher;'));
+  assert.ok(adminPage.includes('if(classes.some(a=>String(a.id)===selectedClass))$("assignmentClass").value=selectedClass;'));
+});
