@@ -574,7 +574,7 @@ test("public navigation dismissal resets visual and accessibility state together
 test("all five public pages keep the same accessible navigation and school identity", () => {
   for (const [index, page] of publicPages.entries()) {
     assert.equal((page.match(/<nav\\b/gi) || []).length, 1, `${publicPageNames[index]} must have one main navigation`);
-    assert.match(page, /<button\\b[^>]*id="menuToggle"[^>]*type="button"[^>]*aria-controls="mainNav"[^>]*aria-expanded="false"/i);
+    assert.match(page, /<button\\b(?=[^>]*id="menuToggle")(?=[^>]*type="button")(?=[^>]*aria-controls="mainNav")(?=[^>]*aria-expanded="false")[^>]*>/i);
     assert.match(page, /<nav\\b[^>]*id="mainNav"[^>]*aria-label="Main navigation"/i);
     assert.match(page, /<footer\\b[^>]*class="site-footer"/i);
     assert.match(page, /href="premium\\.css"/);
