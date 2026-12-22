@@ -217,3 +217,13 @@ test("Admin dashboard has dedicated mobile, tablet and desktop responsive rules"
   assert.ok(adminPage.includes('prefers-reduced-motion:reduce'));
   assert.ok(adminPage.includes(':focus-visible'));
 });
+
+
+test("Teacher assignment controls prevent duplicate create and remove requests", () => {
+  assert.ok(adminPage.includes("let assignmentSaving=false"));
+  assert.ok(adminPage.includes("if(assignmentSaving)return"));
+  assert.ok(adminPage.includes('submit.textContent="Assigning…"'));
+  assert.ok(adminPage.includes('submit.textContent="Assign teacher"'));
+  assert.ok(adminPage.includes('b.disabled=true;b.textContent="Removing…"'));
+  assert.ok(adminPage.includes('b.disabled=false;b.textContent="Remove"'));
+});
