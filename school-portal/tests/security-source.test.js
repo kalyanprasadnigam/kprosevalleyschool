@@ -56,6 +56,15 @@ test("student register API validates and applies active/archive status filtering
   assert.match(source, /activeOnly, activeOnly, limit \+ 1, offset/);
 });
 
+test("Teacher assignment refresh announces status and ignores stale responses", () => {
+  assert.ok(adminPage.includes("let teacherAssignmentLoadRequest=0"));
+  assert.ok(adminPage.includes("const request=++teacherAssignmentLoadRequest"));
+  assert.ok(adminPage.includes('$("assignmentMsg").textContent="Loading teacher assignments…"'));
+  assert.ok(adminPage.includes("if(request!==teacherAssignmentLoadRequest)return"));
+  assert.ok(adminPage.includes("Teacher assignments could not be loaded. Select Refresh to retry."));
+  assert.ok(adminPage.includes("Could not load teacher assignments. Select Refresh to try again."));
+});
+
 test("Admin account refresh announces loading and ignores stale responses", () => {
   assert.ok(adminPage.includes("let accountLoadRequest=0"));
   assert.ok(adminPage.includes("const request=++accountLoadRequest"));
