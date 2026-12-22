@@ -469,6 +469,66 @@ to{opacity:1;transform:translateY(0);}
     #loader::before,#loader::after,#loader .loader-brand,#loader .loader-track::after { animation:none !important; }
     #loader,.float-top { transition-duration:.01ms !important; }
 }
+
+/* RESPONSIVE ABOUT PAGE FINISHING */
+.hamburger:focus-visible,
+.sidebar a:focus-visible {
+    outline: 3px solid #ffd000;
+    outline-offset: 4px;
+}
+@media(max-width:600px) {
+    .notice {
+        min-height:42px;
+        height:auto;
+        padding:9px 58px 9px 12px;
+        font-size:12px;
+        line-height:1.45;
+    }
+    .hamburger {
+        top:50px;
+        right:12px;
+        padding:9px 8px;
+        border-radius:13px;
+    }
+    .hamburger span { width:28px; height:3px; margin:5px 0; }
+    .sidebar { width:min(88vw,330px); padding:24px 18px; }
+    .sidebar a { min-height:48px; padding:13px 15px; font-size:16px; }
+    .hero {
+        height:auto;
+        min-height:440px;
+        padding:70px 16px 48px;
+        background-position:58% center;
+    }
+    .hero-content { width:100%; padding:12px 4px; }
+    .hero-content h1 {
+        font-size:clamp(32px,9vw,42px);
+        line-height:1.12;
+        margin-bottom:14px;
+    }
+    .hero-content p { font-size:16px; line-height:1.65; }
+    .section { padding:58px 5%; }
+    .title { font-size:clamp(29px,8vw,36px); line-height:1.16; }
+    .line { margin-bottom:36px; }
+    .story { grid-template-columns:minmax(0,1fr); gap:24px; }
+    .story h3 { font-size:clamp(25px,7vw,32px); margin-bottom:14px; }
+    .story p { font-size:15px; line-height:1.7; }
+    .story img { width:100%; height:auto; max-height:340px; object-fit:cover; }
+    .grid { grid-template-columns:minmax(0,1fr); gap:18px; }
+    .card { padding:26px 22px; border-radius:20px; }
+    .card h3 { font-size:21px; }
+    .card p { font-size:15px; line-height:1.65; }
+    .highlight { padding:42px 6%; }
+    .highlight h2 { font-size:26px; line-height:1.2; }
+    .highlight p { font-size:15px; line-height:1.65; }
+    footer { padding:24px 18px; font-size:13px; text-align:center; }
+}
+@media(max-width:380px) {
+    .hero { min-height:410px; }
+    .hero-content h1 { font-size:30px; }
+    .story h3 { font-size:25px; }
+    .card { padding:23px 18px; }
+}
+
 </style>
 </head>
 
