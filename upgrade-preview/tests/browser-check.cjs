@@ -88,6 +88,14 @@ const viewports = [
             await toggle.click();
             await page.locator("main").click({ position: { x: 8, y: 8 } });
             assert.equal(await toggle.getAttribute("aria-expanded"), "false", file + " navigation should close after outside click");
+            await toggle.click();
+            await page.setViewportSize({ width: 768, height: 1024 });
+            await page.waitForTimeout(120);
+            assert.equal(await toggle.getAttribute("aria-expanded"), "false", file + " navigation should reset when leaving the mobile breakpoint");
+            assert.equal(await page.locator("#mainNav").evaluate(nav => nav.classList.contains("is-open")), false,
+              file + " mobile menu styling should reset at tablet width");
+            await page.setViewportSize({ width: viewport.width, height: viewport.height });
+            await page.waitForTimeout(120);
           }
 
           await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
