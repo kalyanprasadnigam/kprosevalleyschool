@@ -843,7 +843,34 @@ async function handleAdminAccounts(request, env) {
        WHERE u.role <> 'admin'
        ORDER BY u.role, fullName COLLATE NOCASE`,
     ).all();
-    return json({ accounts: rows.results || [] });
+    const accounts = rows.results || [];
+    const links = await env.DB.prepare(
+      `SELECT sg.guardian_id AS guardianId, sg.student_id AS studentId,
+              s.full_name AS studentName, s.admission_number AS admissionNumber,
+              cs.class_name AS className, cs.section_name AS sectionName
+       FROM student_guardians sg
+       JOIN students s ON s.id = sg.student_id
+       LEFT JOIN class_sections cs ON cs.id = s.class_section_id
+       ORDER BY s.full_name COLLATE NOCASE`,
+    ).all();
+    const byGuardian = new Map();
+    for (const link of links.results || []) {
+      if (!byGuardian.has(link.guardianId)) byGuardian.set(link.guardianId, []);
+      byGuardian.get(link.guardianId).push({
+        id: link.studentId, fullName: link.studentName,
+        admissionNumber: link.admissionNumber, className: link.className,
+        sectionName: link.sectionName,
+      });
+    }
+    const guardians = await env.DB.prepare(
+      "SELECT id, user_id AS userId FROM guardian_profiles",
+    ).all();
+    const guardianByUser = new Map((guardians.results || []).map((g) => [g.userId, g.id]));
+    for (const account of accounts) {
+      account.linkedStudents = account.role === "parent"
+        ? (byGuardian.get(guardianByUser.get(account.id)) || []) : [];
+    }
+    return json({ accounts });
   }
 
   if (request.method === "PATCH") {
