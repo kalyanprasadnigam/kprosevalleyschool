@@ -33,10 +33,10 @@ Working branch: `website-premium-upgrade`
 
 ## Phase 2 — Admin Dashboard & Account Management
 **Status: In progress**
-- [ ] Dedicated tests for account list/create/update/deactivate/reactivate/password reset APIs.
+- [ ] Dedicated tests for account list/create/update/deactivate/reactivate/password reset and parent-child-link update APIs.
 - [ ] Dedicated tests for teacher class/section assignment APIs.
-- [ ] Parent child-link edit UI.
-- [ ] Verify student search endpoint fields and pagination used by account UI.
+- [x] Add Parent child-link editor: load existing linked children, search active students, select up to 20, and save through the existing validated account PATCH endpoint (static code checks passed; live UI/API test pending).
+- [x] Verify the student search endpoint supports `q`, `limit` (capped at 100), and the account UI's required student fields (`id`, `fullName`, `admissionNumber`, `className`, `sectionName`, `isActive`) (static contract review complete; authenticated API test pending).
 - [ ] Responsive and security review of Admin Dashboard.
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
