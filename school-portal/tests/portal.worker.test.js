@@ -571,6 +571,11 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       isActive: true,
     });
 
+    const creationAudit = await env.DB.prepare(
+      "SELECT COUNT(*) AS total FROM audit_logs WHERE entity_id = ? AND action = ?",
+    ).bind(assignment.id, "teacher.assignment.create").first();
+    expect(Number(creationAudit.total)).toBe(1);
+
     const filtered = await call(
       "/api/admin/teacher-assignments?teacherId=" + teacherProfile.id,
       { headers: { Cookie: authCookie } },
