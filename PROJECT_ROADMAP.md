@@ -44,6 +44,7 @@ Working branch: `website-premium-upgrade`
 - [x] Prevent duplicate submissions when creating Teacher/Student/Parent accounts and saving Parent child links; add regression coverage (GitHub Actions source and Worker suites passed on commit `05b8548`).
 - [x] Exercise password reset end-to-end: old sessions are revoked, temporary credentials force a password change, and the new password authenticates (Worker integration CI passed on commit `d8ef0ab`).
 - [x] Verify deactivating an account blocks its existing authenticated session (Worker integration CI passed on commit `105b076`).
+- [x] Assert password-reset events are written to the Admin audit log (Worker integration CI passed on commit `f83848c`).
 - [ ] Complete real-device responsive and security review of Admin Dashboard.
 - [x] Run strengthened Worker tests for anonymous access rejection, CSRF enforcement, inactive-teacher assignment rejection, and deactivation audit logging (GitHub Actions passed on commit `686ab22`).
 - [x] Prevent duplicate teacher assignment create/remove requests in the Admin UI; regression check added (GitHub Actions passed).
