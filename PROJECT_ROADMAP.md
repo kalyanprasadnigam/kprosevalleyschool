@@ -62,7 +62,9 @@ Working branch: `website-premium-upgrade`
 - [x] Add a source regression guard confirming the Admin account-list query returns only approved profile/account fields and never selects credential/session/CSRF secrets (GitHub Actions passed on commit `bb8494e`).
 - [x] Give the Parent child-link dialog an accessible title and description, with a source regression guard (GitHub Actions passed on commit `a889fdc`).
 - [x] Add live announcements for Parent student-search progress and result counts; source regression assertion corrected and follow-up CI passed (commit `f3863b3`).
-- [x] Add Login Accounts search across role, username, full name, staff code, parent contact details, and linked student name/admission/class details; add a one-tap Clear filters control that restores defaults and returns keyboard focus to search (code and source regression checks added; CI pending for commit `27a0e97`).
+- [x] Add Login Accounts search across role, username, full name, staff code, parent contact details, and linked student name/admission/class details; add a one-tap Clear filters control that restores defaults and returns keyboard focus to search (code and source regression checks added; stale test assertion corrected in commit `1b00f00`, final CI pending).
+
+- [x] Add an Admin Student Register status filter for All / Active / Archived, validated and applied server-side alongside search, class filtering, and pagination; add source regression checks for the API contract and accessible UI (code committed; CI pending on commit `9d602f7`).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
 **Status: Pending**
