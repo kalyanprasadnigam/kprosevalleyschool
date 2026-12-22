@@ -559,7 +559,7 @@ test("public navigation closes after link selection and restores focus when togg
 test("public navigation supports Escape, outside-pointer dismissal, and desktop resize reset", () => {
   assert.match(publicMotionJs, /document\.addEventListener\("keydown",\s*\(event\)\s*=>\s*\{\s*if\s*\(event\.key\s*===\s*"Escape"\)\s*closeMenu\(true\)/);
   assert.match(publicMotionJs, /document\.addEventListener\("pointerdown",[\s\S]*?!mainNav\.contains\(event\.target\)\s*&&\s*!menuToggle\.contains\(event\.target\)\)\s*closeMenu\(\)/);
-  assert.match(publicMotionJs, /window\.addEventListener\("resize",[\s\S]*?window\.innerWidth\s*>\s*820\)\s*closeMenu\(\)/);
+  assert.match(publicMotionJs, /window\.addEventListener\("resize",[\s\S]*?window\.innerWidth\s*>\s*680\)\s*closeMenu\(\)/);
 });
 
 test("public navigation dismissal resets visual and accessibility state together", () => {
