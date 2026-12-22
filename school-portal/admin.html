@@ -230,22 +230,23 @@ async function loadAccounts(){
   }catch(x){$("accountRows").innerHTML='<tr><td colspan="5">'+esc(x.message)+'</td></tr>'}
 }
 $("refreshAccounts").addEventListener("click",()=>{loadAccounts();loadTeacherAssignments()});
+let accountSaving=false;
 $("accountForm").addEventListener("submit",async e=>{
-  e.preventDefault();const role=$("accountRole").value,ids=selectedStudentIds();
+  e.preventDefault();if(accountSaving)return;const role=$("accountRole").value,ids=selectedStudentIds();
   if(role==="student"&&ids.length!==1){msg("accountMsg","Select exactly one student record.","error");return}
   if(role==="parent"&&!ids.length){msg("accountMsg","Select at least one child for the Parent account.","error");return}
   const body={role,username:$("accountUsername").value.trim(),fullName:$("accountFullName").value.trim()};
   if(role==="teacher")body.staffCode=$("accountStaffCode").value.trim();
   if(role==="student")body.studentId=ids[0];
   if(role==="parent"){body.studentIds=ids;body.phone=$("accountPhone").value.trim();body.email=$("accountEmail").value.trim()}
-  const button=$("createAccount");button.disabled=true;button.textContent="Creating…";hide("credentialNotice");
+  const button=$("createAccount");accountSaving=true;button.disabled=true;button.textContent="Creating…";hide("credentialNotice");
   try{
     const d=await api("/admin/accounts",{method:"POST",body:JSON.stringify(body)});
     $("credentialText").textContent="Username: "+d.account.username+" | Temporary password: "+d.temporaryPassword;
     $("credentialNotice").classList.remove("hidden");msg("accountMsg",d.message,"success");
     $("accountForm").reset();$("accountStudentResults").innerHTML="";accountStudentResults=[];updateAccountRole();await loadAccounts();
   }catch(x){msg("accountMsg",x.message,"error")}
-  finally{button.disabled=false;button.textContent="Create account"}
+  finally{accountSaving=false;button.disabled=false;button.textContent="Create account"}
 });
 $("copyCredential").addEventListener("click",async()=>{
   const text=$("credentialText").textContent;
@@ -272,16 +273,17 @@ async function searchParentStudents(){
 }
 $("parentLinksSearch").addEventListener("input",()=>{parentSearchRequest++;clearTimeout(parentSearchTimer);parentSearchTimer=setTimeout(searchParentStudents,250)});
 $("cancelParentLinks").addEventListener("click",()=>$("parentLinksDialog").close());
+let parentLinksSaving=false;
 $("parentLinksForm").addEventListener("submit",async e=>{
-  e.preventDefault();
+  e.preventDefault();if(parentLinksSaving)return;
   const ids=Array.from($("parentLinksResults").selectedOptions).map(o=>o.value);
   if(!ids.length||ids.length>20){msg("parentLinksMsg","Select between 1 and 20 active students.","error");return}
-  const save=$("saveParentLinks");save.disabled=true;save.textContent="Saving…";
+  const save=$("saveParentLinks");parentLinksSaving=true;save.disabled=true;save.textContent="Saving…";
   try{
     const d=await api("/admin/accounts/"+encodeURIComponent(editingParentAccount.id),{method:"PATCH",body:JSON.stringify({studentIds:ids})});
     $("parentLinksDialog").close();msg("accountMsg",d.message+" Child links updated.","success");await loadAccounts();
   }catch(x){msg("parentLinksMsg",x.message,"error")}
-  finally{save.disabled=false;save.textContent="Save child links"}
+  finally{parentLinksSaving=false;save.disabled=false;save.textContent="Save child links"}
 });
 $("accountRows").addEventListener("click",async e=>{
   const links=e.target.closest("[data-account-links]"),toggle=e.target.closest("[data-account-toggle]"),reset=e.target.closest("[data-account-reset]");
