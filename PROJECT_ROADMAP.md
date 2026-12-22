@@ -12,6 +12,7 @@ Working branch: `website-premium-upgrade`
 
 ## Phase 1 — Public Website Design & UI
 **Status: In progress**
+- [x] Static-structure audit of all five public pages; repaired malformed Home-page doctype/script fragment and rechecked page boundaries, duplicate IDs, loader/Back-to-Top counts, and referenced local assets (browser visual testing still pending).
 - [ ] Audit and finish Home, About, Admission, Gallery, and Contact pages.
 - [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; browser verification pending).
 - [x] Standardize school-logo loading experience with polished animation and accessible/reduced-motion behavior across all five public pages; normalize quick hide timing and add a safety fallback (code updated; browser verification pending).
