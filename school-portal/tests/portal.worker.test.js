@@ -471,6 +471,135 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(repeated.status).toBe(409);
   });
 
+  it("creates, filters, deactivates and safely reactivates teacher class assignments", async () => {
+    const sectionResponse = await call("/api/admin/class-sections", {
+      headers: { Cookie: authCookie },
+    });
+    const sections = (await sectionResponse.json()).classSections;
+    const section = sections.find((item) => item.className === "Class 7" && item.sectionName === "A");
+    expect(section).toBeDefined();
+
+    const invalidFilter = await call("/api/admin/teacher-assignments?teacherId=invalid", {
+      headers: { Cookie: authCookie },
+    });
+    expect(invalidFilter.status).toBe(400);
+
+    const createdTeacher = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        role: "teacher",
+        username: "assignment-teacher",
+        fullName: "Assignment Test Teacher",
+        staffCode: "T-ASSIGN-001",
+      },
+    });
+    expect(createdTeacher.status).toBe(201);
+    const teacherAccount = (await createdTeacher.json()).account;
+    const teacherProfile = await env.DB.prepare(
+      "SELECT id FROM teacher_profiles WHERE user_id = ?",
+    ).bind(teacherAccount.id).first();
+    expect(teacherProfile).not.toBeNull();
+
+    const invalidTeacher = await call("/api/admin/teacher-assignments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { teacherId: "invalid", classSectionId: section.id },
+    });
+    expect(invalidTeacher.status).toBe(400);
+
+    const created = await call("/api/admin/teacher-assignments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { teacherId: teacherProfile.id, classSectionId: section.id },
+    });
+    expect(created.status).toBe(201);
+    const assignment = (await created.json()).assignment;
+    expect(assignment).toMatchObject({
+      teacherId: teacherProfile.id,
+      classSectionId: section.id,
+      isActive: true,
+    });
+
+    const filtered = await call(
+      "/api/admin/teacher-assignments?teacherId=" + teacherProfile.id,
+      { headers: { Cookie: authCookie } },
+    );
+    expect(filtered.status).toBe(200);
+    expect((await filtered.json()).assignments).toEqual(
+      expect.arrayContaining([expect.objectContaining({
+        id: assignment.id,
+        teacherName: "Assignment Test Teacher",
+        className: "Class 7",
+        sectionName: "A",
+      })]),
+    );
+
+    const removed = await call("/api/admin/teacher-assignments/" + assignment.id, {
+      method: "DELETE",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+    });
+    expect(removed.status).toBe(200);
+    expect((await removed.json()).assignment.isActive).toBe(false);
+
+    const reactivated = await call("/api/admin/teacher-assignments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { teacherId: teacherProfile.id, classSectionId: section.id },
+    });
+    expect(reactivated.status).toBe(201);
+    expect((await reactivated.json()).assignment.id).toBe(assignment.id);
+
+    const finalRemoval = await call("/api/admin/teacher-assignments/" + assignment.id, {
+      method: "DELETE",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+    });
+    expect(finalRemoval.status).toBe(200);
+  });
+
+  it("creates a Parent account, updates child links and returns linked student details", async () => {
+    const student = await env.DB.prepare(
+      "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE AND is_active = 1",
+    ).bind("KPRV-TEST-001").first();
+    expect(student).not.toBeNull();
+
+    const created = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        role: "parent",
+        username: "parent-link-test",
+        fullName: "Parent Link Integration",
+        studentIds: [student.id],
+      },
+    });
+    expect(created.status).toBe(201);
+    const parent = (await created.json()).account;
+
+    const updated = await call("/api/admin/accounts/" + parent.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { studentIds: [student.id, student.id] },
+    });
+    expect(updated.status).toBe(200);
+    expect((await updated.json()).account).toMatchObject({ id: parent.id, role: "parent" });
+
+    const accounts = await call("/api/admin/accounts", {
+      headers: { Cookie: authCookie },
+    });
+    expect(accounts.status).toBe(200);
+    const listedParent = (await accounts.json()).accounts.find((item) => item.id === parent.id);
+    expect(listedParent.linkedStudents).toEqual([
+      expect.objectContaining({
+        id: student.id,
+        fullName: "Integration Test Student",
+        admissionNumber: "KPRV-TEST-001",
+        className: "Class 7",
+        sectionName: "A",
+      }),
+    ]);
+  });
+
   it("rejects an expired authentication session", async () => {
     const sessionToken = "expired-session-token-for-integration-test";
     const csrf = "expired-session-csrf-token";
