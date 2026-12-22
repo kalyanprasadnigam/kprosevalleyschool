@@ -242,6 +242,26 @@ test("Admin dashboard has dedicated mobile, tablet and desktop responsive rules"
 });
 
 
+test("Admin dashboard controls have unique IDs and accessible labels", () => {
+  const ids = [...adminPage.matchAll(/\\bid="([^"]+)"/g)].map((match) => match[1]);
+  assert.equal(new Set(ids).size, ids.length, "Admin dashboard IDs must be unique.");
+  const controls = [...adminPage.matchAll(/<(input|select|textarea)\\b([^>]*)>/gi)];
+  for (const [, tag, attrs] of controls) {
+    const type = (attrs.match(/\\btype="([^"]+)"/i) || [])[1];
+    if (type === "hidden") continue;
+    const id = (attrs.match(/\\bid="([^"]+)"/i) || [])[1];
+    assert.ok(id, `Every visible ${tag} needs an ID.`);
+    const hasLabel = adminPage.includes(`for="${id}"`) ||
+      /\\baria-label=|\\baria-labelledby=/i.test(attrs);
+    assert.ok(hasLabel, `Control ${id} needs an accessible label.`);
+  }
+  const buttons = [...adminPage.matchAll(/<button\\b([^>]*)>([\\s\\S]*?)<\\/button>/gi)];
+  for (const [, attrs, content] of buttons) {
+    assert.ok(content.replace(/<[^>]*>/g, "").trim() || /\\baria-label=/i.test(attrs),
+      "Every Admin button needs an accessible name.");
+  }
+});
+
 test("Admin dashboard tabs expose accessible panels and keyboard navigation", () => {
   assert.ok(adminPage.includes('role="tablist"'));
   assert.ok(adminPage.includes('role="tab"'));
