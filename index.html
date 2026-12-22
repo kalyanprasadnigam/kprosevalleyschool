@@ -1,4 +1,8 @@
-<!DOCTYPE html>
+<
+
+        document.addEventListener("keydown", function(event) {
+            if (event.key === "Escape") closeMenu();
+        });!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -170,6 +174,10 @@
 
         /* MENU BUTTON */
         .hamburger {
+    border:0;
+    appearance:none;
+    font:inherit;
+    line-height:1;
             position: fixed;
             top: 60px;
             right: 18px;
@@ -664,11 +672,11 @@
     </div>
 
     <!-- MENU -->
-    <div class="hamburger" onclick="openMenu()">
+    <button class="hamburger" type="button" aria-label="Open navigation menu" aria-controls="menu" aria-expanded="false" onclick="openMenu()">
         <span></span>
         <span></span>
         <span></span>
-    </div>
+    </button>
 
     <div class="overlay" id="overlay" onclick="closeMenu()"></div>
 
@@ -868,11 +876,18 @@
         function openMenu() {
             document.getElementById("menu").classList.add("active");
             document.getElementById("overlay").classList.add("show");
+            const toggle = document.querySelector(".hamburger");
+            if (toggle) toggle.setAttribute("aria-expanded", "true");
         }
 
         function closeMenu() {
             document.getElementById("menu").classList.remove("active");
             document.getElementById("overlay").classList.remove("show");
+            const toggle = document.querySelector(".hamburger");
+            if (toggle) {
+                toggle.setAttribute("aria-expanded", "false");
+                toggle.focus();
+            }
         }
 
         const topBtn = document.getElementById("topBtn");
