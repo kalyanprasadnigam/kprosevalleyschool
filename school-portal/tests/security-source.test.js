@@ -121,7 +121,7 @@ test("Student and class forms prevent duplicate submissions while saving", () =>
 
 
 test("admin account list includes parent-linked student details", () => {
-  assert.match(source, /FROM student_guardians sg[\s\S]*?JOIN students s ON s\.id = sg\.student_id[\s\S]*?account\.linkedStudents = account\.role === "parent"/);
+  assert.match(source, /FROM student_guardians sg[\s\S]*?JOIN students s ON s\.id = sg\.student_id AND s\.is_active = 1[\s\S]*?account\.linkedStudents = account\.role === "parent"/);
 });
 
 test("admin account creation validates student and parent links", () => {
