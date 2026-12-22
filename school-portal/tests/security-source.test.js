@@ -334,3 +334,16 @@ test("Account student search announces progress and result counts", () => {
   assert.ok(adminPage.includes('"No active students found."'));
   assert.ok(adminPage.includes('$("accountStudentSearchStatus").textContent="Student search failed."'));
 });
+
+
+test("Admin account list supports accessible search and role/status filters", () => {
+  assert.match(adminPage, /id="accountListSearch"[^>]*type="search"/);
+  assert.match(adminPage, /id="accountRoleFilter"/);
+  assert.match(adminPage, /id="accountStatusFilter"/);
+  assert.match(adminPage, /id="accountListSummary"[^>]*role="status"[^>]*aria-live="polite"/);
+  assert.ok(adminPage.includes("function renderAccountRows()"));
+  assert.ok(adminPage.includes('haystack=[a.role,a.username,a.fullName]'));
+  assert.ok(adminPage.includes('No matching accounts. Try changing the search or filters.'));
+  assert.ok(adminPage.includes('$("accountRoleFilter").addEventListener("change",renderAccountRows)'));
+  assert.ok(adminPage.includes('$("accountStatusFilter").addEventListener("change",renderAccountRows)'));
+});
