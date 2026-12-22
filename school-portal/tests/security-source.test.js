@@ -56,6 +56,11 @@ test("student register API validates and applies active/archive status filtering
   assert.match(source, /activeOnly, activeOnly, limit \+ 1, offset/);
 });
 
+test("Student Register clear filters resets search, class, status and pagination", () => {
+  assert.match(adminPage, /id="clearStudentFilters"[^>]*>Clear filters<\/button>/);
+  assert.ok(adminPage.includes('$("clearStudentFilters").addEventListener("click",()=>{clearTimeout(timer);$("search").value="";$("filterClass").value="";$("filterStatus").value="all";$("search").focus();loadStudents(true)})'));
+});
+
 test("Student Management exposes an accessible status filter and resets pagination on change", () => {
   assert.match(adminPage, /id="filterStatus" aria-label="Filter student status"/);
   assert.ok(adminPage.includes('q.set("status",$("filterStatus").value)'));
