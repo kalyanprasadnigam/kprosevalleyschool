@@ -902,8 +902,10 @@ async function handleAdminAccounts(request, env) {
 
     let studentIds = null;
     if (existing.role === "parent" && body.studentIds !== undefined) {
-      if (!Array.isArray(body.studentIds)) return json({ error: "Student links must be a list." }, 400);
-      studentIds = [...new Set(body.studentIds.filter((id) => typeof id === "string").map((id) => id.trim()))];
+      if (!Array.isArray(body.studentIds) || body.studentIds.some((id) => typeof id !== "string")) {
+        return json({ error: "Student links must be a list of student IDs." }, 400);
+      }
+      studentIds = [...new Set(body.studentIds.map((id) => id.trim()))];
       if (studentIds.length > 20 ||
           studentIds.some((id) => !/^[A-Za-z0-9-]{36}$/.test(id))) {
         return json({ error: "Select up to 20 valid students for this parent." }, 400);
