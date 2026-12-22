@@ -1136,12 +1136,21 @@ async function handleAdminTeacherAssignments(request, env) {
              WHERE tp.id = ? AND tp.is_active = 1 AND u.is_active = 1
            ) AND EXISTS (SELECT 1 FROM class_sections WHERE id = ? AND is_active = 1)
            ON CONFLICT(teacher_id, class_section_id) DO UPDATE SET
-             is_active = 1, assigned_by = excluded.assigned_by`,
+             is_active = 1, assigned_by = excluded.assigned_by
+           WHERE EXISTS (
+             SELECT 1 FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id
+             WHERE tp.id = excluded.teacher_id AND tp.is_active = 1 AND u.is_active = 1
+           ) AND EXISTS (
+             SELECT 1 FROM class_sections WHERE id = excluded.class_section_id AND is_active = 1
+           )`,
         ).bind(id, teacherId, classSectionId, auth.session.user_id, teacherId, classSectionId),
         env.DB.prepare(
           `INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json)
            SELECT ?, ?, 'teacher.assignment.create', 'teacher_class_section', tcs.id, ?
            FROM teacher_class_sections tcs
+           JOIN teacher_profiles tp ON tp.id = tcs.teacher_id AND tp.is_active = 1
+           JOIN users u ON u.id = tp.user_id AND u.is_active = 1 AND u.role = 'teacher'
+           JOIN class_sections cs ON cs.id = tcs.class_section_id AND cs.is_active = 1
            WHERE tcs.teacher_id = ? AND tcs.class_section_id = ? AND tcs.is_active = 1`,
         ).bind(crypto.randomUUID(), auth.session.user_id,
           JSON.stringify({ teacherId, classSectionId }), teacherId, classSectionId),
@@ -1150,7 +1159,11 @@ async function handleAdminTeacherAssignments(request, env) {
       return json({ error: "The teacher assignment could not be saved." }, 409);
     }
     const saved = await env.DB.prepare(
-      "SELECT id FROM teacher_class_sections WHERE teacher_id = ? AND class_section_id = ? AND is_active = 1",
+      "SELECT tcs.id FROM teacher_class_sections tcs " +
+      "JOIN teacher_profiles tp ON tp.id = tcs.teacher_id AND tp.is_active = 1 " +
+      "JOIN users u ON u.id = tp.user_id AND u.is_active = 1 AND u.role = 'teacher' " +
+      "JOIN class_sections cs ON cs.id = tcs.class_section_id AND cs.is_active = 1 " +
+      "WHERE tcs.teacher_id = ? AND tcs.class_section_id = ? AND tcs.is_active = 1",
     ).bind(teacherId, classSectionId).first();
     if (!saved) return json({ error: "Teacher or class/section became unavailable. Refresh and try again." }, 409);
     return json({ success: true, assignment: { id: saved.id, teacherId, classSectionId, isActive: true } }, 201);
