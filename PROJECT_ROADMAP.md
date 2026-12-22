@@ -30,8 +30,9 @@ Working branch: `website-premium-upgrade`
 - [ ] Check performance, accessibility, and browser-console errors.
 - [ ] Verify a working preview URL and visually inspect all five pages.
 - [ ] Add a curated motion-interaction system to all five public pages: evaluate Magic UI, Aceternity UI, Motion Primitives, Animista, Uiverse, Hover.css, GSAP, and Framer Motion as reference/tooling options; select only lightweight, dependency-appropriate patterns rather than importing every library.
-- [ ] Implement the best-fit effects where they improve clarity and feel: magnetic/elastic hover on key desktop CTAs, subtle 3D tactile press/tilt, jelly-spring feedback, spotlight-border reveal, restrained ripple/glow feedback, kinetic drag-and-snap only for suitable gallery/carousel interactions, and tasteful text/counter transitions where real content supports them.
-- [ ] Evaluate particle-dissolve/sand-crumble, liquid/gooey morph, shockwave, and haptic-style feedback; use only if accessible, performant, touch-safe, and genuinely useful—otherwise document why they are omitted. No fake device haptics.
+- [x] Implement the first curated motion pass in the upgrade-preview assets: existing desktop-only magnetic CTA pull and 3D tilt retained; added a restrained spotlight border on cards, springy CTA press, and pointer tap ripple without an external animation runtime (static code review complete; automated/browser verification pending).
+- [ ] Extend or refine interactions only where page content justifies them: gallery kinetic drag/snap only if a real carousel is introduced; text flip/counter tick only for genuine school information, never invented statistics.
+- [x] Review particle-dissolve/sand-crumble, liquid/gooey morph, shockwave, and haptic-style feedback: defer these decorative/heavy or device-dependent effects because they add little to a school information site; do not simulate hardware haptics.
 - [ ] Keep motion progressive-enhancement only: respect `prefers-reduced-motion`, keyboard/touch input, low-power/mobile devices, avoid layout shift and scroll hijacking, and keep core content/forms/navigation usable without animation.
 - [ ] Add source-level regression checks for reduced-motion handling, interaction semantics, and no unnecessary heavy animation dependency; browser/performance verification remains pending.
 
