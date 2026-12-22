@@ -132,6 +132,7 @@ test("admin account creation validates student and parent links", () => {
 
 test("Parent child-link editor permits removing every linked child", () => {
   assert.ok(adminPage.includes('if(ids.length>20){msg("parentLinksMsg","Select no more than 20 active students.","error");return}'));
+  assert.ok(source.includes("body.studentIds.some((id) => typeof id !== \"string\")"));
   assert.ok(source.includes("if (studentIds.length > 20 ||"));
   assert.ok(source.includes("if (studentIds.length) {"));
   assert.ok(source.includes("DELETE FROM student_guardians WHERE guardian_id = ?"));
