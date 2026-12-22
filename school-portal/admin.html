@@ -73,7 +73,7 @@ dialog input,dialog select{margin-bottom:2px}
 <main>
 <section id="loginPanel" class="panel login"><h1>Admin login</h1><p>Sign in with your school administrator account.</p><form id="loginForm" class="section"><label for="username">Username</label><input id="username" autocomplete="username" required maxlength="80"><div class="section"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required maxlength="256"></div><div class="actions section"><button>Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
 <section id="passwordPanel" class="panel login hidden"><h1>Change password</h1><p>A password update is required before continuing.</p><form id="passwordForm" class="section"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" required><div class="section"><label for="newPassword">New password (minimum 12 characters)</label><input id="newPassword" type="password" minlength="12" required></div><div class="actions section"><button>Update password</button></div></form><div id="passwordMsg" class="notice hidden" role="status"></div></section>
-<section id="dashboard" class="hidden"><div class="row"><div><h1>Admin Dashboard</h1><p id="welcome"></p></div><span class="pill">Administrator</span></div><div class="tabs"><button data-tab="students" aria-selected="true">Students</button><button data-tab="classes" aria-selected="false">Classes & Sections</button><button data-tab="import" aria-selected="false">Excel Import</button></div>
+<section id="dashboard" class="hidden"><div class="row"><div><h1>Admin Dashboard</h1><p id="welcome"></p></div><span class="pill">Administrator</span></div><div class="tabs"><button data-tab="students" aria-selected="true">Students</button><button data-tab="classes" aria-selected="false">Classes & Sections</button><button data-tab="import" aria-selected="false">Excel Import</button><button data-tab="accounts" aria-selected="false">Accounts & Teachers</button></div>
 <section id="studentsTab" class="panel"><div class="row"><div><h2>Student Management</h2><p>Search, add, edit and archive records.</p></div><button id="addStudent" type="button">+ Add student</button></div><div class="toolbar"><input id="search" placeholder="Search name or admission number" aria-label="Search students"><select id="filterClass" aria-label="Filter class"><option value="">All classes</option></select><button id="refresh" class="secondary" type="button">Refresh</button></div><div id="studentMsg" class="notice hidden" role="status"></div><div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student</th><th>Class</th><th>Academic year</th><th>Status</th><th>Action</th></tr></thead><tbody id="studentRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div><div class="row section" aria-label="Student list pagination"><small id="pageInfo">Showing first page</small><div class="actions"><button id="prevPage" class="secondary" type="button" disabled>Previous</button><button id="nextPage" class="secondary" type="button" disabled>Next</button></div></div></section>
 <section id="classesTab" class="panel hidden"><h2>Classes & Sections</h2><p>Add class/section combinations for student records.</p><form id="classForm" class="grid section"><div><label for="className">Class name</label><input id="className" placeholder="Class 6" maxlength="40" required></div><div><label for="sectionName">Section</label><input id="sectionName" placeholder="A" maxlength="20" required></div><div><label for="year">Academic year</label><input id="year" placeholder="2026-2027" pattern="[0-9]{4}-[0-9]{4}" required></div><div style="align-self:end"><button>Add class / section</button></div></form><div id="classMsg" class="notice hidden" role="status"></div><div class="table-wrap section"><table><thead><tr><th>Class</th><th>Section</th><th>Academic year</th><th>Action</th></tr></thead><tbody id="classRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></section>
 <section id="importTab" class="panel hidden">
@@ -92,6 +92,31 @@ dialog input,dialog select{margin-bottom:2px}
   <div id="importHistoryMsg" class="notice hidden" role="status"></div>
   <div class="table-wrap section"><table><thead><tr><th>File</th><th>Date</th><th>Status</th><th>Rows</th><th>Valid / Errors</th><th>Imported</th><th>Report</th></tr></thead><tbody id="importHistoryRows"><tr><td colspan="7">Open this tab to load history.</td></tr></tbody></table></div>
   <div class="form-actions section" aria-label="Import history pages"><button id="importHistoryPrev" class="secondary" type="button" disabled>Previous</button><span id="importHistoryPage" aria-live="polite">Page 1</span><button id="importHistoryNext" class="secondary" type="button" disabled>Next</button></div>
+</section>
+<section id="accountsTab" class="panel hidden">
+  <div class="row"><div><h2>Login Accounts</h2><p>Create and manage Teacher, Student and Parent access.</p></div><button id="refreshAccounts" class="secondary" type="button">Refresh</button></div>
+  <form id="accountForm" class="grid section">
+    <div><label for="accountRole">Account role</label><select id="accountRole"><option value="teacher">Teacher</option><option value="student">Student</option><option value="parent">Parent</option></select></div>
+    <div><label for="accountUsername">Username</label><input id="accountUsername" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]{3,40}" required></div>
+    <div><label for="accountFullName">Full name</label><input id="accountFullName" maxlength="120" required></div>
+    <div id="staffCodeWrap"><label for="accountStaffCode">Staff code (optional)</label><input id="accountStaffCode" maxlength="40"></div>
+    <div id="parentPhoneWrap" class="hidden"><label for="accountPhone">Parent phone (optional)</label><input id="accountPhone" maxlength="20" inputmode="tel"></div>
+    <div id="parentEmailWrap" class="hidden"><label for="accountEmail">Parent email (optional)</label><input id="accountEmail" type="email" maxlength="254"></div>
+    <div id="studentLinkWrap" class="full hidden"><label for="accountStudentSearch">Find student by name or admission number</label><input id="accountStudentSearch" placeholder="Type at least 2 characters to search"><select id="accountStudentResults" multiple size="5" aria-label="Matching student records"></select><small id="studentLinkHint">Choose one student for a Student login, or multiple students for a Parent login.</small></div>
+    <div class="full form-actions"><button id="createAccount" type="submit">Create account</button></div>
+  </form>
+  <div id="accountMsg" class="notice hidden" role="status"></div>
+  <div id="credentialNotice" class="notice hidden" role="status"><strong>Temporary password — show only once</strong><p id="credentialText"></p><button id="copyCredential" class="secondary" type="button">Copy credentials</button></div>
+  <div class="table-wrap section"><table><thead><tr><th>Role</th><th>Username</th><th>Name</th><th>Status</th><th>Action</th></tr></thead><tbody id="accountRows"><tr><td colspan="5">Open this tab to load accounts.</td></tr></tbody></table></div>
+  <div class="section"><h2>Teacher class assignments</h2><p>Assign an active teacher to one or more active class/sections.</p>
+    <form id="teacherAssignmentForm" class="grid section">
+      <div><label for="assignmentTeacher">Teacher</label><select id="assignmentTeacher" required><option value="">Select teacher</option></select></div>
+      <div><label for="assignmentClass">Class / section</label><select id="assignmentClass" required><option value="">Select class/section</option></select></div>
+      <div class="full form-actions"><button type="submit">Assign class</button></div>
+    </form>
+    <div id="assignmentMsg" class="notice hidden" role="status"></div>
+    <div class="table-wrap section"><table><thead><tr><th>Teacher</th><th>Class / Section</th><th>Academic year</th><th>Status</th><th>Action</th></tr></thead><tbody id="assignmentRows"><tr><td colspan="5">No assignments loaded.</td></tr></tbody></table></div>
+  </div>
 </section></section>
 </main>
 <dialog id="studentDialog" style="border:0;border-radius:15px;padding:20px;width:min(510px,calc(100% - 24px));box-shadow:0 20px 70px #0003"><form id="studentForm"><h2 id="dialogTitle">Add student</h2><input id="studentId" type="hidden"><div class="grid section"><div><label for="admission">Admission number</label><input id="admission" maxlength="40" required></div><div><label for="fullName">Full name</label><input id="fullName" maxlength="120" required></div><div class="full"><label for="studentClass">Class / Section / Year</label><select id="studentClass" required><option value="">Select class</option></select></div><div><label for="admissionDate">Admission date</label><input id="admissionDate" type="date"></div><div id="activeWrap" class="hidden"><label for="active">Record status</label><select id="active"><option value="true">Active</option><option value="false">Archived</option></select></div></div><div id="dialogMsg" class="notice hidden" role="status"></div><div class="form-actions"><button id="cancel" class="secondary" type="button">Cancel</button><button>Save student</button></div></form></dialog>
@@ -120,7 +145,99 @@ $("cancelClassEdit").addEventListener("click",()=>$("classSectionDialog").close(
 $("classSectionEditForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("classSectionId").value;try{await api("/admin/class-sections/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({className:$("editClassName").value.trim(),sectionName:$("editSectionName").value.trim(),academicYear:$("editYear").value.trim()})});$("classSectionDialog").close();msg("classMsg","Class / section updated.","success");await loadClasses();await loadStudents(true)}catch(x){msg("classEditMsg",x.message,"error")}});
 $("archiveClass").addEventListener("click",async()=>{const id=$("classSectionId").value;if(!id||!confirm("Archive this class/section? Active students must be moved first."))return;try{await api("/admin/class-sections/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({isActive:false})});$("classSectionDialog").close();msg("classMsg","Class / section archived.","success");await loadClasses();await loadStudents(true)}catch(x){msg("classEditMsg",x.message,"error")}});
 $("classForm").addEventListener("submit",async e=>{e.preventDefault();if(classSaving)return;classSaving=true;const submit=$("classForm").querySelector("button:not([type])");if(submit){submit.disabled=true;submit.textContent="Adding…"}try{await api("/admin/class-sections",{method:"POST",body:JSON.stringify({className:$("className").value.trim(),sectionName:$("sectionName").value.trim(),academicYear:$("year").value.trim()})});$("classForm").reset();msg("classMsg","Class / section added.","success");await loadClasses()}catch(x){msg("classMsg",x.message,"error")}finally{classSaving=false;if(submit){submit.disabled=false;submit.textContent="Add class / section"}}});
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",String(t===b)));$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");if(b.dataset.tab==="import")loadImportHistory(true)}));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(t=>t.setAttribute("aria-selected",String(t===b)));$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");$("accountsTab").classList.toggle("hidden",b.dataset.tab!=="accounts");if(b.dataset.tab==="import")loadImportHistory(true);if(b.dataset.tab==="accounts"){loadAccounts();loadTeacherAssignments()}}));
+
+let accountSearchTimer=null,accountStudentResults=[];
+function updateAccountRole(){
+  const role=$("accountRole").value;
+  $("staffCodeWrap").classList.toggle("hidden",role!=="teacher");
+  $("parentPhoneWrap").classList.toggle("hidden",role!=="parent");
+  $("parentEmailWrap").classList.toggle("hidden",role!=="parent");
+  $("studentLinkWrap").classList.toggle("hidden",role==="teacher");
+  $("accountStudentResults").multiple=role==="parent";
+  $("studentLinkHint").textContent=role==="parent"?"Select one or more children for this Parent login.":"Select exactly one student record for this Student login.";
+}
+$("accountRole").addEventListener("change",updateAccountRole);updateAccountRole();
+async function searchAccountStudents(){
+  const q=$("accountStudentSearch").value.trim();
+  if(q.length<2){$("accountStudentResults").innerHTML="";accountStudentResults=[];return}
+  try{
+    const d=await api("/admin/students?"+new URLSearchParams({q,limit:"100"}).toString());
+    accountStudentResults=(d.students||[]).filter(s=>Number(s.isActive)===1);
+    $("accountStudentResults").innerHTML=accountStudentResults.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.fullName+" — "+s.admissionNumber+" — "+(s.className||"")+" "+(s.sectionName||""))+'</option>').join("")||'<option value="">No active matching students</option>';
+  }catch(x){msg("accountMsg",x.message,"error")}
+}
+$("accountStudentSearch").addEventListener("input",()=>{clearTimeout(accountSearchTimer);accountSearchTimer=setTimeout(searchAccountStudents,250)});
+function selectedStudentIds(){return Array.from($("accountStudentResults").selectedOptions).map(o=>o.value).filter(Boolean)}
+async function loadAccounts(){
+  $("accountRows").innerHTML='<tr><td colspan="5">Loading accounts…</td></tr>';
+  try{
+    const d=await api("/admin/accounts"),rows=d.accounts||[];
+    $("accountRows").innerHTML=rows.length?rows.map(a=>{
+      const active=Number(a.isActive)===1;
+      return '<tr><td>'+esc(a.role)+'</td><td>'+esc(a.username)+'</td><td>'+esc(a.fullName||"—")+'</td><td><span class="pill '+(active?"":"off")+'">'+(active?"Active":"Inactive")+'</span></td><td><div class="actions"><button class="secondary" type="button" data-account-toggle="'+esc(a.id)+'" data-active="'+(active?"1":"0")+'">'+(active?"Deactivate":"Reactivate")+'</button><button class="secondary" type="button" data-account-reset="'+esc(a.id)+'">Reset password</button></div></td></tr>';
+    }).join(""):'<tr><td colspan="5">No accounts created yet.</td></tr>';
+    const teachers=rows.filter(a=>a.role==="teacher"&&a.teacherProfileId&&Number(a.isActive)===1);
+    $("assignmentTeacher").innerHTML='<option value="">Select teacher</option>'+teachers.map(a=>'<option value="'+esc(a.teacherProfileId)+'">'+esc(a.fullName||a.username)+'</option>').join("");
+    $("assignmentClass").innerHTML='<option value="">Select class/section</option>'+classes.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.className+" - "+a.sectionName+" ("+a.academicYear+")")+'</option>').join("");
+  }catch(x){$("accountRows").innerHTML='<tr><td colspan="5">'+esc(x.message)+'</td></tr>'}
+}
+$("refreshAccounts").addEventListener("click",()=>{loadAccounts();loadTeacherAssignments()});
+$("accountForm").addEventListener("submit",async e=>{
+  e.preventDefault();const role=$("accountRole").value,ids=selectedStudentIds();
+  if(role==="student"&&ids.length!==1){msg("accountMsg","Select exactly one student record.","error");return}
+  if(role==="parent"&&!ids.length){msg("accountMsg","Select at least one child for the Parent account.","error");return}
+  const body={role,username:$("accountUsername").value.trim(),fullName:$("accountFullName").value.trim()};
+  if(role==="teacher")body.staffCode=$("accountStaffCode").value.trim();
+  if(role==="student")body.studentId=ids[0];
+  if(role==="parent"){body.studentIds=ids;body.phone=$("accountPhone").value.trim();body.email=$("accountEmail").value.trim()}
+  const button=$("createAccount");button.disabled=true;button.textContent="Creating…";hide("credentialNotice");
+  try{
+    const d=await api("/admin/accounts",{method:"POST",body:JSON.stringify(body)});
+    $("credentialText").textContent="Username: "+d.account.username+" | Temporary password: "+d.temporaryPassword;
+    $("credentialNotice").classList.remove("hidden");msg("accountMsg",d.message,"success");
+    $("accountForm").reset();$("accountStudentResults").innerHTML="";accountStudentResults=[];updateAccountRole();await loadAccounts();
+  }catch(x){msg("accountMsg",x.message,"error")}
+  finally{button.disabled=false;button.textContent="Create account"}
+});
+$("copyCredential").addEventListener("click",async()=>{
+  const text=$("credentialText").textContent;
+  try{await navigator.clipboard.writeText(text);msg("accountMsg","Temporary credentials copied. Share them privately.","success")}
+  catch(x){msg("accountMsg","Clipboard unavailable. Select and copy the temporary credentials manually.","error")}
+});
+$("accountRows").addEventListener("click",async e=>{
+  const toggle=e.target.closest("[data-account-toggle]"),reset=e.target.closest("[data-account-reset]");
+  if(toggle){
+    const active=toggle.dataset.active==="1";
+    if(!confirm((active?"Deactivate":"Reactivate")+" this login account?"))return;
+    try{await api("/admin/accounts/"+encodeURIComponent(toggle.dataset.accountToggle),{method:"PATCH",body:JSON.stringify({isActive:!active})});msg("accountMsg","Account status updated.","success");await loadAccounts()}
+    catch(x){msg("accountMsg",x.message,"error")}
+  }
+  if(reset){
+    if(!confirm("Reset this user's password and sign out existing sessions?"))return;
+    try{
+      const d=await api("/admin/accounts/"+encodeURIComponent(reset.dataset.accountReset),{method:"PATCH",body:JSON.stringify({resetPassword:true})});
+      $("credentialText").textContent="Temporary password: "+d.temporaryPassword;$("credentialNotice").classList.remove("hidden");msg("accountMsg",d.message,"success");
+    }catch(x){msg("accountMsg",x.message,"error")}
+  }
+});
+async function loadTeacherAssignments(){
+  $("assignmentRows").innerHTML='<tr><td colspan="5">Loading assignments…</td></tr>';
+  try{
+    const d=await api("/admin/teacher-assignments"),rows=d.assignments||[];
+    $("assignmentRows").innerHTML=rows.length?rows.map(a=>'<tr><td>'+esc(a.teacherName)+(a.staffCode?' ('+esc(a.staffCode)+')':'')+'</td><td>'+esc(a.className+" - "+a.sectionName)+'</td><td>'+esc(a.academicYear)+'</td><td><span class="pill '+(Number(a.isActive)===1?"":"off")+'">'+(Number(a.isActive)===1?"Active":"Inactive")+'</span></td><td>'+(Number(a.isActive)===1?'<button class="secondary" type="button" data-assignment-remove="'+esc(a.id)+'">Remove</button>':"—")+'</td></tr>').join(""):'<tr><td colspan="5">No teacher assignments yet.</td></tr>';
+  }catch(x){$("assignmentRows").innerHTML='<tr><td colspan="5">'+esc(x.message)+'</td></tr>'}
+}
+$("teacherAssignmentForm").addEventListener("submit",async e=>{
+  e.preventDefault();const body={teacherId:$("assignmentTeacher").value,classSectionId:$("assignmentClass").value};
+  try{await api("/admin/teacher-assignments",{method:"POST",body:JSON.stringify(body)});msg("assignmentMsg","Teacher assigned to class/section.","success");await loadTeacherAssignments()}
+  catch(x){msg("assignmentMsg",x.message,"error")}
+});
+$("assignmentRows").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-assignment-remove]");if(!b||!confirm("Remove this teacher's class assignment?"))return;
+  try{await api("/admin/teacher-assignments/"+encodeURIComponent(b.dataset.assignmentRemove),{method:"DELETE"});msg("assignmentMsg","Teacher assignment removed.","success");await loadTeacherAssignments()}
+  catch(x){msg("assignmentMsg",x.message,"error")}
+});
 
 async function loadImportHistory(reset=false){
   if(importHistoryLoading)return;
