@@ -277,7 +277,7 @@ let parentLinksSaving=false;
 $("parentLinksForm").addEventListener("submit",async e=>{
   e.preventDefault();if(parentLinksSaving)return;
   const ids=Array.from($("parentLinksResults").selectedOptions).map(o=>o.value);
-  if(!ids.length||ids.length>20){msg("parentLinksMsg","Select between 1 and 20 active students.","error");return}
+  if(ids.length>20){msg("parentLinksMsg","Select no more than 20 active students.","error");return}
   const save=$("saveParentLinks");parentLinksSaving=true;save.disabled=true;save.textContent="Saving…";
   try{
     const d=await api("/admin/accounts/"+encodeURIComponent(editingParentAccount.id),{method:"PATCH",body:JSON.stringify({studentIds:ids})});
