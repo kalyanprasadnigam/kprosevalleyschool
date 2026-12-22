@@ -227,6 +227,16 @@ test("Admin dashboard has dedicated mobile, tablet and desktop responsive rules"
 });
 
 
+test("Admin dashboard tabs expose accessible panels and keyboard navigation", () => {
+  assert.ok(adminPage.includes('role="tablist"'));
+  assert.ok(adminPage.includes('role="tab"'));
+  assert.ok(adminPage.includes('role="tabpanel"'));
+  assert.ok(adminPage.includes('aria-controls="accountsTab"'));
+  assert.ok(adminPage.includes('aria-labelledby="accountsTabButton"'));
+  assert.ok(adminPage.includes('["ArrowRight","ArrowLeft","Home","End"]'));
+  assert.ok(adminPage.includes('t.setAttribute("tabindex",t===b?"0":"-1")'));
+});
+
 test("Account and Parent student searches ignore stale responses", () => {
   assert.ok(adminPage.includes("accountStudentRequest=0"));
   assert.ok(adminPage.includes("if(request!==accountStudentRequest)return"));
