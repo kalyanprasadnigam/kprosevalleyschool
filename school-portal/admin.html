@@ -280,7 +280,7 @@ $("teacherAssignmentForm").addEventListener("submit",async e=>{
   assignmentSaving=true;if(submit){submit.disabled=true;submit.textContent="Assigning…"}
   try{await api("/admin/teacher-assignments",{method:"POST",body:JSON.stringify(body)});msg("assignmentMsg","Teacher assigned to class/section.","success");await loadTeacherAssignments()}
   catch(x){msg("assignmentMsg",x.message,"error")}
-  finally{assignmentSaving=false;if(submit){submit.disabled=false;submit.textContent="Assign teacher"}}
+  finally{assignmentSaving=false;if(submit){submit.disabled=false;submit.textContent="Assign class"}}
 });
 $("assignmentRows").addEventListener("click",async e=>{
   const b=e.target.closest("[data-assignment-remove]");if(!b||b.disabled||!confirm("Remove this teacher's class assignment?"))return;
