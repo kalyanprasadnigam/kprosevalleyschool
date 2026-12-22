@@ -171,7 +171,7 @@ test("teacher assignment creation validates teacher and class-section IDs and ac
 
 test("teacher assignment creation safely reactivates a unique existing assignment", () => {
   assert.match(source, /INSERT INTO teacher_class_sections[\s\S]*?ON CONFLICT\(teacher_id, class_section_id\) DO UPDATE SET[\s\S]*?is_active = 1/);
-  assert.match(source, /SELECT id FROM teacher_class_sections WHERE teacher_id = \? AND class_section_id = \? AND is_active = 1/);
+  assert.match(source, /SELECT tcs\.id FROM teacher_class_sections tcs[\s\S]*?JOIN teacher_profiles tp ON tp\.id = tcs\.teacher_id AND tp\.is_active = 1[\s\S]*?JOIN users u ON u\.id = tp\.user_id AND u\.is_active = 1 AND u\.role = 'teacher'[\s\S]*?JOIN class_sections cs ON cs\.id = tcs\.class_section_id AND cs\.is_active = 1[\s\S]*?WHERE tcs\.teacher_id = \? AND tcs\.class_section_id = \? AND tcs\.is_active = 1/);
   assert.match(source, /teacher\.assignment\.create/);
 });
 
