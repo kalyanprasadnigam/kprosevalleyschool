@@ -311,3 +311,10 @@ test("Teacher assignment controls prevent duplicate create and remove requests",
   assert.ok(adminPage.includes('b.disabled=true;b.textContent="Removing…"'));
   assert.ok(adminPage.includes('b.disabled=false;b.textContent="Remove"'));
 });
+
+
+test("Parent child-link dialog exposes an accessible name and description", () => {
+  assert.match(adminPage, /<dialog id="parentLinksDialog"[^>]*aria-labelledby="parentLinksTitle"[^>]*aria-describedby="parentLinksDescription"/);
+  assert.match(adminPage, /<h2 id="parentLinksTitle">Edit linked children<\/h2>/);
+  assert.match(adminPage, /<p id="parentLinksDescription">Update the active students linked to this Parent login\.<\/p>/);
+});
