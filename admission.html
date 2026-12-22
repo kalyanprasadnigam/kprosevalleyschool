@@ -572,6 +572,50 @@ to{opacity:1;transform:translateY(0);}
     #loader::before,#loader::after,#loader .loader-brand,#loader .loader-track::after { animation:none !important; }
     #loader,.float-top { transition-duration:.01ms !important; }
 }
+
+/* RESPONSIVE ADMISSION PAGE FINISHING */
+.hamburger:focus-visible,
+.sidebar a:focus-visible,
+.hero-buttons a:focus-visible {
+    outline:3px solid #ffd000;
+    outline-offset:4px;
+}
+.fee-table-wrap {
+    width:100%;
+    max-width:100%;
+    overflow-x:auto;
+    -webkit-overflow-scrolling:touch;
+    border-radius:12px;
+}
+@media(max-width:600px) {
+    .notice { min-height:42px; height:auto; padding:9px 58px 9px 12px; font-size:12px; line-height:1.45; }
+    .hamburger { top:50px; right:12px; padding:9px 8px; border-radius:13px; }
+    .hamburger span { width:28px; height:3px; margin:5px 0; }
+    .sidebar { width:min(88vw,330px); padding:24px 18px; }
+    .sidebar a { min-height:48px; padding:13px 15px; font-size:16px; }
+    .hero { min-height:430px; padding:64px 16px 44px; background-position:58% center; }
+    .hero-content h1 { font-size:clamp(30px,9vw,38px); line-height:1.12; }
+    .hero-content p { font-size:15px; line-height:1.65; }
+    .hero-buttons { display:flex; flex-direction:column; align-items:center; gap:8px; }
+    .hero-buttons a { width:min(100%,290px); max-width:290px; margin:0; font-size:15px; }
+    .section { padding:56px 5%; }
+    .title { font-size:clamp(28px,8vw,35px); line-height:1.16; }
+    .line { margin-bottom:34px; }
+    .grid { grid-template-columns:minmax(0,1fr); gap:18px; }
+    .card { padding:25px 19px; border-radius:20px; }
+    .card h3 { font-size:21px; }
+    .card p,.fee-notes { font-size:15px; line-height:1.65; }
+    .fee-table { min-width:300px; }
+    .fee-table th,.fee-table td { padding:12px 11px; font-size:14px; }
+    .review { padding:44px 6%; }
+    footer { padding:24px 18px; font-size:13px; text-align:center; }
+}
+@media(max-width:380px) {
+    .hero { min-height:400px; }
+    .hero-content h1 { font-size:29px; }
+    .card { padding:22px 16px; }
+}
+
 </style>
 </head>
 
@@ -700,6 +744,7 @@ Excellence in education, discipline, values and future success at KP Rose Valley
 <p style="font-size:17px;line-height:1.9;margin-bottom:18px;">
 Our fee structure is designed for transparency and value. Annual charges include uniform items and school essentials.
 </p>
+<div class="fee-table-wrap">
 <table class="fee-table">
 <thead>
 <tr>
@@ -713,6 +758,7 @@ Our fee structure is designed for transparency and value. Annual charges include
 <tr><td>6 to 8</td><td>₹1000</td></tr>
 </tbody>
 </table>
+</div>
 <div class="fee-notes">
 <p><strong>Annual Charge:</strong> ₹1500 (includes tie, belt, digital ID card, and diary).</p>
 </div>
