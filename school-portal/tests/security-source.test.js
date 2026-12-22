@@ -413,3 +413,21 @@ test("Class and section refresh is accessible, retryable and ignores stale respo
   assert.ok(adminPage.includes('if(classes.some(c=>String(c.id)===previousFilter))$("filterClass").value=previousFilter'));
   assert.ok(adminPage.includes('if(classes.some(c=>String(c.id)===previousStudentClass))$("studentClass").value=previousStudentClass'));
 });
+
+
+const publicMotionCss = await readFile(new URL("../../upgrade-preview/premium.css", import.meta.url), "utf8");
+const publicMotionJs = await readFile(new URL("../../upgrade-preview/school-site.js", import.meta.url), "utf8");
+
+test("public motion effects remain lightweight and respect reduced-motion preferences", () => {
+  assert.match(publicMotionCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+  assert.match(publicMotionJs, /prefers-reduced-motion:\s*reduce/);
+  assert.doesNotMatch(publicMotionJs, /navigator\.vibrate/);
+});
+
+test("public magnetic tilt is restricted to fine pointers and tap ripple is opt-in", () => {
+  assert.match(publicMotionJs, /\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)/);
+  assert.match(publicMotionJs, /event\.target\.closest\("\.button"\)/);
+  assert.match(publicMotionCss, /kprvTapRipple/);
+  assert.match(publicMotionCss, /kprvJellyPress/);
+  assert.match(publicMotionCss, /learning-card:hover::before/);
+});
