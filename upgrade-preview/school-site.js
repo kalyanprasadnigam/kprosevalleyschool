@@ -61,7 +61,7 @@
     });
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 820) closeMenu();
+      if (window.innerWidth > 680) closeMenu();
     });
   }
 
