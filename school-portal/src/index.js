@@ -847,7 +847,7 @@ async function handleAdminAccounts(request, env) {
   }
 
   if (request.method === "PATCH") {
-    const match = new URL(request.url).pathname.match(/^\\/api\\/admin\\/accounts\\/([A-Za-z0-9-]{36})$/);
+    const match = new URL(request.url).pathname.match(/^\/api\/admin\/accounts\/([A-Za-z0-9-]{36})$/);
     if (!match) return json({ error: "Account not found." }, 404);
     let body;
     try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
