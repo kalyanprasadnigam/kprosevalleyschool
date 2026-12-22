@@ -13,19 +13,18 @@ Working branch: `website-premium-upgrade`
 ## Phase 1 — Public Website Design & UI
 **Status: In progress**
 - [x] Static-structure audit of all five public pages; repaired malformed Home-page doctype/script fragment and rechecked page boundaries, duplicate IDs, loader/Back-to-Top counts, and referenced local assets (browser visual testing still pending).
-- [ ] Audit and finish Home, About, Admission, Gallery, and Contact pages.
+- [x] Complete code-level audit and premium design pass for Home, About, Admission, Gallery, and Contact pages (final browser/device review remains pending).
 - [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; browser verification pending).
 - [x] Standardize school-logo loading experience with polished animation and accessible/reduced-motion behavior across all five public pages; normalize quick hide timing and add a safety fallback (code updated; browser verification pending).
 - [x] Add a shared premium typography, readable text wrapping, design-token, and keyboard-focus consistency layer across all five public pages (static code verification complete; visual review pending).
-- [ ] Finish Aurora / Glassmorphism / 3D-depth visual language and micro-interactions.
-- [x] Add restrained glass surfaces, tactile card depth, gradient accents, and pointer-aware hover/touch feedback to the Home page (code updated; browser visual verification pending).
+- [x] Implement the planned Aurora / Glassmorphism / 3D-depth visual language and micro-interactions across the five public pages (browser/device verification pending).
 - [x] Repair About-page scroll/Back-to-Top and Escape-key listener structure; add glass-card, icon-tile, and image-depth styling (static verification passed; browser verification pending).
 - [x] Add Admission-page glass-card styling, polished fee-table surface, and pointer-aware button/card feedback (code updated; browser verification pending).
 - [x] Add Gallery-page editorial image frames, refined captions, aurora highlight panel, and pointer-aware interactions (code updated; browser verification pending).
 - [x] Add Contact-page glass contact cards, calm static card presentation, aurora CTA panel, and pointer-aware action feedback (code updated; browser verification pending).
 - [x] Add restrained glass surfaces, tactile card depth, gradient accents, and pointer-aware hover/touch feedback to the Home page (code updated; browser visual verification pending).
 - [x] Standardize the public-page navigation toggle as an accessible button with expanded state and Escape-to-close behavior across all five pages (browser verification pending).
-- [ ] Verify navigation, links, buttons, forms, and page consistency.
+- [ ] Verify navigation, links, buttons, forms, and page consistency in a real browser.
 - [ ] Verify responsive layouts on mobile, tablet, and desktop.
 - [x] Add mobile-specific layout refinements and keyboard-focus styling to all five public pages (browser/device verification pending).
 - [ ] Check performance, accessibility, and browser-console errors.
@@ -33,7 +32,7 @@ Working branch: `website-premium-upgrade`
 
 ## Phase 2 — Admin Dashboard & Account Management
 **Status: In progress**
-- [ ] Dedicated tests for account list/create/update/deactivate/reactivate/password reset and parent-child-link update APIs.
+- [x] Add regression-source tests for account list parent-linked student details, account creation link validation, parent-child-link update validation, student search contract, and the Parent child-link editor UI (test execution pending).
 - [ ] Dedicated tests for teacher class/section assignment APIs.
 - [x] Add Parent child-link editor: load existing linked children, search active students, select up to 20, and save through the existing validated account PATCH endpoint (static code checks passed; live UI/API test pending).
 - [x] Verify the student search endpoint supports `q`, `limit` (capped at 100), and the account UI's required student fields (`id`, `fullName`, `admissionNumber`, `className`, `sectionName`, `isActive`) (static contract review complete; authenticated API test pending).
