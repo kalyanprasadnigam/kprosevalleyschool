@@ -472,12 +472,26 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
   });
 
   it("creates, filters, deactivates and safely reactivates teacher class assignments", async () => {
+    const anonymousList = await call("/api/admin/teacher-assignments");
+    expect(anonymousList.status).toBe(401);
+    const anonymousCreate = await call("/api/admin/teacher-assignments", {
+      method: "POST", body: { teacherId: "invalid", classSectionId: "invalid" },
+    });
+    expect(anonymousCreate.status).toBe(401);
+
     const sectionResponse = await call("/api/admin/class-sections", {
       headers: { Cookie: authCookie },
     });
     const sections = (await sectionResponse.json()).classSections;
     const section = sections.find((item) => item.className === "Class 7" && item.sectionName === "A");
     expect(section).toBeDefined();
+
+    const missingCsrf = await call("/api/admin/teacher-assignments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie },
+      body: { teacherId: "invalid", classSectionId: section.id },
+    });
+    expect(missingCsrf.status).toBe(403);
 
     const invalidFilter = await call("/api/admin/teacher-assignments?teacherId=invalid", {
       headers: { Cookie: authCookie },
@@ -500,6 +514,25 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       "SELECT id FROM teacher_profiles WHERE user_id = ?",
     ).bind(teacherAccount.id).first();
     expect(teacherProfile).not.toBeNull();
+
+    const disabledTeacher = await call("/api/admin/accounts/" + teacherAccount.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { isActive: false },
+    });
+    expect(disabledTeacher.status).toBe(200);
+    const blockedAssignment = await call("/api/admin/teacher-assignments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { teacherId: teacherProfile.id, classSectionId: section.id },
+    });
+    expect(blockedAssignment.status).toBe(404);
+    const reenabledTeacher = await call("/api/admin/accounts/" + teacherAccount.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { isActive: true },
+    });
+    expect(reenabledTeacher.status).toBe(200);
 
     const invalidTeacher = await call("/api/admin/teacher-assignments", {
       method: "POST",
@@ -541,6 +574,10 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     });
     expect(removed.status).toBe(200);
     expect((await removed.json()).assignment.isActive).toBe(false);
+    const deactivationAudit = await env.DB.prepare(
+      "SELECT action, entity_id FROM audit_logs WHERE entity_id = ? AND action = ? ORDER BY rowid DESC LIMIT 1",
+    ).bind(assignment.id, "teacher.assignment.deactivate").first();
+    expect(deactivationAudit).toMatchObject({ action: "teacher.assignment.deactivate", entity_id: assignment.id });
 
     const reactivated = await call("/api/admin/teacher-assignments", {
       method: "POST",
