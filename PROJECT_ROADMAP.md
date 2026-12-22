@@ -41,6 +41,8 @@ Working branch: `website-premium-upgrade`
 - [x] Add semantic Admin tab/tab-panel relationships and Arrow/Home/End keyboard navigation (GitHub Actions passed on commit `06596f7`).
 - [x] Add a Node syntax-parse regression check for the Admin inline JavaScript (GitHub Actions passed on commit `43336c7`).
 - [x] Verify through Worker + D1 integration that archiving a linked student removes that child from the Parent account's linked-student response (GitHub Actions passed on commit `9554632`).
+- [x] Allow Admins to remove every child link from a Parent account; Worker + D1 tests verify empty-link saves and that malformed non-string IDs cannot clear valid links (GitHub Actions passed on commits `4421eb2` and `991e390`).
+- [x] Add Admin Dashboard regression checks for unique IDs, accessible labels on all visible form controls, and accessible names on buttons (GitHub Actions passed on commit `36db72a`).
 - [x] Exclude archived students from Parent linked-child account data and assert the active-student filter (GitHub Actions passed on commit `5d438aa`).
 - [x] Prevent duplicate submissions when creating Teacher/Student/Parent accounts and saving Parent child links; add regression coverage (GitHub Actions source and Worker suites passed on commit `05b8548`).
 - [x] Exercise password reset end-to-end: old sessions are revoked, temporary credentials force a password change, and the new password authenticates (Worker integration CI passed on commit `d8ef0ab`).
