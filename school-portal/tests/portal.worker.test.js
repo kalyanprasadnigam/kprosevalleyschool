@@ -189,6 +189,48 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(searchPayload.students.length).toBeLessThanOrEqual(100);
   });
 
+  it("creates a Student login once, returns a temporary password and requires first-login change", async () => {
+    const student = await env.DB.prepare(
+      "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE AND is_active = 1",
+    ).bind("KPRV-TEST-001").first();
+    expect(student).not.toBeNull();
+
+    const created = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        role: "student",
+        username: "student-login-integration",
+        fullName: "Integration Test Student",
+        studentId: student.id,
+      },
+    });
+    expect(created.status).toBe(201);
+    const payload = await created.json();
+    expect(payload.account).toMatchObject({ role: "student", username: "student-login-integration", mustChangePassword: true });
+    expect(payload.temporaryPassword).toBeTruthy();
+
+    const login = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username: payload.account.username, password: payload.temporaryPassword },
+    });
+    expect(login.status).toBe(200);
+    expect((await login.json()).user.mustChangePassword).toBe(true);
+
+    const duplicate = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        role: "student",
+        username: "student-login-integration-duplicate",
+        fullName: "Integration Test Student",
+        studentId: student.id,
+      },
+    });
+    expect(duplicate.status).toBe(409);
+  });
+
   it("previews XLSX rows, flags duplicates and does not create students", async () => {
     const workbookFiles = {
       "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
@@ -621,6 +663,18 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE AND is_active = 1",
     ).bind("KPRV-TEST-001").first();
     expect(student).not.toBeNull();
+
+    const malformedCreate = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        role: "parent",
+        username: "parent-link-malformed",
+        fullName: "Malformed Parent",
+        studentIds: [student.id, null],
+      },
+    });
+    expect(malformedCreate.status).toBe(400);
 
     const created = await call("/api/admin/accounts", {
       method: "POST",
