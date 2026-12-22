@@ -525,6 +525,72 @@ to{opacity:1;transform:translateY(0);}
             outline-offset: 3px;
         }
         img { height: auto; }
+
+        /* CONTACT PAGE — calm glass cards and clear action panel */
+        .box {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(35,112,205,.11);
+            background: linear-gradient(150deg,rgba(255,255,255,.99),rgba(242,248,255,.95));
+            box-shadow: 0 12px 28px rgba(12,53,105,.075),inset 0 1px 0 rgba(255,255,255,.9);
+            animation: none;
+            transition: transform .28s var(--kprv-ease),box-shadow .28s ease,border-color .28s ease;
+        }
+        .box::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 3px;
+            background: linear-gradient(90deg,#ffd000,#55b9ff,#1558d6);
+        }
+        .box i {
+            display: inline-grid;
+            place-items: center;
+            width: 70px;
+            height: 70px;
+            border-radius: 21px;
+            background: linear-gradient(145deg,rgba(0,91,220,.12),rgba(80,184,255,.08));
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.9),0 8px 20px rgba(0,76,180,.08);
+        }
+        .cta {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,.24);
+            background: radial-gradient(circle at 12% 0%,rgba(112,202,255,.24),transparent 38%),linear-gradient(135deg,#083f87,#005eff);
+            box-shadow: 0 22px 44px rgba(8,48,100,.18),inset 0 1px 0 rgba(255,255,255,.18);
+        }
+        .cta a {
+            box-shadow: 0 10px 24px rgba(0,24,72,.18);
+            transition: transform .25s var(--kprv-ease),box-shadow .25s ease;
+        }
+        .hamburger {
+            border: 1px solid rgba(26,100,190,.12);
+            background: rgba(255,255,255,.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 28px rgba(0,35,90,.16),inset 0 1px 0 #fff;
+        }
+        .sidebar a {
+            border: 1px solid rgba(255,255,255,.09);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+        }
+        @media (hover:hover) and (pointer:fine) {
+            .box:hover {
+                transform: translateY(-7px);
+                border-color: rgba(31,125,225,.25);
+                box-shadow: 0 22px 42px rgba(12,53,105,.13),0 0 0 4px rgba(55,151,240,.045);
+            }
+            .cta a:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 16px 30px rgba(0,24,72,.24);
+            }
+        }
+        @media (hover:none) {
+            .box:active,.cta a:active { transform: scale(.99); }
+        }
+        @media (prefers-reduced-motion:reduce) {
+            .box,.cta a { transition:none !important; }
+        }
         @media (prefers-reduced-motion: no-preference) {
             a, button { transition-timing-function: var(--kprv-ease); }
         }
