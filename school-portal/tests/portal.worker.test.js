@@ -117,6 +117,23 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(locked.headers.get("retry-after")).toBe("900");
   });
 
+  it("keeps the login lockout effective when failures arrive concurrently", async () => {
+    const attempts = await Promise.all(Array.from({ length: 8 }, () => call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN, "CF-Connecting-IP": "192.0.2.46" },
+      body: { username: "concurrent-lockout-probe", password: "Definitely-Wrong-Password-123!" },
+    })));
+    expect(attempts.every((response) => [401, 429].includes(response.status))).toBe(true);
+
+    const locked = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN, "CF-Connecting-IP": "192.0.2.46" },
+      body: { username: "concurrent-lockout-probe", password: "Definitely-Wrong-Password-123!" },
+    });
+    expect(locked.status).toBe(429);
+    expect(locked.headers.get("retry-after")).toBe("900");
+  });
+
   it("rejects Admin API access without a session", async () => {
     const paths = ["/api/admin/class-sections", "/api/admin/accounts", "/api/admin/teacher-assignments"];
     for (const path of paths) {
