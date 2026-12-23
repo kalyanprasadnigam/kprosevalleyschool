@@ -62,6 +62,18 @@ const viewports = [
           assert.equal(await loginLink.count(), 1, file + " should expose exactly one header Login link");
           assert.equal((await loginLink.textContent()).trim().replace(/\s+/g, " "), "Login ↗", file + " header action should be labelled Login");
           assert.equal(await loginLink.getAttribute("href"), "../school-portal/login.html", file + " Login should target the shared role-aware sign-in page");
+          const searchToggle = page.locator("#siteSearchToggle");
+          assert.equal(await searchToggle.count(), 1, file + " should expose one accessible site search control");
+          await searchToggle.click();
+          await page.locator("#siteSearchPanel").waitFor({ state: "visible" });
+          await page.locator("#siteSearchInput").fill("admission");
+          const admissionResult = page.locator('#siteSearchResults a[href="admission.html"]').first();
+          await admissionResult.waitFor({ state: "visible" });
+          assert.ok((await admissionResult.innerText()).toLowerCase().includes("admission"), file + " search should return the Admissions page");
+          await page.keyboard.press("Escape");
+          await page.locator("#siteSearchPanel").waitFor({ state: "hidden" });
+          assert.equal(await searchToggle.getAttribute("aria-expanded"), "false", file + " search should close on Escape");
+
           assert.ok(layout.scrollWidth <= layout.width + 2,
             file + " horizontal overflow at " + viewport.name + ": " + layout.scrollWidth + " > " + layout.width);
           assert.ok(layout.images.length >= 3, file + " should include school imagery");
