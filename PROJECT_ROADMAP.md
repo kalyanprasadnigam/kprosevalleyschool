@@ -125,9 +125,10 @@ Working branch: `website-premium-upgrade`
 - [x] Add Worker + local D1 integration coverage for parent first-login password-change gate, linked-child scope, expected child details, and cross-role denial.
 - [x] Add a shared role-aware Login page for Admin, Teacher, Student, and Parent; restore valid sessions and route each role to its matching dashboard.
 - [x] Point all five public website Login links to the shared role-aware sign-in.
-- [ ] Verify shared Login and all four dashboards in mocked Chromium at desktop/tablet/mobile widths, including password-change and logout flows.
-- [ ] Complete end-to-end role navigation and permissions review across every portal API.
-- [ ] Complete responsive, accessibility, reduced-motion, keyboard and touch-device review.
+- [x] Verify shared Login routing and all four role dashboards in mocked Chromium at desktop width, including Teacher assignments, Student profile, Parent linked children/fees, and wrong-role isolation (run `51379759439`).
+- [ ] Verify mandatory password-change and logout flows in browser tests for all four roles.
+- [ ] Complete tablet/mobile, accessibility, reduced-motion, keyboard and touch-device review across Teacher, Student and Parent portals.
+- [ ] Complete the wider cross-role permissions review for every portal API.
 
 
 ## Phase 4 — Academic & Student Administration
@@ -147,7 +148,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add audited manual payment recording, outstanding-balance enforcement and unique receipt numbers.
 - [x] Add Admin Fees workspace for bulk charge creation, fee register, filters and manual receipt entry.
 - [x] Add Parent read-only fee overview restricted to active children linked to the authenticated guardian.
-- [x] Verify fee creation, duplicate prevention, partial/full payments, receipt IDs and parent privacy in Worker + local D1 CI: 89 source tests and 23 Worker + local D1 integration tests passed in run `51378262795`.
+- [x] Verify fee creation, duplicate prevention, partial/full payments, receipt IDs and parent privacy in Worker + local D1 CI: 91 source tests and 23 Worker + local D1 integration tests passed in run `51379759439`.
 - [x] Verify Admin Fees workspace in mocked Chromium, including bulk charge creation and manual receipt entry in the browser suite (run `51376563584`).
 - [ ] Verify Parent fee overview in mocked Chromium at desktop/tablet/mobile widths.
 - [x] Add an Admin-only receipt lookup API, payment-to-receipt link and printable school-branded fee receipt page.
