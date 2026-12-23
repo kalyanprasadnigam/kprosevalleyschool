@@ -6,6 +6,8 @@ import { Script } from "node:vm";
 const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
 const adminPage = await readFile(new URL("../admin.html", import.meta.url), "utf8");
 const teacherPage = await readFile(new URL("../teacher.html", import.meta.url), "utf8");
+const studentPage = await readFile(new URL("../student.html", import.meta.url), "utf8");
+const parentPage = await readFile(new URL("../parent.html", import.meta.url), "utf8");
 const teacherScript = teacherPage.slice(teacherPage.indexOf("<script>") + 8, teacherPage.indexOf("</script>"));
 
 const sharedLoginPage = await readFile(new URL("../login.html", import.meta.url), "utf8");
@@ -671,4 +673,22 @@ test("Teacher portal script parses and keeps role-specific session controls", ()
   assert.match(teacherScript, /textContent = item\.className/);
   assert.match(teacherPage, /prefers-reduced-motion:\s*reduce/);
   assert.doesNotMatch(teacherPage, /attendance/i);
+});
+
+test("Parent API scopes data to the active signed-in guardian and blocks first-login sessions", () => {
+  assert.match(source, /async function requireParent\(request, env\)[\s\S]*?session\.role !== "parent"[\s\S]*?session\.must_change_password/);
+  assert.match(source, /async function handleParentChildren\(request, env\)[\s\S]*?gp\.user_id = \?[\s\S]*?u\.is_active = 1[\s\S]*?sg\.guardian_id = \?/);
+  assert.match(source, /s\.is_active = 1/);
+  assert.match(source, /url\.pathname === "\/api\/parent\/children"[\s\S]*?handleParentChildren/);
+});
+
+test("Parent workspace script parses and exposes only the linked-child view", () => {
+  const script = parentPage.slice(parentPage.indexOf("<script>") + 8, parentPage.indexOf("</script>"));
+  assert.ok(script.length > 0);
+  assert.doesNotThrow(() => new Script(script, { filename: "parent.html" }));
+  assert.match(parentPage, /id="loginForm"/);
+  assert.match(parentPage, /id="passwordForm"/);
+  assert.match(script, /\/api\/parent\/children/);
+  assert.match(script, /textContent = child\.fullName/);
+  assert.doesNotMatch(parentPage, /attendance/i);
 });
