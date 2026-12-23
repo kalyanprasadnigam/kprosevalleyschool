@@ -1,0 +1,100 @@
+const { createServer } = require("node:http");
+const { readFile, stat } = require("node:fs/promises");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const root = path.resolve(process.cwd(), "..");
+const mime = { ".html": "text/html; charset=utf-8", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8" };
+const server = createServer(async (req, res) => {
+  try {
+    const pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname);
+    const file = path.resolve(root, "." + pathname);
+    if (!file.startsWith(root + path.sep)) throw new Error("Invalid path");
+    const info = await stat(file);
+    if (!info.isFile()) throw new Error("Not a file");
+    res.writeHead(200, { "content-type": mime[path.extname(file)] || "application/octet-stream" });
+    res.end(await readFile(file));
+  } catch {
+    res.writeHead(404);
+    res.end("Not found");
+  }
+});
+
+(async () => {
+  let browser;
+  const errors = [];
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  try {
+    browser = await chromium.launch({ headless: true });
+    const page = await browser.newPage({ viewport: { width: 1280, height: 850 } });
+    page.on("pageerror", error => errors.push(error.message));
+    let role = "teacher";
+    let signedIn = false;
+    await page.route("**/api/**", async route => {
+      const request = route.request();
+      const pathname = new URL(request.url()).pathname;
+      let status = 200, body = {};
+      if (pathname === "/api/auth/me") {
+        if (!signedIn) { status = 401; body = { error: "Authentication required." }; }
+        else body = { user: { username: "browser-" + role, role, mustChangePassword: false } };
+      } else if (pathname === "/api/auth/login" && request.method() === "POST") {
+        signedIn = true;
+        body = { user: { username: "browser-" + role, role, mustChangePassword: false }, csrfToken: "mock-csrf" };
+      } else if (pathname === "/api/auth/logout") {
+        signedIn = false; body = { success: true };
+      } else if (pathname === "/api/auth/change-password") {
+        body = { success: true };
+      } else if (pathname === "/api/teacher/assignments") {
+        body = { teacher: { fullName: "Sample Teacher", staffCode: "T-01" }, assignments: [
+          { classSectionId: "class-1", className: "Class 6", sectionName: "A", academicYear: "2026-2027", studentCount: 24 }
+        ], summary: { assignedSections: 1, studentsAcrossAssignedSections: 24 } };
+      } else if (pathname === "/api/student/profile") {
+        body = { student: { fullName: "Sample Student", admissionNumber: "KPRV-001", admissionDate: "2026-04-01", className: "Class 6", sectionName: "A", academicYear: "2026-2027", status: "Active" } };
+      } else if (pathname === "/api/parent/children") {
+        body = { parent: { fullName: "Sample Parent" }, children: [
+          { fullName: "Sample Child", admissionNumber: "KPRV-002", className: "Class 5", sectionName: "B", academicYear: "2026-2027", admissionDate: "2026-04-02" }
+        ] };
+      } else if (pathname === "/api/parent/fees") {
+        body = { feeCharges: [
+          { childName: "Sample Child", title: "Monthly fee", periodLabel: "December 2026", amountPaise: 90000, paidPaise: 45000, balancePaise: 45000, status: "part_paid", dueDate: "2026-12-31" }
+        ] };
+      }
+      await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+    });
+
+    for (const selectedRole of ["teacher", "student", "parent"]) {
+      role = selectedRole; signedIn = false; errors.length = 0;
+      await page.goto("http://127.0.0.1:" + address.port + "/school-portal/login.html");
+      await page.locator("#username").fill("browser-" + role);
+      await page.locator("#password").fill("Temporary-Password-123!");
+      await page.locator("#loginForm button[type=submit]").click();
+      await page.waitForURL("**/school-portal/" + role + ".html");
+      await page.locator("#dashboard").waitFor({ state: "visible" });
+      if (selectedRole === "teacher") {
+        await page.getByText("Sample Teacher").waitFor();
+        await page.getByText("Class 6").waitFor();
+      } else if (selectedRole === "student") {
+        await page.locator("#studentName").getByText("Sample Student").waitFor();
+        if (await page.locator("#admissionNumber").textContent() !== "KPRV-001") throw new Error("Student profile details did not render");
+      } else {
+        await page.getByText("Sample Child").waitFor();
+        await page.locator("#parentFeeRows").getByText("Monthly fee").waitFor();
+        if (!(await page.locator("#parentFeeRows").textContent()).includes("45,000.00")) throw new Error("Parent fee balance did not render");
+      }
+      if (errors.length) throw new Error(selectedRole + " portal browser errors: " + errors.join("; "));
+    }
+
+    role = "student"; signedIn = true;
+    await page.goto("http://127.0.0.1:" + address.port + "/school-portal/teacher.html");
+    await page.locator("#loginView").waitFor({ state: "visible" });
+    if (errors.length) throw new Error("Role isolation browser errors: " + errors.join("; "));
+    console.log("Role portal browser smoke checks passed: shared Login routing, Teacher, Student, Parent and wrong-role isolation.");
+  } catch (error) {
+    console.error(error);
+    process.exitCode = 1;
+  } finally {
+    if (browser) await browser.close();
+    server.close();
+  }
+})();
