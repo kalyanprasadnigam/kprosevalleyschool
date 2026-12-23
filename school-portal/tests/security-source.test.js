@@ -46,6 +46,13 @@ test("student updates validate ISO admission dates", () => {
   assert.ok(source.includes("Admission date must use YYYY-MM-DD."));
 });
 
+test("login failure counter uses one atomic D1 upsert to avoid lost concurrent increments", () => {
+  const limiter = source.slice(source.indexOf("async function recordLoginFailure"), source.indexOf("async function handleLogin"));
+  assert.match(limiter, /INSERT INTO login_attempts[\\s\\S]*?ON CONFLICT\\(identifier_hash\\) DO UPDATE SET/);
+  assert.match(limiter, /login_attempts\\.failed_count \\+ 1/);
+  assert.doesNotMatch(limiter, /SELECT failed_count/);
+});
+
 test("API responses include baseline security headers", () => {
   for (const header of ["x-content-type-options", "x-frame-options", "content-security-policy", "referrer-policy", "cache-control"]) {
     assert.ok(source.includes(`"${header}"`), `Missing security header: ${header}`);
