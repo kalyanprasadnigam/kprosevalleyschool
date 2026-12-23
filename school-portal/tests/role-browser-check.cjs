@@ -70,7 +70,7 @@ const server = createServer(async (req, res) => {
       await page.locator("#password").fill("Temporary-Password-123!");
       await page.locator("#loginForm button[type=submit]").click();
       await page.waitForURL("**/school-portal/" + role + ".html");
-      await page.locator("#dashboard").waitFor({ state: "visible" });
+      try { await page.locator("#dashboard").waitFor({ state: "visible", timeout: 12000 }); } catch (error) { console.error("Role dashboard failed:", selectedRole, "url:", page.url(), "page errors:", errors, "login:", await page.locator("#loginMessage").textContent().catch(() => ""), "dashboard:", await page.locator("#dashboardMessage").textContent().catch(() => "")); throw error; }
       if (selectedRole === "teacher") {
         await page.getByText("Sample Teacher").waitFor();
         await page.getByText("Class 6").waitFor();
