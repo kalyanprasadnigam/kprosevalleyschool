@@ -487,6 +487,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="form-actions"><button id="cancelFeePayment" class="secondary" type="button">Cancel</button><button id="saveFeePayment" type="submit">Save payment & receipt</button></div>
   </form>
 </dialog>
+<dialog id="feeHistoryDialog" aria-labelledby="feeHistoryTitle" aria-describedby="feeHistoryDescription">
+  <section class="panel" style="min-width:min(620px,calc(100vw - 32px));border:0;box-shadow:none">
+    <div class="row"><div><h2 id="feeHistoryTitle">Payment history</h2><p id="feeHistoryDescription" class="muted">Recorded payments and receipt references for this fee.</p></div><button id="closeFeeHistory" class="secondary" type="button">Close</button></div>
+    <div id="feeHistorySummary" class="notice" role="status" aria-live="polite">Select a fee to view payment history.</div>
+    <div class="table-wrap"><table><thead><tr><th>Date</th><th>Method</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead><tbody id="feeHistoryRows"><tr><td colspan="5">No payment history loaded.</td></tr></tbody></table></div>
+  </section>
+</dialog>
 <script>
 "use strict";
 const API="/api",$=id=>document.getElementById(id);let csrf="",students=[],classes=[],timer,page=0,studentRequestId=0,studentSaving=false,classSaving=false,importPreviewRequestId=0,importBatchId="",importPreview=null,importHistoryOffset=0,importHistoryHasMore=false,importHistoryLoading=false;const PAGE_SIZE=50,IMPORT_HISTORY_LIMIT=20;
@@ -577,13 +584,36 @@ async function loadFees(){
     $("feeCount").textContent=String(rows.length);
     $("feeCollected").textContent=money(rows.reduce((sum,row)=>sum+Number(row.paidPaise||0),0));
     $("feeOutstanding").textContent=money(rows.reduce((sum,row)=>sum+Number(row.balancePaise||0),0));
-    $("feeRows").innerHTML=rows.length?rows.map(row=>'<tr><td>'+esc(row.studentName)+'</td><td>'+esc(row.admissionNumber)+'</td><td>'+esc(row.className||"—")+' / '+esc(row.sectionName||"—")+'</td><td><strong>'+esc(row.title)+'</strong><small class="muted">'+esc(row.feeTypeLabel)+' · '+esc(row.periodLabel||row.academicYear)+'</small></td><td>'+money(row.amountPaise)+'</td><td>'+money(row.paidPaise)+'</td><td><strong>'+money(row.balancePaise)+'</strong></td><td><span class="pill '+(row.status==="paid"?"":"off")+'">'+esc(row.status.replace("_"," "))+'</span></td><td>'+esc(row.dueDate||"—")+'</td><td>'+(Number(row.balancePaise)>0?'<button class="secondary" type="button" data-fee-payment="'+esc(row.id)+'" data-fee-balance="'+esc(row.balancePaise)+'" data-fee-student="'+esc(row.studentName)+'">Record payment</button>':"—")+'</td></tr>').join(""):'<tr><td colspan="10">No fee records match these filters.</td></tr>';
+    $("feeRows").innerHTML=rows.length?rows.map(row=>'<tr><td>'+esc(row.studentName)+'</td><td>'+esc(row.admissionNumber)+'</td><td>'+esc(row.className||"—")+' / '+esc(row.sectionName||"—")+'</td><td><strong>'+esc(row.title)+'</strong><small class="muted">'+esc(row.feeTypeLabel)+' · '+esc(row.periodLabel||row.academicYear)+'</small></td><td>'+money(row.amountPaise)+'</td><td>'+money(row.paidPaise)+'</td><td><strong>'+money(row.balancePaise)+'</strong></td><td><span class="pill '+(row.status==="paid"?"":"off")+'">'+esc(row.status.replace("_"," "))+'</span></td><td>'+esc(row.dueDate||"—")+'</td><td>'+'<div class="form-actions">'+(Number(row.balancePaise)>0?'<button class="secondary" type="button" data-fee-payment="'+esc(row.id)+'" data-fee-balance="'+esc(row.balancePaise)+'" data-fee-student="'+esc(row.studentName)+'">Record payment</button>':"")+'<button class="secondary" type="button" data-fee-history="'+esc(row.id)+'" data-fee-student="'+esc(row.studentName)+'">History</button></div>'+'</td></tr>').join(""):'<tr><td colspan="10">No fee records match these filters.</td></tr>';
     $("feeListMsg").textContent="Showing "+rows.length+" fee charge"+(rows.length===1?"":"s")+".";
     $("feeListMsg").className="notice success";
   }catch(error){$("feeListMsg").textContent=error.message+" Refresh to retry.";$("feeListMsg").className="notice error";$("feeRows").innerHTML='<tr><td colspan="10">Fee records could not be loaded.</td></tr>'}
 }
 
+async function loadFeePaymentHistory(chargeId,studentName){
+  $("feeHistorySummary").textContent="Loading payment history for "+studentName+"…";
+  $("feeHistoryRows").innerHTML='<tr><td colspan="5">Loading…</td></tr>';
+  $("feeHistoryDialog").showModal();
+  try{
+    const data=await api("/admin/fees/charges/"+encodeURIComponent(chargeId)+"/payments");
+    const payments=data.payments||[];
+    $("feeHistorySummary").textContent=data.charge.studentName+" · "+data.charge.title+" · "+data.charge.admissionNumber+" · "+payments.length+" payment record"+(payments.length===1?"":"s");
+    $("feeHistoryRows").innerHTML=payments.length?payments.map(payment=>{
+      const date=payment.verifiedAt||payment.createdAt||"—";
+      const receipt=payment.receiptNumber&&payment.provider==="manual"&&payment.status==="success"
+        ?'<a href="receipt.html?id='+encodeURIComponent(payment.paymentId)+'" target="_blank" rel="noopener noreferrer">'+esc(payment.receiptNumber)+'</a>'
+        :esc(payment.receiptNumber||"—");
+      return '<tr><td>'+esc(date.replace("T"," ").replace("Z",""))+'</td><td>'+esc(payment.provider)+'</td><td>'+money(payment.amountPaise)+'</td><td>'+esc(payment.status)+'</td><td>'+receipt+'</td></tr>';
+    }).join(""):'<tr><td colspan="5">No payments have been recorded for this fee yet.</td></tr>';
+  }catch(error){
+    $("feeHistorySummary").textContent=error.message+" Refresh to retry.";
+    $("feeHistoryRows").innerHTML='<tr><td colspan="5">Payment history could not be loaded.</td></tr>';
+  }
+}
+$("closeFeeHistory").addEventListener("click",()=>$("feeHistoryDialog").close());
 $("feeRows").addEventListener("click",event=>{
+  const history=event.target.closest("[data-fee-history]");if(history){loadFeePaymentHistory(history.dataset.feeHistory,history.dataset.feeStudent);return}
+  
   const button=event.target.closest("[data-fee-payment]");if(!button)return;
   $("feePaymentChargeId").value=button.dataset.feePayment;
   $("feePaymentStudent").textContent="Student: "+button.dataset.feeStudent;
