@@ -50,6 +50,7 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - GET /api/admin/fees/charges (Admin session required; searchable fee register and calculated paid/outstanding balances)
 - POST /api/admin/fees/charges (Admin session + CSRF; create a fee charge for one or more active students or an entire class/section, up to 500 students)
 - POST /api/admin/fees/charges/:id/payments (Admin session + CSRF; record a manual payment against the outstanding balance and issue a unique receipt number)
+- GET /api/admin/fees/payments/:id/receipt (Admin session required; returns receipt details for the printable `receipt.html` page)
 - GET /api/admin/class-sections (admin session required)
 - POST /api/admin/class-sections (admin session + CSRF token required)
 - GET /api/admin/students (admin session required; supports q, classSectionId, limit and offset)
