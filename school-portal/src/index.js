@@ -309,6 +309,24 @@ async function handleBootstrapAdmin(request, env) {
   return json({ success: true, message: "Administrator account created. Remove the bootstrap secret after setup." }, 201);
 }
 
+async function requireTeacher(request, env) {
+  const session = await getSession(request, env.DB);
+  if (!session) return { error: json({ error: "Authentication required." }, 401) };
+  if (session.role !== "teacher") return { error: json({ error: "Teacher access required." }, 403) };
+  if (session.must_change_password) return { error: json({ error: "Change your password before using teacher features." }, 403) };
+  return { session };
+}
+
+async function handleTeacherAssignments(request, env) {
+  const auth = await requireTeacher(request, env);
+  if (auth.error) return auth.error;
+  const teacher = await env.DB.prepare("SELECT tp.id, tp.full_name AS fullName, tp.staff_code AS staffCode FROM teacher_profiles tp JOIN users u ON u.id = tp.user_id WHERE tp.user_id = ? AND tp.is_active = 1 AND u.is_active = 1 AND u.role = 'teacher'").bind(auth.session.user_id).first();
+  if (!teacher) return json({ error: "Teacher profile is inactive or unavailable." }, 403);
+  const result = await env.DB.prepare("SELECT cs.id AS classSectionId, cs.class_name AS className, cs.section_name AS sectionName, cs.academic_year AS academicYear, COUNT(s.id) AS studentCount FROM teacher_class_sections tcs JOIN class_sections cs ON cs.id = tcs.class_section_id AND cs.is_active = 1 LEFT JOIN students s ON s.class_section_id = cs.id AND s.is_active = 1 WHERE tcs.teacher_id = ? AND tcs.is_active = 1 GROUP BY cs.id, cs.class_name, cs.section_name, cs.academic_year ORDER BY cs.class_name, cs.section_name, cs.academic_year").bind(teacher.id).all();
+  const assignments = result.results || [];
+  return json({ teacher: { fullName: teacher.fullName, staffCode: teacher.staffCode }, assignments, summary: { assignedSections: assignments.length, studentsAcrossAssignedSections: assignments.reduce((total, item) => total + Number(item.studentCount || 0), 0) } });
+}
+
 async function requireAdmin(request, env) {
   const session = await getSession(request, env.DB);
   if (!session) return { error: json({ error: "Authentication required." }, 401) };
@@ -1221,6 +1239,7 @@ export default {
       }
       if (url.pathname === "/api/setup/bootstrap-admin") return await handleBootstrapAdmin(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/login") return await handleLogin(request, env);
+      if (request.method === "GET" && url.pathname === "/api/teacher/assignments") return await handleTeacherAssignments(request, env);
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
