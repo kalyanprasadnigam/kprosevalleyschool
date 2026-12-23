@@ -700,3 +700,14 @@ test("Admin Fees workspace exposes class-wide charge creation and an accessible 
   assert.ok(adminPage.includes('amountPaise:Math.round(amount*100)'));
   assert.ok(adminPage.includes('populateFeeClassOptions'));
 });
+
+test("Parent fee overview is limited to active children linked to the signed-in guardian", () => {
+  assert.match(source, /async function handleParentFees\(request, env\)[\s\S]*?requireParent\(request, env\)[\s\S]*?sg\.guardian_id = \?/);
+  assert.match(source, /url\.pathname === "\/api\/parent\/fees"[\s\S]*?handleParentFees/);
+  assert.match(source, /JOIN students s ON s\.id = sg\.student_id AND s\.is_active = 1/);
+  const script = parentPage.slice(parentPage.indexOf("<script>") + 8, parentPage.indexOf("</script>"));
+  assert.doesNotThrow(() => new Script(script, { filename: "parent.html" }));
+  assert.ok(script.includes("/api/parent/fees"));
+  assert.ok(script.includes("renderFees(fees)"));
+  assert.ok(parentPage.includes('id="parentFeeRows"'));
+});
