@@ -273,6 +273,58 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .student-dialog-kicker{display:inline-block;margin-bottom:7px;color:#5d85ad;font-size:10px;font-weight:800;letter-spacing:.14em}
 @media(prefers-reduced-motion:reduce){.student-skeleton span{animation:none;background:#edf2f8}}
 
+
+/* Class sections and Excel import guided workflows */
+.class-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+#classForm{padding:18px;border:1px solid rgba(117,151,190,.17);border-radius:16px;background:linear-gradient(145deg,rgba(248,251,255,.96),rgba(239,246,253,.8));box-shadow:inset 0 1px rgba(255,255,255,.95)}
+#classForm>div{min-width:0}
+#classForm label{font-size:12px}
+#classForm button{min-height:43px}
+#classRows td:last-child button{padding:8px 12px;font-size:12px}
+.import-stepper{display:flex;align-items:center;gap:10px;margin:18px 0 20px;padding:15px 17px;border:1px solid rgba(117,151,190,.17);border-radius:16px;background:linear-gradient(110deg,rgba(255,255,255,.9),rgba(239,246,255,.8))}
+.import-step{display:flex;align-items:center;gap:9px;min-width:0;color:#8796a8}
+.import-step>span{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid #d6e0eb;border-radius:50%;background:#fff;font-size:12px;font-weight:800}
+.import-step>div{display:grid;gap:1px;min-width:0}
+.import-step strong{font-size:12px;color:#516981}
+.import-step small{font-size:10px;color:#8b9aab}
+.import-stepper>i{height:1px;flex:1;min-width:12px;background:#d9e3ee}
+.import-step.is-current>span{border-color:#3e83c4;background:linear-gradient(140deg,#245b99,#4287ce);color:#fff;box-shadow:0 4px 12px rgba(44,103,164,.2)}
+.import-step.is-current strong{color:#1e5487}
+.import-step.is-done>span{border-color:#b6e6cf;background:#e7f8ef;color:#18774f}
+.import-dropzone{position:relative;display:grid;justify-items:center;gap:7px;padding:25px 16px;border:1.5px dashed rgba(74,132,189,.42);border-radius:17px;background:linear-gradient(145deg,#f4f9ff,#f4fbfa);text-align:center;transition:border-color .2s,background .2s}
+.import-dropzone:hover{border-color:#5595ca;background:linear-gradient(145deg,#edf6ff,#effbf8)}
+.import-dropzone>span{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#e3f1ff;color:#3879b6;font-size:22px}
+.import-dropzone strong{color:#294d70;font-size:14px}
+.import-dropzone small{color:#8292a4;font-size:11px}
+.import-dropzone input{max-width:360px;background:transparent;border:0;min-height:0;padding:7px}
+#importFileHelp{display:block;margin-top:7px;font-size:11px}
+#importPreview{max-height:460px}
+#importSummary{font-weight:700}
+#accountForm{padding:18px;border:1px solid rgba(117,151,190,.16);border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(242,247,253,.78))}
+#accountForm .full{grid-column:1/-1}
+#accountForm label,#teacherAssignmentForm label{font-size:12px}
+#accountForm .form-actions{padding-top:7px}
+#accountForm .form-actions button{min-width:150px}
+#accountListSearch,#accountRoleFilter,#accountStatusFilter{background:rgba(255,255,255,.92)}
+#accountRows td:last-child .actions{gap:6px}
+#accountRows td:last-child button{padding:7px 9px;font-size:11px}
+#accountsTab>.section{padding:18px;border:1px solid rgba(117,151,190,.16);border-radius:17px;background:rgba(248,251,255,.75)}
+#accountsTab h2{margin-bottom:5px}
+#teacherAssignmentForm{padding:15px;border-radius:14px;background:linear-gradient(120deg,#f1f7ff,#f1faf8)}
+@media(max-width:620px){
+ .class-overview{gap:8px}
+ .class-overview .student-metric{padding:12px}
+ .import-stepper{gap:5px;padding:12px 8px}
+ .import-step{gap:5px}
+ .import-step>span{flex-basis:25px;width:25px;height:25px;font-size:10px}
+ .import-step strong{font-size:10px}
+ .import-step small{font-size:9px}
+ .import-dropzone{padding:18px 10px}
+ #accountForm{padding:13px}
+ #accountForm .form-actions button{min-width:0}
+ #accountsTab>.section{padding:13px}
+}
+
 </style>
 <style>
 /* Device-tier dashboard layout: compact touch controls, balanced tablet, full desktop. */
@@ -328,12 +380,23 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 </div>
 <div class="student-filter-heading"><span>Find and filter students</span><small>Search by name, admission number or class</small></div>
 <div class="toolbar student-toolbar"><div class="student-search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search name or admission number" aria-label="Search students"></div><select id="filterClass" aria-label="Filter class"><option value="">All classes</option></select><select id="filterStatus" aria-label="Filter student status"><option value="all">All statuses</option><option value="active">Active only</option><option value="archived">Archived only</option></select><button id="refresh" class="secondary" type="button">Refresh</button><button id="clearStudentFilters" class="secondary" type="button">Clear filters</button></div><div id="studentMsg" class="notice hidden" role="status"></div><div id="studentFilterSummary" class="student-filter-summary" aria-live="polite">Showing all student records</div><div class="table-wrap student-table-wrap"><table><thead><tr><th>Admission No.</th><th>Student</th><th>Class</th><th>Academic year</th><th>Status</th><th>Action</th></tr></thead><tbody id="studentRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div><div class="row section" aria-label="Student list pagination"><small id="pageInfo" role="status" aria-live="polite" aria-atomic="true">Showing first page</small><div class="actions"><button id="prevPage" class="secondary" type="button" disabled>Previous</button><button id="nextPage" class="secondary" type="button" disabled>Next</button></div></div></section>
-<section id="classesTab" class="panel hidden" role="tabpanel" aria-labelledby="classesTabButton" tabindex="0"><div class="row"><div><h2>Classes & Sections</h2><p>Add class/section combinations for student records.</p></div><button id="refreshClasses" class="secondary" type="button">Refresh classes</button></div><p id="classListStatus" class="notice" role="status" aria-live="polite" aria-atomic="true">Class and section records will appear here.</p><form id="classForm" class="grid section"><div><label for="className">Class name</label><input id="className" placeholder="Class 6" maxlength="40" required></div><div><label for="sectionName">Section</label><input id="sectionName" placeholder="A" maxlength="20" required></div><div><label for="year">Academic year</label><input id="year" placeholder="2026-2027" pattern="[0-9]{4}-[0-9]{4}" required></div><div style="align-self:end"><button>Add class / section</button></div></form><div id="classMsg" class="notice hidden" role="status"></div><div class="table-wrap section"><table><thead><tr><th>Class</th><th>Section</th><th>Academic year</th><th>Action</th></tr></thead><tbody id="classRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></section>
+<section id="classesTab" class="panel hidden" role="tabpanel" aria-labelledby="classesTabButton" tabindex="0"><div class="row"><div><h2>Classes & Sections</h2><p>Add class/section combinations for student records.</p></div><button id="refreshClasses" class="secondary" type="button">Refresh classes</button></div><div class="class-overview" aria-label="Class and section summary">
+  <article class="student-metric"><span class="metric-icon">▦</span><div><small>Active sections</small><strong id="classSectionCount">—</strong></div></article>
+  <article class="student-metric"><span class="metric-icon active-icon">◷</span><div><small>Academic years</small><strong id="classYearCount">—</strong></div></article>
+</div>
+<p id="classListStatus" class="notice" role="status" aria-live="polite" aria-atomic="true">Class and section records will appear here.</p><form id="classForm" class="grid section"><div><label for="className">Class name</label><input id="className" placeholder="Class 6" maxlength="40" required></div><div><label for="sectionName">Section</label><input id="sectionName" placeholder="A" maxlength="20" required></div><div><label for="year">Academic year</label><input id="year" placeholder="2026-2027" pattern="[0-9]{4}-[0-9]{4}" required></div><div style="align-self:end"><button>Add class / section</button></div></form><div id="classMsg" class="notice hidden" role="status"></div><div class="table-wrap section"><table><thead><tr><th>Class</th><th>Section</th><th>Academic year</th><th>Action</th></tr></thead><tbody id="classRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></section>
 <section id="importTab" class="panel hidden" role="tabpanel" aria-labelledby="importTabButton" tabindex="0">
   <h2>Import students from Excel</h2>
   <p>Upload an .xlsx file with columns Admission No, Full Name, Class and Section. Admission Date is optional. Maximum 500 student rows and 2 MB.</p>
+  <div class="import-stepper" aria-label="Excel import steps">
+    <div class="import-step is-current" id="importStep1"><span>1</span><div><strong>Choose file</strong><small>Upload workbook</small></div></div>
+    <i aria-hidden="true"></i>
+    <div class="import-step" id="importStep2"><span>2</span><div><strong>Review</strong><small>Check every row</small></div></div>
+    <i aria-hidden="true"></i>
+    <div class="import-step" id="importStep3"><span>3</span><div><strong>Confirm</strong><small>Add to register</small></div></div>
+  </div>
   <form id="importForm" class="grid section">
-    <div class="field full"><label for="importFile">Excel workbook (.xlsx)</label><input id="importFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required></div>
+    <div class="field full"><label for="importFile">Excel workbook (.xlsx)</label><div class="import-dropzone"><span aria-hidden="true">⇧</span><strong>Choose your Excel file</strong><small>Supported: .xlsx · Up to 2 MB · Maximum 500 student rows</small><input id="importFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" aria-describedby="importFileHelp" required></div><small id="importFileHelp" class="muted">Use the required columns: Admission No, Full Name, Class and Section. Admission Date is optional.</small></div>
     <div class="field full"><div class="actions"><button id="previewImport" type="submit">Upload & preview</button><button id="clearImport" class="secondary" type="button">Clear</button></div></div>
   </form>
   <div id="importMsg" class="notice hidden" role="status"></div>
@@ -388,7 +451,7 @@ async function enter(user){$("loginPanel").classList.add("hidden");$("logout").c
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("loginMsg");try{const d=await api("/auth/login",{method:"POST",body:JSON.stringify({username:$("username").value,password:$("password").value})});csrf=d.csrfToken||cookie("__Host-kprv_csrf");await enter(d.user)}catch(x){msg("loginMsg",x.message,"error")}});
 $("passwordForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/auth/change-password",{method:"POST",body:JSON.stringify({currentPassword:$("currentPassword").value,newPassword:$("newPassword").value})});await api("/auth/logout",{method:"POST"});csrf="";loginScreen("Password updated. Please sign in again.")}catch(x){msg("passwordMsg",x.message,"error")}});
 $("logout").addEventListener("click",async()=>{try{await api("/auth/logout",{method:"POST"})}catch(x){}csrf="";loginScreen("You have been signed out.")});
-let classLoadRequest=0;async function loadClasses(){const request=++classLoadRequest;const refresh=$("refreshClasses");if(refresh){refresh.disabled=true;refresh.textContent="Refreshing…"}$("classListStatus").textContent="Loading class and section records…";$("classListStatus").className="notice";$("classRows").innerHTML='<tr><td colspan="4">Loading…</td></tr>';try{const d=await api("/admin/class-sections");if(request!==classLoadRequest)return;const previousFilter=$("filterClass").value,previousStudentClass=$("studentClass").value;classes=d.classSections||[];const opts=classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.className+" - "+c.sectionName+" ("+c.academicYear+")")+"</option>").join("");$("filterClass").innerHTML='<option value="">All classes</option>'+opts;$("studentClass").innerHTML='<option value="">Select class</option>'+opts;if(classes.some(c=>String(c.id)===previousFilter))$("filterClass").value=previousFilter;if(classes.some(c=>String(c.id)===previousStudentClass))$("studentClass").value=previousStudentClass;$("classRows").innerHTML=classes.length?classes.map(c=>"<tr><td>"+esc(c.className)+"</td><td>"+esc(c.sectionName)+"</td><td>"+esc(c.academicYear)+"</td><td><button class=\"secondary\" type=\"button\" data-class-edit=\""+esc(c.id)+"\">Edit</button></td></tr>").join(""):'<tr><td colspan="4">No active classes or sections. Add one above.</td></tr>';$("classListStatus").textContent=classes.length?classes.length+" active class/section record"+(classes.length===1?"":"s")+" loaded.":"No active class/section records yet.";$("classListStatus").className="notice success"}catch(x){if(request!==classLoadRequest)return;$("classRows").innerHTML='<tr><td colspan="4">Could not load class/section records.</td></tr>';$("classListStatus").textContent="Could not load classes. Select Refresh classes to retry.";$("classListStatus").className="notice error"}finally{if(request===classLoadRequest&&refresh){refresh.disabled=false;refresh.textContent="Refresh classes"}}}
+let classLoadRequest=0;async function loadClasses(){const request=++classLoadRequest;const refresh=$("refreshClasses");if(refresh){refresh.disabled=true;refresh.textContent="Refreshing…"}$("classListStatus").textContent="Loading class and section records…";$("classListStatus").className="notice";$("classRows").innerHTML='<tr><td colspan="4">Loading…</td></tr>';try{const d=await api("/admin/class-sections");if(request!==classLoadRequest)return;const previousFilter=$("filterClass").value,previousStudentClass=$("studentClass").value;classes=d.classSections||[];$("classSectionCount").textContent=String(classes.length);$("classYearCount").textContent=String(new Set(classes.map(c=>c.academicYear).filter(Boolean)).size);const opts=classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.className+" - "+c.sectionName+" ("+c.academicYear+")")+"</option>").join("");$("filterClass").innerHTML='<option value="">All classes</option>'+opts;$("studentClass").innerHTML='<option value="">Select class</option>'+opts;if(classes.some(c=>String(c.id)===previousFilter))$("filterClass").value=previousFilter;if(classes.some(c=>String(c.id)===previousStudentClass))$("studentClass").value=previousStudentClass;$("classRows").innerHTML=classes.length?classes.map(c=>"<tr><td>"+esc(c.className)+"</td><td>"+esc(c.sectionName)+"</td><td>"+esc(c.academicYear)+"</td><td><button class=\"secondary\" type=\"button\" data-class-edit=\""+esc(c.id)+"\">Edit</button></td></tr>").join(""):'<tr><td colspan="4">No active classes or sections. Add one above.</td></tr>';$("classListStatus").textContent=classes.length?classes.length+" active class/section record"+(classes.length===1?"":"s")+" loaded.":"No active class/section records yet.";$("classListStatus").className="notice success"}catch(x){if(request!==classLoadRequest)return;$("classSectionCount").textContent="—";$("classYearCount").textContent="—";$("classRows").innerHTML='<tr><td colspan="4">Could not load class/section records.</td></tr>';$("classListStatus").textContent="Could not load classes. Select Refresh classes to retry.";$("classListStatus").className="notice error"}finally{if(request===classLoadRequest&&refresh){refresh.disabled=false;refresh.textContent="Refresh classes"}}}
 async function loadStudents(reset=false){
   if(reset)page=0;
   const requestId=++studentRequestId,requestedPage=page;
@@ -665,8 +728,9 @@ async function loadImportHistory(reset=false){
 $("importHistoryPrev").addEventListener("click",()=>{if(importHistoryLoading||importHistoryOffset===0)return;importHistoryOffset=Math.max(0,importHistoryOffset-IMPORT_HISTORY_LIMIT);loadImportHistory()});
 $("importHistoryNext").addEventListener("click",()=>{if(importHistoryLoading||!importHistoryHasMore)return;importHistoryOffset+=IMPORT_HISTORY_LIMIT;loadImportHistory()});
 $("refreshImportHistory").addEventListener("click",()=>loadImportHistory(true));
+function setImportStep(step){[1,2,3].forEach(n=>{const el=$("importStep"+n);el.classList.toggle("is-current",n===step);el.classList.toggle("is-done",n<step)})}
 function clearImport(){
-  importPreviewRequestId++;importBatchId="";importPreview=null;$("importForm").reset();hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");$("importRows").innerHTML="";$("commitImport").disabled=true;
+  importPreviewRequestId++;importBatchId="";importPreview=null;$("importForm").reset();setImportStep(1);hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");$("importRows").innerHTML="";$("commitImport").disabled=true;
 }
 $("clearImport").addEventListener("click",clearImport);
 $("importForm").addEventListener("submit",async e=>{
@@ -678,7 +742,7 @@ $("importForm").addEventListener("submit",async e=>{
   try{
     const d=await api("/admin/students/import/preview",{method:"POST",body:form});
     if(requestId!==importPreviewRequestId)return;
-    importBatchId=d.batchId;importPreview=d;
+    importBatchId=d.batchId;importPreview=d;setImportStep(2);
     const s=d.summary;
     $("importSummary").textContent="Rows: "+s.totalRows+" · Valid: "+s.validRows+" · Errors: "+s.invalidRows;
     $("importSummary").className="notice "+(s.invalidRows?"error":"success");$("importSummary").classList.remove("hidden");
@@ -695,7 +759,7 @@ $("commitImport").addEventListener("click",async()=>{
   const button=$("commitImport");button.disabled=true;button.textContent="Importing…";
   try{
     const d=await api("/admin/students/import/commit",{method:"POST",body:JSON.stringify({batchId:importBatchId})});
-    msg("importMsg",d.message+" Imported: "+d.importedCount,"success");hide("importCommitWrap");importBatchId="";importPreview=null;
+    msg("importMsg",d.message+" Imported: "+d.importedCount,"success");setImportStep(3);hide("importCommitWrap");importBatchId="";importPreview=null;
     await loadStudents(true);
     document.querySelector('[data-tab="students"]').click();
   }catch(x){msg("importMsg",x.message,"error");button.disabled=false}
