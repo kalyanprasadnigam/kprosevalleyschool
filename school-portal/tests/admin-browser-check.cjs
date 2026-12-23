@@ -23,6 +23,7 @@ const server = createServer(async (req, res) => {
 const sampleClass = { id: "class-1", className: "Class 6", sectionName: "A", academicYear: "2026-2027" };
 const sampleStudent = { id: "student-1", admissionNumber: "KPRV-001", fullName: "Sample Student", className: "Class 6", sectionName: "A", academicYear: "2026-2027", isActive: 1 };
 const archivedStudent = { id: "student-2", admissionNumber: "KPRV-002", fullName: "Archived Student", className: "Class 6", sectionName: "A", academicYear: "2026-2027", isActive: 0 };
+const sampleFee = { id: "fee-1", title: "Monthly fee", periodLabel: "December 2026", academicYear: "2026-2027", feeType: "monthly", feeTypeLabel: "Regular / Monthly Fee", studentId: "student-1", studentName: "Sample Student", admissionNumber: "KPRV-001", className: "Class 6", sectionName: "A", amountPaise: 90000, paidPaise: 0, balancePaise: 90000, status: "pending", dueDate: "2026-12-31" };
 async function mockApi(page, admin = true) {
   await page.route("**/api/**", async route => {
     const pathname = new URL(route.request().url()).pathname;
@@ -33,6 +34,9 @@ async function mockApi(page, admin = true) {
     else if (pathname === "/api/admin/accounts") body = { accounts: [] };
     else if (pathname === "/api/admin/teacher-assignments") body = { assignments: [] };
     else if (pathname === "/api/admin/students/import/history") body = { batches: [], hasMore: false };
+    else if (pathname === "/api/admin/fees/charges" && route.request().method() === "GET") body = { feeCharges: [sampleFee], hasMore: false };
+    else if (pathname === "/api/admin/fees/charges" && route.request().method() === "POST") body = { success: true, createdCount: 1, chargeIds: ["fee-new"] };
+    else if (/^\/api\/admin\/fees\/charges\/[^/]+\/payments$/.test(pathname)) body = { success: true, receiptNumber: "KPRV-2026-AB12CD34" };
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   });
 }
@@ -92,8 +96,25 @@ async function mockApi(page, admin = true) {
     await page.keyboard.press("ArrowRight");
     if (await page.locator('[data-tab="classes"]').getAttribute("aria-selected") !== "true") throw new Error("ArrowRight did not activate Classes tab");
     await page.keyboard.press("End");
-    if (await page.locator('[data-tab="accounts"]').getAttribute("aria-selected") !== "true") throw new Error("End did not activate Accounts tab");
+    if (await page.locator('[data-tab="fees"]').getAttribute("aria-selected") !== "true") throw new Error("End did not activate Fees tab");
+    await page.locator("#feeRows").getByText("Sample Student").waitFor();
+    if (await page.locator("#feeCount").textContent() !== "1") throw new Error("Fee register did not load its summary metrics");
+    await page.locator('[data-tab="accounts"]').click();
     await page.locator("#accountListSummary").waitFor();
+    await page.locator('[data-tab="fees"]').click();
+    await page.locator('[data-fee-payment="fee-1"]').click();
+    await page.locator("#feePaymentDialog").waitFor({ state: "visible" });
+    await page.locator("#feePaymentAmount").fill("450");
+    await page.locator("#saveFeePayment").click();
+    await page.locator("#feePaymentDialog").waitFor({ state: "hidden" });
+    await page.locator("#feeClassSection").selectOption("class-1");
+    await page.locator("#feeTitle").fill("January monthly fee");
+    await page.locator("#feeAcademicYear").fill("2026-2027");
+    await page.locator("#feePeriod").fill("January 2027");
+    await page.locator("#feeAmount").fill("900");
+    await page.locator("#feeCreateForm button[type=submit]").click();
+    await page.locator("#feeCreateMsg").getByText("1 fee charge created successfully.").waitFor();
+
     await page.locator('[data-tab="students"]').click();
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
