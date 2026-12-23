@@ -37,10 +37,19 @@
         <a href="admission.html">Admissions</a>
         <a class="active" href="gallery.html" aria-current="page">Gallery</a>
         <a href="contact.html">Contact</a>
+        <button id="siteSearchToggle" class="nav-search" type="button" aria-label="Search website" aria-expanded="false" aria-controls="siteSearchPanel"><span aria-hidden="true">⌕</span><span>Search</span></button>
         <a class="nav-login" href="../school-portal/login.html">Login <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
+<div class="site-search-panel" id="siteSearchPanel" hidden aria-hidden="true">
+  <section class="site-search-card" role="dialog" aria-modal="true" aria-labelledby="siteSearchTitle">
+    <div class="site-search-top"><div><p class="site-search-eyebrow">K.P. ROSE VALLEY SCHOOL</p><h2 id="siteSearchTitle">Search the website</h2></div><button id="siteSearchClose" class="site-search-close" type="button" aria-label="Close website search">×</button></div>
+    <form id="siteSearchForm" role="search"><label class="search-sr-only" for="siteSearchInput">Search school information</label><input id="siteSearchInput" type="search" placeholder="Try admissions, school fees, gallery, address…" autocomplete="off" spellcheck="false"><button type="submit">Search</button></form>
+    <p id="siteSearchStatus" class="site-search-status" role="status" aria-live="polite">Search admissions, school information, photos and contact details.</p>
+    <ul id="siteSearchResults" class="site-search-results"></ul>
+  </section>
+</div>
 
   <main id="main-content">
     <section class="hero">
