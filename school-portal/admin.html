@@ -372,7 +372,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <main>
 <section id="loginPanel" class="panel login"><h1>Admin login</h1><p>Sign in with your school administrator account.</p><form id="loginForm" class="section"><label for="username">Username</label><input id="username" autocomplete="username" required maxlength="80"><div class="section"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required maxlength="256"></div><div class="actions section"><button>Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
 <section id="passwordPanel" class="panel login hidden"><h1>Change password</h1><p>A password update is required before continuing.</p><form id="passwordForm" class="section"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" required><div class="section"><label for="newPassword">New password (minimum 12 characters)</label><input id="newPassword" type="password" minlength="12" required></div><div class="actions section"><button>Update password</button></div></form><div id="passwordMsg" class="notice hidden" role="status"></div></section>
-<section id="dashboard" class="hidden"><div class="row"><div><h1>Admin Dashboard</h1><p id="welcome"></p></div><span class="pill">Administrator</span></div><div class="tabs" role="tablist" aria-label="Admin dashboard sections"><button id="studentsTabButton" type="button" role="tab" aria-controls="studentsTab" tabindex="0" data-tab="students" aria-selected="true">Students</button><button id="classesTabButton" type="button" role="tab" aria-controls="classesTab" tabindex="-1" data-tab="classes" aria-selected="false">Classes & Sections</button><button id="importTabButton" type="button" role="tab" aria-controls="importTab" tabindex="-1" data-tab="import" aria-selected="false">Excel Import</button><button id="accountsTabButton" type="button" role="tab" aria-controls="accountsTab" tabindex="-1" data-tab="accounts" aria-selected="false">Accounts & Teachers</button></div>
+<section id="dashboard" class="hidden"><div class="row"><div><h1>Admin Dashboard</h1><p id="welcome"></p></div><span class="pill">Administrator</span></div><div class="tabs" role="tablist" aria-label="Admin dashboard sections"><button id="studentsTabButton" type="button" role="tab" aria-controls="studentsTab" tabindex="0" data-tab="students" aria-selected="true">Students</button><button id="classesTabButton" type="button" role="tab" aria-controls="classesTab" tabindex="-1" data-tab="classes" aria-selected="false">Classes & Sections</button><button id="importTabButton" type="button" role="tab" aria-controls="importTab" tabindex="-1" data-tab="import" aria-selected="false">Excel Import</button><button id="accountsTabButton" type="button" role="tab" aria-controls="accountsTab" tabindex="-1" data-tab="accounts" aria-selected="false">Accounts & Teachers</button><button id="feesTabButton" type="button" role="tab" aria-controls="feesTab" tabindex="-1" data-tab="fees" aria-selected="false">Fees</button></div>
 <section id="studentsTab" class="panel" role="tabpanel" aria-labelledby="studentsTabButton" tabindex="0"><div class="row"><div><h2>Student Management</h2><p>Search, add, edit and archive records.</p></div><button id="addStudent" type="button">+ Add student</button></div><div class="student-overview" aria-label="Current student page summary">
   <article class="student-metric"><span class="metric-icon">▤</span><div><small>Records on this page</small><strong id="studentPageCount" aria-live="polite">—</strong></div></article>
   <article class="student-metric"><span class="metric-icon active-icon">✓</span><div><small>Active on this page</small><strong id="studentActiveCount">—</strong></div></article>
@@ -408,6 +408,32 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div id="importHistoryMsg" class="notice hidden" role="status"></div>
   <div class="table-wrap section"><table><thead><tr><th>File</th><th>Date</th><th>Status</th><th>Rows</th><th>Valid / Errors</th><th>Imported</th><th>Report</th></tr></thead><tbody id="importHistoryRows"><tr><td colspan="7">Open this tab to load history.</td></tr></tbody></table></div>
   <div class="form-actions section" aria-label="Import history pages"><button id="importHistoryPrev" class="secondary" type="button" disabled>Previous</button><span id="importHistoryPage" aria-live="polite">Page 1</span><button id="importHistoryNext" class="secondary" type="button" disabled>Next</button></div>
+</section>
+<section id="feesTab" class="panel hidden" role="tabpanel" aria-labelledby="feesTabButton" tabindex="0">
+  <div class="row"><div><h2>Fees Management</h2><p>Create regular, registration, trip and manual extra charges for a class or section.</p></div><button id="refreshFees" class="secondary" type="button">Refresh fees</button></div>
+  <div class="class-overview" aria-label="Fee register overview">
+    <article class="student-metric"><span class="metric-icon">₹</span><div><small>Charges shown</small><strong id="feeCount">—</strong></div></article>
+    <article class="student-metric"><span class="metric-icon active-icon">✓</span><div><small>Collected in shown rows</small><strong id="feeCollected">—</strong></div></article>
+    <article class="student-metric"><span class="metric-icon archived-icon">◷</span><div><small>Outstanding in shown rows</small><strong id="feeOutstanding">—</strong></div></article>
+  </div>
+  <h3 class="section">Create fee charges</h3>
+  <p>Choose a class/section to create the same fee for all active students in that group. Amounts are entered in rupees.</p>
+  <form id="feeCreateForm" class="grid section">
+    <div><label for="feeType">Fee type</label><select id="feeType" required><option value="monthly">Regular / Monthly</option><option value="registration">Registration</option><option value="trip">Trip</option><option value="manual_extra">Manual extra</option></select></div>
+    <div><label for="feeClassSection">Class / section</label><select id="feeClassSection" required><option value="">Select class / section</option></select></div>
+    <div><label for="feeTitle">Fee title</label><input id="feeTitle" maxlength="120" placeholder="December monthly fee" required></div>
+    <div><label for="feeAcademicYear">Academic year</label><input id="feeAcademicYear" placeholder="2026-2027" pattern="[0-9]{4}-[0-9]{4}" required></div>
+    <div><label for="feePeriod">Period / reference (optional)</label><input id="feePeriod" maxlength="40" placeholder="December 2026"></div>
+    <div><label for="feeAmount">Amount (₹)</label><input id="feeAmount" type="number" min="1" max="10000000" step="0.01" inputmode="decimal" placeholder="900.00" required></div>
+    <div><label for="feeDueDate">Due date (optional)</label><input id="feeDueDate" type="date"></div>
+    <div class="full"><label for="feeNotes">Notes (optional)</label><input id="feeNotes" maxlength="500" placeholder="Additional details for the school record"></div>
+    <div class="full actions"><button id="createFeeCharges" type="submit">Create charges for active class students</button></div>
+  </form>
+  <div id="feeCreateMsg" class="notice hidden" role="status" aria-live="polite"></div>
+  <div class="student-filter-heading section"><span>Fee register</span><small>Filter by class, payment status or student</small></div>
+  <div class="toolbar student-toolbar"><input id="feeSearch" type="search" placeholder="Search student or admission number" aria-label="Search fees by student"><select id="feeClassFilter" aria-label="Filter fees by class"><option value="">All classes</option></select><select id="feeStatusFilter" aria-label="Filter fee status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="part_paid">Part paid</option><option value="paid">Paid</option><option value="waived">Waived</option></select><input id="feeYearFilter" placeholder="Academic year" aria-label="Filter by academic year"><button id="applyFeeFilters" class="secondary" type="button">Apply filters</button></div>
+  <div id="feeListMsg" class="notice" role="status" aria-live="polite">Fee records will appear here.</div>
+  <div class="table-wrap student-table-wrap"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Fee / Period</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Due date</th></tr></thead><tbody id="feeRows"><tr><td colspan="9">Open Fees to load records.</td></tr></tbody></table></div>
 </section>
 <section id="accountsTab" class="panel hidden" role="tabpanel" aria-labelledby="accountsTabButton" tabindex="0">
   <div class="row"><div><h2>Login Accounts</h2><p>Create and manage Teacher, Student and Parent access.</p></div><button id="refreshAccounts" class="secondary" type="button">Refresh</button></div>
@@ -498,9 +524,65 @@ $("cancelClassEdit").addEventListener("click",()=>$("classSectionDialog").close(
 $("classSectionEditForm").addEventListener("submit",async e=>{e.preventDefault();const id=$("classSectionId").value;try{await api("/admin/class-sections/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({className:$("editClassName").value.trim(),sectionName:$("editSectionName").value.trim(),academicYear:$("editYear").value.trim()})});$("classSectionDialog").close();msg("classMsg","Class / section updated.","success");await loadClasses();await loadStudents(true)}catch(x){msg("classEditMsg",x.message,"error")}});
 $("archiveClass").addEventListener("click",async()=>{const id=$("classSectionId").value;if(!id||!confirm("Archive this class/section? Active students must be moved first."))return;try{await api("/admin/class-sections/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({isActive:false})});$("classSectionDialog").close();msg("classMsg","Class / section archived.","success");await loadClasses();await loadStudents(true)}catch(x){msg("classEditMsg",x.message,"error")}});
 $("classForm").addEventListener("submit",async e=>{e.preventDefault();if(classSaving)return;classSaving=true;const submit=$("classForm").querySelector("button:not([type])");if(submit){submit.disabled=true;submit.textContent="Adding…"}try{await api("/admin/class-sections",{method:"POST",body:JSON.stringify({className:$("className").value.trim(),sectionName:$("sectionName").value.trim(),academicYear:$("year").value.trim()})});$("classForm").reset();msg("classMsg","Class / section added.","success");await loadClasses()}catch(x){msg("classMsg",x.message,"error")}finally{classSaving=false;if(submit){submit.disabled=false;submit.textContent="Add class / section"}}});
+
+function populateFeeClassOptions(){
+  const options=classes.map(item=>'<option value="'+esc(item.id)+'" data-year="'+esc(item.academicYear)+'">'+esc(item.className+" - "+item.sectionName+" ("+item.academicYear+")")+"</option>").join("");
+  const create=$("feeClassSection"),filter=$("feeClassFilter");
+  const previousCreate=create.value,previousFilter=filter.value;
+  create.innerHTML='<option value="">Select class / section</option>'+options;
+  filter.innerHTML='<option value="">All classes</option>'+options;
+  if(classes.some(item=>item.id===previousCreate))create.value=previousCreate;
+  if(classes.some(item=>item.id===previousFilter))filter.value=previousFilter;
+}
+$("feeClassSection").addEventListener("change",()=>{
+  const selected=$("feeClassSection").selectedOptions[0];
+  if(selected?.dataset.year)$("feeAcademicYear").value=selected.dataset.year;
+});
+function money(paise){return "₹"+(Number(paise||0)/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+async function loadFees(){
+  $("feeListMsg").textContent="Loading fee register…";$("feeListMsg").className="notice";
+  $("feeRows").innerHTML='<tr><td colspan="9">Loading…</td></tr>';
+  try{
+    const params=new URLSearchParams();
+    if($("feeClassFilter").value)params.set("classSectionId",$("feeClassFilter").value);
+    if($("feeStatusFilter").value!=="all")params.set("status",$("feeStatusFilter").value);
+    if($("feeYearFilter").value.trim())params.set("academicYear",$("feeYearFilter").value.trim());
+    if($("feeSearch").value.trim())params.set("q",$("feeSearch").value.trim());
+    params.set("limit","100");
+    const data=await api("/admin/fees/charges?"+params.toString());
+    const rows=data.feeCharges||[];
+    $("feeCount").textContent=String(rows.length);
+    $("feeCollected").textContent=money(rows.reduce((sum,row)=>sum+Number(row.paidPaise||0),0));
+    $("feeOutstanding").textContent=money(rows.reduce((sum,row)=>sum+Number(row.balancePaise||0),0));
+    $("feeRows").innerHTML=rows.length?rows.map(row=>'<tr><td>'+esc(row.studentName)+'</td><td>'+esc(row.admissionNumber)+'</td><td>'+esc(row.className||"—")+' / '+esc(row.sectionName||"—")+'</td><td><strong>'+esc(row.title)+'</strong><small class="muted">'+esc(row.feeTypeLabel)+' · '+esc(row.periodLabel||row.academicYear)+'</small></td><td>'+money(row.amountPaise)+'</td><td>'+money(row.paidPaise)+'</td><td><strong>'+money(row.balancePaise)+'</strong></td><td><span class="pill '+(row.status==="paid"?"":"off")+'">'+esc(row.status.replace("_"," "))+'</span></td><td>'+esc(row.dueDate||"—")+'</td></tr>').join(""):'<tr><td colspan="9">No fee records match these filters.</td></tr>';
+    $("feeListMsg").textContent="Showing "+rows.length+" fee charge"+(rows.length===1?"":"s")+".";
+    $("feeListMsg").className="notice success";
+  }catch(error){$("feeListMsg").textContent=error.message+" Refresh to retry.";$("feeListMsg").className="notice error";$("feeRows").innerHTML='<tr><td colspan="9">Fee records could not be loaded.</td></tr>'}
+}
+$("refreshFees").addEventListener("click",loadFees);
+$("applyFeeFilters").addEventListener("click",loadFees);
+$("feeCreateForm").addEventListener("submit",async event=>{
+  event.preventDefault();const button=$("createFeeCharges");if(button.disabled)return;
+  const amount=Number($("feeAmount").value);
+  if(!Number.isFinite(amount)||amount<1||Math.round(amount*100)>1000000000){msg("feeCreateMsg","Enter a valid amount of at least ₹1.","error");return}
+  const selected=$("feeClassSection").selectedOptions[0];
+  if(!selected?.value){msg("feeCreateMsg","Select a class / section.","error");return}
+  button.disabled=true;button.textContent="Creating charges…";
+  try{
+    const data=await api("/admin/fees/charges",{method:"POST",body:JSON.stringify({
+      feeType:$("feeType").value,title:$("feeTitle").value.trim(),academicYear:$("feeAcademicYear").value.trim(),
+      periodLabel:$("feePeriod").value.trim()||null,amountPaise:Math.round(amount*100),dueDate:$("feeDueDate").value||null,
+      notes:$("feeNotes").value.trim()||null,classSectionId:selected.value
+    })});
+    msg("feeCreateMsg",data.createdCount+" fee charge"+(data.createdCount===1?"":"s")+" created successfully.","success");
+    $("feeCreateForm").reset();populateFeeClassOptions();await loadFees();
+  }catch(error){msg("feeCreateMsg",error.message,"error")}
+  finally{button.disabled=false;button.textContent="Create charges for active class students"}
+});
+
 const adminTabs=Array.from(document.querySelectorAll("[data-tab]"));
 document.querySelector(".tabs").addEventListener("keydown",e=>{if(!["ArrowRight","ArrowLeft","Home","End"].includes(e.key))return;const current=adminTabs.indexOf(document.activeElement);if(current<0)return;e.preventDefault();const next=e.key==="Home"?0:e.key==="End"?adminTabs.length-1:(current+(e.key==="ArrowRight"?1:-1)+adminTabs.length)%adminTabs.length;adminTabs[next].focus();adminTabs[next].click()});
-adminTabs.forEach(b=>b.addEventListener("click",()=>{adminTabs.forEach(t=>{t.setAttribute("aria-selected",String(t===b));t.setAttribute("tabindex",t===b?"0":"-1")});$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");$("accountsTab").classList.toggle("hidden",b.dataset.tab!=="accounts");if(b.dataset.tab==="import")loadImportHistory(true);if(b.dataset.tab==="accounts"){loadAccounts();loadTeacherAssignments()}}));
+adminTabs.forEach(b=>b.addEventListener("click",()=>{adminTabs.forEach(t=>{t.setAttribute("aria-selected",String(t===b));t.setAttribute("tabindex",t===b?"0":"-1")});$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");$("accountsTab").classList.toggle("hidden",b.dataset.tab!=="accounts");$("feesTab").classList.toggle("hidden",b.dataset.tab!=="fees");if(b.dataset.tab==="fees"){populateFeeClassOptions();loadFees()}if(b.dataset.tab==="import")loadImportHistory(true);if(b.dataset.tab==="accounts"){loadAccounts();loadTeacherAssignments()}}));
 
 let accountSearchTimer=null,accountStudentResults=[],accountStudentRequest=0;
 function updateAccountRole(){
