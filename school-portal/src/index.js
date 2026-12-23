@@ -353,6 +353,27 @@ async function handleStudentProfile(request, env) {
   } });
 }
 
+async function requireParent(request, env) {
+  const session = await getSession(request, env.DB);
+  if (!session) return { error: json({ error: "Authentication required." }, 401) };
+  if (session.role !== "parent") return { error: json({ error: "Parent access required." }, 403) };
+  if (session.must_change_password) return { error: json({ error: "Change your password before using parent features." }, 403) };
+  return { session };
+}
+
+async function handleParentChildren(request, env) {
+  const auth = await requireParent(request, env);
+  if (auth.error) return auth.error;
+  const guardian = await env.DB.prepare(
+    "SELECT gp.id, gp.full_name AS fullName FROM guardian_profiles gp JOIN users u ON u.id = gp.user_id WHERE gp.user_id = ? AND u.is_active = 1 AND u.role = 'parent' LIMIT 1",
+  ).bind(auth.session.user_id).first();
+  if (!guardian) return json({ error: "Parent profile is inactive or unavailable." }, 403);
+  const result = await env.DB.prepare(
+    "SELECT s.id, s.full_name AS fullName, s.admission_number AS admissionNumber, s.admission_date AS admissionDate, cs.class_name AS className, cs.section_name AS sectionName, cs.academic_year AS academicYear FROM student_guardians sg JOIN students s ON s.id = sg.student_id AND s.is_active = 1 LEFT JOIN class_sections cs ON cs.id = s.class_section_id AND cs.is_active = 1 WHERE sg.guardian_id = ? ORDER BY s.full_name COLLATE NOCASE",
+  ).bind(guardian.id).all();
+  return json({ parent: { fullName: guardian.fullName }, children: result.results || [] });
+}
+
 async function requireAdmin(request, env) {
   const session = await getSession(request, env.DB);
   if (!session) return { error: json({ error: "Authentication required." }, 401) };
@@ -1267,6 +1288,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/login") return await handleLogin(request, env);
       if (request.method === "GET" && url.pathname === "/api/teacher/assignments") return await handleTeacherAssignments(request, env);
       if (request.method === "GET" && url.pathname === "/api/student/profile") return await handleStudentProfile(request, env);
+      if (request.method === "GET" && url.pathname === "/api/parent/children") return await handleParentChildren(request, env);
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
