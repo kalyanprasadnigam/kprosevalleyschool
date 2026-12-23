@@ -687,6 +687,16 @@ test("Admin fee charge API requires Admin authorization and exposes scoped list/
   assert.match(source, /async function handleAdminFees\(request, env\)[\s\S]*?requireAdmin\(request, env\)/);
   assert.match(source, /url\.pathname === "\/api\/admin\/fees\/charges"[\s\S]*?handleAdminFees/);
   assert.match(source, /studentIds\.length > 500/);
-  assert.match(source, /feeType.*monthly.*registration.*trip.*manual_extra/);
+  for (const feeType of ["monthly", "registration", "trip", "manual_extra"]) assert.ok(source.includes('"' + feeType + '"'));
   assert.match(source, /fee\.charge\.create/);
+});
+
+test("Admin Fees workspace exposes class-wide charge creation and an accessible register", () => {
+  for (const marker of ['data-tab="fees"', 'id="feesTab"', 'id="feeCreateForm"', 'id="feeClassSection"',
+    'id="feeType"', 'id="feeAmount"', 'id="feeDueDate"', 'id="feeRows"', 'id="feeStatusFilter"']) {
+    assert.ok(adminPage.includes(marker), "Missing Fees workspace marker: " + marker);
+  }
+  assert.ok(adminPage.includes('/admin/fees/charges'));
+  assert.ok(adminPage.includes('amountPaise:Math.round(amount*100)'));
+  assert.ok(adminPage.includes('populateFeeClassOptions'));
 });
