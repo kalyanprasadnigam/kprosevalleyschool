@@ -53,7 +53,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add source regression coverage for public navigation keyboard/focus behavior, link-selection close, Escape dismissal, outside-pointer dismissal, tablet-breakpoint reset, and synchronized ARIA/visual state; CI passed in run `51120623502`.
 
 ## Phase 2 — Admin Dashboard & Account Management
-**Visual upgrade track: In progress — functionality is ahead of visual design; do not call the portal premium-complete until every screen is redesigned and browser-verified.**
+**Visual upgrade track: In progress — first motion layer browser-verified; full screen-by-screen premium redesign remains pending.**
 - [ ] Create a cohesive KPRV blue/indigo + aqua premium design system for the Admin portal while preserving the school logo and identity.
 - [ ] Redesign Admin sign-in and forced-password-change screens with school-logo treatment, animated ambient lighting, polished form controls, password visibility control, and accessible motion.
 - [ ] Redesign the Admin dashboard shell, navigation, responsive cards, data tables, filters, dialogs, empty/loading/error states, and mobile layouts.
@@ -62,7 +62,7 @@ Working branch: `website-premium-upgrade`
 - [ ] Add browser screenshots and regression tests for Login, password change, every Admin tab, dialogs, desktop/tablet/mobile, and reduced-motion mode.
 - [ ] Only after Admin visual verification, carry the shared design system into Teacher, Student, and Parent portals in Phase 3.
 - [ ] Review particle dissolve/sand crumble, liquid/gooey morph, shockwave and text-flip effects individually; use only where meaningful and performant, not as decoration on every control.
-- [ ] **In progress:** first Admin motion layer committed in `school-portal/admin.html` (animated school-logo sign-in, aurora ambience, spotlight/3D cards, magnetic pointer response, tap ripple, animated tabs/dialogs, and reduced-motion rules). Source regression and Worker + local D1 CI passed on commit `f519a9f`; mocked Chromium verification is still running on the latest test commit. Authentication/API flows were left intact.
+- [x] Implement and verify the first Admin motion layer in `school-portal/admin.html`: animated school-logo sign-in, aurora ambience, spotlight/3D cards, magnetic pointer response, tap ripple, animated tabs/dialogs, and reduced-motion rules. Source regression, Worker + local D1 integration, and mocked Chromium browser checks passed in GitHub Actions run `51228207757` (commit `85d38b0`). Authentication/API flows were left intact; this is the first visual layer, not the complete Admin redesign.
 - [ ] Replace the current Admin-only public Login destination with a shared role-aware sign-in entry for Admin, Teacher, Student, and Parent; route each authenticated role only to its authorized dashboard as those dashboards become available. The existing API authenticates all four roles, but only the Admin dashboard is currently implemented.
 - [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression and Worker + local D1 integration CI passed in run `51120623502`).
 - [x] Preserve the selected teacher and class/section in the assignment form when refreshing login accounts; retain selections only while the teacher/class remains available (source regression and Worker + local D1 integration CI passed in run `51120623502`).
