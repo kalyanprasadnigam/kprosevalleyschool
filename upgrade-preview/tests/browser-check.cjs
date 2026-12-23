@@ -70,6 +70,9 @@ const viewports = [
           }
           await searchToggle.click();
           await page.locator("#siteSearchPanel").waitFor({ state: "visible" });
+          await page.locator("#siteSearchResults a").last().focus();
+          await page.keyboard.press("Tab");
+          assert.equal(await page.locator("#siteSearchClose").evaluate(el => document.activeElement === el), true, file + " search dialog should trap keyboard focus");
           await page.locator("#siteSearchInput").fill("admission");
           const admissionResult = page.locator('#siteSearchResults a[href="admission.html"]').first();
           await admissionResult.waitFor({ state: "visible" });
