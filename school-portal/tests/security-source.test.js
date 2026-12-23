@@ -6,7 +6,7 @@ import { Script } from "node:vm";
 const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
 const adminPage = await readFile(new URL("../admin.html", import.meta.url), "utf8");
 const teacherPage = await readFile(new URL("../teacher.html", import.meta.url), "utf8");
-const teacherScript = teacherPage.match(/<script>([\s\S]*?)<\/script>/)?.[1] || "";
+const teacherScript = teacherPage.slice(teacherPage.indexOf("<script>") + 8, teacherPage.indexOf("</script>"));
 
 test("admin writes require same-origin CSRF validation", () => {
   assert.match(source, /async function requireAdmin\(request, env\)[\s\S]*?request\.method !== "GET"[\s\S]*?requireCsrf\(request, session\)/);
