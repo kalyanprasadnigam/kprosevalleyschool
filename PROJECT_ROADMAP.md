@@ -147,7 +147,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add audited manual payment recording, outstanding-balance enforcement and unique receipt numbers.
 - [x] Add Admin Fees workspace for bulk charge creation, fee register, filters and manual receipt entry.
 - [x] Add Parent read-only fee overview restricted to active children linked to the authenticated guardian.
-- [x] Verify fee creation, duplicate prevention, partial/full payments, receipt IDs and parent privacy in Worker + local D1 CI: 88 source tests and 23 Worker + local D1 integration tests passed in run `51376563584`.
+- [x] Verify fee creation, duplicate prevention, partial/full payments, receipt IDs and parent privacy in Worker + local D1 CI: 89 source tests and 23 Worker + local D1 integration tests passed in run `51378262795`.
 - [x] Verify Admin Fees workspace in mocked Chromium, including bulk charge creation and manual receipt entry in the browser suite (run `51376563584`).
 - [ ] Verify Parent fee overview in mocked Chromium at desktop/tablet/mobile widths.
 - [x] Add an Admin-only receipt lookup API, payment-to-receipt link and printable school-branded fee receipt page.
