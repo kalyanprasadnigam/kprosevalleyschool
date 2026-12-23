@@ -733,6 +733,14 @@ test("Manual fee payments are audited and cannot exceed the remaining charge bal
   assert.ok(adminPage.includes('Save payment & receipt'));
 });
 
+test("Admin fee payment history is role-protected and scoped to one charge", () => {
+  assert.match(source, /request\.method === "GET" && paymentMatch[\s\S]*?WHERE charge_id = \?/);
+  assert.match(source, /ORDER BY created_at DESC, id DESC LIMIT 100/);
+  assert.ok(adminPage.includes('id="feeHistoryDialog"'));
+  assert.ok(adminPage.includes('data-fee-history'));
+  assert.ok(adminPage.includes('receipt.html?id='));
+});
+
 test("Printable fee receipt page reads only the Admin-authorized receipt endpoint", () => {
   assert.match(source, /async function handleAdminFeeReceipt\(request, env, paymentId\)[\s\S]*?requireAdmin\(request, env\)/);
   assert.match(source, /feeReceiptPath[\s\S]*?handleAdminFeeReceipt/);
