@@ -1,0 +1,76 @@
+# K.P. Rose Valley School Portal API
+
+This folder contains the in-progress school portal: a Cloudflare Worker API using Cloudflare D1 (SQLite), an Admin dashboard, and separate Teacher, Student, Parent and shared Login pages.
+
+## Current scope
+
+- Password verification using PBKDF2-SHA-256.
+- Shared role-aware Login entry for Admin, Teacher, Student and Parent.
+- Separate Admin, Teacher, Student and Parent dashboard entry pages.
+- Teacher-scoped assigned class/section overview.
+- Student-scoped, view-only admission profile.
+- Parent-scoped view of active children linked to the authenticated guardian.
+- Secure, HttpOnly session cookie and a separate CSRF token cookie.
+- Same-origin checks on state-changing requests.
+- Session expiry and logout/revocation.
+- Login-attempt throttling stored as hashed identifiers.
+- Forced password-change flag support.
+- Initial D1 schema for students, guardians, teachers, class/sections, fees, payment records, Excel import batches/rows, sessions and audit logs.
+
+Attendance is intentionally not part of this schema.
+
+## Not ready for production
+
+This remains a development build, not a production-ready school portal. Excel import, complete fee workflows, payment gateway integration, operational backups, full cross-role browser testing, security review and deployment configuration remain incomplete. Do not enter real student or parent data.
+
+Do not upload real student records or use real parent credentials during development. No default admin account or password is created by the migration. The first administrator must be created once through `/api/setup/bootstrap-admin` after setting a high-entropy `ADMIN_BOOTSTRAP_TOKEN` as a Cloudflare Worker secret. The endpoint refuses to create another admin once one exists. Remove the secret after successful setup.
+
+## Local setup
+
+1. Install Node.js LTS.
+2. Copy wrangler.toml.example to wrangler.toml.
+3. Create a Cloudflare D1 database named kprv-school-portal-db and replace the example database ID in wrangler.toml.
+4. Install dependencies with npm install.
+5. Set a temporary local `ADMIN_BOOTSTRAP_TOKEN` in the local Wrangler environment before testing the one-time setup route; never commit the token.
+6. Apply the migration locally with npm run db:migrate:local.
+7. Start the API locally with npm run dev.
+
+The remote migration and deploy scripts are included for later use only. Do not run them until the database, secrets, backup plan and full security tests are ready and the school owner explicitly approves deployment.
+
+## API routes currently present
+
+- GET /api/health
+- POST /api/setup/bootstrap-admin (one-time; requires ADMIN_BOOTSTRAP_TOKEN Worker secret)
+- POST /api/auth/login
+- GET /api/auth/me
+- POST /api/auth/logout
+- POST /api/auth/change-password
+- GET /api/teacher/assignments (teacher session required; returns only the signed-in teacher’s active assigned class/sections and active student counts)
+- GET /api/parent/children and GET /api/parent/fees (parent session required; both are scoped to active children linked to the authenticated guardian)
+- GET /api/admin/fees/charges (Admin session required; searchable fee register and calculated paid/outstanding balances)
+- POST /api/admin/fees/charges (Admin session + CSRF; create a fee charge for one or more active students or an entire class/section, up to 500 students)
+- POST /api/admin/fees/charges/:id/payments (Admin session + CSRF; record a manual payment against the outstanding balance and issue a unique receipt number)
+- GET /api/admin/class-sections (admin session required)
+- POST /api/admin/class-sections (admin session + CSRF token required)
+- GET /api/admin/students (admin session required; supports q, classSectionId, limit and offset)
+- POST /api/admin/students (admin session + CSRF token required)
+- PATCH /api/admin/students/:id (admin session + CSRF token required; edit details or archive/reactivate)
+
+Login requires a same-origin JSON request. Authenticated state-changing requests require the CSRF token in the X-CSRF-Token header. Passwords are never stored in plaintext.
+
+## Important next steps
+
+- Verify the shared Login and all four role dashboards in mocked Chromium across desktop, tablet and mobile widths.
+- Complete cross-role API authorization tests and accessibility/performance review.
+- Complete the Admin-only .xlsx import workflow: parsing, validation, duplicate detection, preview, safe commit and reports.
+- Implement fee types, bulk class billing, paid/pending history and printable receipts.
+- Research and integrate a payment provider only after fees workflows and settlement requirements are approved.
+- Add backup/restore drills, security review and deployment configuration.
+
+## Admin dashboard frontend
+
+The Admin interface is available at `admin.html` and includes student/class/account management, Excel import, and the Fees workspace for class-wide charges and audited manual payments. The Teacher interface is available at `teacher.html` and uses the teacher-scoped `/api/teacher/assignments` endpoint. The Student interface is available at `student.html` and exposes only the signed-in student's own profile. The Parent interface is available at `parent.html`, exposes only active children linked to the signed-in guardian account, and provides a read-only fee overview for those linked children. It includes administrator sign-in, forced password change, student search/filter, student creation/editing/archive-reactivation, and class/section creation.
+
+The page calls the API at the same origin under `/api`. Before publishing the frontend, configure the hosting layer to route `/api/*` to this Worker on the **same HTTPS origin**. The session cookie uses the `__Host-` prefix and the browser dashboard reads only the non-HttpOnly CSRF cookie to send the required CSRF header. Do not place the Worker on a separate origin without designing and reviewing a secure same-site cookie and CORS arrangement.
+
+The dashboard has not yet been connected to a deployed Worker or a live D1 database. Use only a temporary local database and test accounts until the automated tests and security review are complete.
