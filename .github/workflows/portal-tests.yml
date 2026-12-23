@@ -45,3 +45,5 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run mocked Admin browser smoke checks
         run: node tests/admin-browser-check.cjs
+      - name: Run shared Login and role portal browser checks
+        run: node tests/role-browser-check.cjs
