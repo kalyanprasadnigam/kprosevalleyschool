@@ -150,7 +150,8 @@ Working branch: `website-premium-upgrade`
 - [x] Verify fee creation, duplicate prevention, partial/full payments, receipt IDs and parent privacy in Worker + local D1 CI: 88 source tests and 23 Worker + local D1 integration tests passed in run `51376563584`.
 - [x] Verify Admin Fees workspace in mocked Chromium, including bulk charge creation and manual receipt entry in the browser suite (run `51376563584`).
 - [ ] Verify Parent fee overview in mocked Chromium at desktop/tablet/mobile widths.
-- [ ] Add printable fee receipts and payment history detail view.
+- [x] Add an Admin-only receipt lookup API, payment-to-receipt link and printable school-branded fee receipt page.
+- [ ] Add payment history detail view.
 - [ ] Research payment provider costs and settlement requirements before any online payment integration.
 
 
