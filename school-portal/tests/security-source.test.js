@@ -690,6 +690,6 @@ test("Parent workspace script parses and exposes only the linked-child view", ()
   assert.match(parentPage, /id="loginForm"/);
   assert.match(parentPage, /id="passwordForm"/);
   assert.match(script, /\/api\/parent\/children/);
-  assert.match(script, /textContent = child\.fullName/);
+  assert.match(script, /name\.textContent=child\.fullName/);
   assert.doesNotMatch(parentPage, /attendance/i);
 });
