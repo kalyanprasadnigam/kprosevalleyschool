@@ -61,7 +61,7 @@ const viewports = [
           const loginLink = page.locator("#mainNav .nav-login");
           assert.equal(await loginLink.count(), 1, file + " should expose exactly one header Login link");
           assert.equal((await loginLink.textContent()).trim().replace(/\s+/g, " "), "Login ↗", file + " header action should be labelled Login");
-          assert.equal(await loginLink.getAttribute("href"), "../school-portal/admin.html", file + " Login should target the existing Admin sign-in page");
+          assert.equal(await loginLink.getAttribute("href"), "../school-portal/login.html", file + " Login should target the shared role-aware sign-in page");
           assert.ok(layout.scrollWidth <= layout.width + 2,
             file + " horizontal overflow at " + viewport.name + ": " + layout.scrollWidth + " > " + layout.width);
           assert.ok(layout.images.length >= 3, file + " should include school imagery");
