@@ -172,9 +172,10 @@ Working branch: `website-premium-upgrade`
 **Status: In progress**
 - [x] Role-based access controls, PBKDF2 password hashing, Secure/HttpOnly session cookies, session expiry/revocation, and persistent D1 login lockout (5 failed attempts per username/IP within 15 minutes; 15-minute lock). Baseline tests passed in run `51383749472`.
 - [x] Same-origin CSRF validation for protected writes and baseline security headers (CSP, frame/content-type protections, referrer policy, and no-store API responses).
-- [x] Record and verify audit events for bootstrap, account create/update, student create/update, class-section create/update, teacher assignment create/deactivate, import preview/commit, fee charge creation, and manual fee payment. No Admin audit-log viewer or retention policy exists yet.
+- [x] Record and verify audit events for bootstrap, account create/update, student create/update, class-section create/update, teacher assignment create/deactivate, import preview/commit, fee charge creation, and manual fee payment.
+- [x] Add a paginated Admin-only read API for audit events with optional action/entity filters; it returns safe event metadata and excludes credential/session hashes. Dashboard viewer and retention policy remain pending.
 - [x] Add `school-portal/BACKUP_AND_RECOVERY.md` with approval-gated D1 export, checksum, isolated restore-drill and recovery steps. No production export or restore drill has been run.
-- [ ] Verify the new atomic D1 login-failure counter update under the full CI suite.
+- [ ] Verify the new atomic D1 login-failure counter update, including concurrent failures, under the full CI suite.
 - [x] Automated source regression and Worker + local D1 integration tests passed in run `51383749472`; new atomic-counter regression is awaiting CI.
 - [ ] Cross-device, accessibility, and performance review.
 
