@@ -53,6 +53,16 @@ Working branch: `website-premium-upgrade`
 - [x] Add source regression coverage for public navigation keyboard/focus behavior, link-selection close, Escape dismissal, outside-pointer dismissal, tablet-breakpoint reset, and synchronized ARIA/visual state; CI passed in run `51120623502`.
 
 ## Phase 2 — Admin Dashboard & Account Management
+**Visual upgrade track: In progress — functionality is ahead of visual design; do not call the portal premium-complete until every screen is redesigned and browser-verified.**
+- [ ] Create a cohesive KPRV blue/indigo + aqua premium design system for the Admin portal while preserving the school logo and identity.
+- [ ] Redesign Admin sign-in and forced-password-change screens with school-logo treatment, animated ambient lighting, polished form controls, password visibility control, and accessible motion.
+- [ ] Redesign the Admin dashboard shell, navigation, responsive cards, data tables, filters, dialogs, empty/loading/error states, and mobile layouts.
+- [ ] Curate motion effects where they improve usability: animated aurora ambience, glass/spotlight surfaces, subtle 3D card tilt, magnetic primary actions on fine pointers, spring press, tap ripple, shimmer/loading states, and smooth reveal/transition.
+- [ ] Respect prefers-reduced-motion, keyboard/focus behavior, touch devices, and performance; do not simulate hardware haptics or add heavy animation runtimes without need.
+- [ ] Add browser screenshots and regression tests for Login, password change, every Admin tab, dialogs, desktop/tablet/mobile, and reduced-motion mode.
+- [ ] Only after Admin visual verification, carry the shared design system into Teacher, Student, and Parent portals in Phase 3.
+- [ ] Review particle dissolve/sand crumble, liquid/gooey morph, shockwave and text-flip effects individually; use only where meaningful and performant, not as decoration on every control.
+- [ ] **Started:** inspect the existing Admin CSS and interaction structure before visual changes; preserve all API/authentication behavior.
 - [ ] Replace the current Admin-only public Login destination with a shared role-aware sign-in entry for Admin, Teacher, Student, and Parent; route each authenticated role only to its authorized dashboard as those dashboards become available. The existing API authenticates all four roles, but only the Admin dashboard is currently implemented.
 - [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression and Worker + local D1 integration CI passed in run `51120623502`).
 - [x] Preserve the selected teacher and class/section in the assignment form when refreshing login accounts; retain selections only while the teacher/class remains available (source regression and Worker + local D1 integration CI passed in run `51120623502`).
