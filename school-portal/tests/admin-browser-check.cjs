@@ -36,7 +36,8 @@ async function mockApi(page, admin = true) {
     else if (pathname === "/api/admin/students/import/history") body = { batches: [], hasMore: false };
     else if (pathname === "/api/admin/fees/charges" && route.request().method() === "GET") body = { feeCharges: [sampleFee], hasMore: false };
     else if (pathname === "/api/admin/fees/charges" && route.request().method() === "POST") body = { success: true, createdCount: 1, chargeIds: ["fee-new"] };
-    else if (/^\/api\/admin\/fees\/charges\/[^/]+\/payments$/.test(pathname)) body = { success: true, receiptNumber: "KPRV-2026-AB12CD34" };
+    else if (/^\/api\/admin\/fees\/charges\/[^/]+\/payments$/.test(pathname)) body = { success: true, paymentId: "00000000-0000-4000-8000-000000000001", receiptNumber: "KPRV-2026-AB12CD34" };
+    else if (pathname === "/api/admin/fees/payments/00000000-0000-4000-8000-000000000001/receipt") body = { receipt: { receiptNumber: "KPRV-2026-AB12CD34", studentName: "Sample Student", admissionNumber: "KPRV-001", className: "Class 6", sectionName: "A", feeTitle: "Monthly fee", feeTypeLabel: "Regular / Monthly Fee", academicYear: "2026-2027", periodLabel: "December 2026", chargeAmountPaise: 90000, amountPaise: 45000, issuedAt: "2026-12-23T10:00:00.000Z" } };
     await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(body) });
   });
 }
@@ -107,6 +108,15 @@ async function mockApi(page, admin = true) {
     await page.locator("#feePaymentAmount").fill("450");
     await page.locator("#saveFeePayment").click();
     await page.locator("#feePaymentDialog").waitFor({ state: "hidden" });
+    await page.locator("#feeReceiptLink").waitFor({ state: "visible" });
+    if (!(await page.locator("#feeReceiptLink").getAttribute("href")).includes("receipt.html?id=")) throw new Error("Manual payment did not expose its printable receipt link");
+    await page.goto(`http://127.0.0.1:${address.port}/school-portal/receipt.html?id=00000000-0000-4000-8000-000000000001`);
+    await page.locator("#receiptCard").waitFor({ state: "visible" });
+    await page.getByText("KPRV-2026-AB12CD34").waitFor();
+    if (await page.locator("#printReceipt").isDisabled()) throw new Error("Printable receipt action did not become available");
+    await page.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
+    await page.locator("#dashboard").waitFor({ state: "visible" });
+
     await page.locator("#feeClassSection").selectOption("class-1");
     await page.locator("#feeTitle").fill("January monthly fee");
     await page.locator("#feeAcademicYear").fill("2026-2027");
