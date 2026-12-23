@@ -12,7 +12,7 @@ Working branch: `website-premium-upgrade`
 
 ## Phase 1 — Public Website Design & UI
 **Status: Browser verification complete; hosted preview URL blocked**
-- [x] Add a clearly visible, consistently styled **Login** button to the public header/navigation on all five upgrade-preview pages; it is available in the mobile menu and links to the existing Admin sign-in page. Added a browser regression assertion for the label, target and mobile-menu visibility; CI verification is pending.
+- [x] Add a clearly visible, consistently styled **Login** button to the public header/navigation on all five upgrade-preview pages; it is available in the mobile menu and links to the existing Admin sign-in page. Added browser regression assertions for the label, target and mobile-menu visibility. The first CI attempt exposed a test-only issue: `innerText` is empty while the responsive nav is collapsed; switched the label assertion to `textContent`.
 - [x] Static-structure audit of all five public pages; repaired malformed Home-page doctype/script fragment and rechecked page boundaries, duplicate IDs, loader/Back-to-Top counts, and referenced local assets (real-browser visual review completed on Chromium).
 - [x] Complete code-level audit and premium design pass for Home, About, Admission, Gallery, and Contact pages (Chromium viewport review completed; physical-device review remains pending).
 - [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; Chromium browser verification completed).
@@ -53,7 +53,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add source regression coverage for public navigation keyboard/focus behavior, link-selection close, Escape dismissal, outside-pointer dismissal, tablet-breakpoint reset, and synchronized ARIA/visual state; CI passed in run `51120623502`.
 
 ## Phase 2 — Admin Dashboard & Account Management
-- [ ] Verify and connect the public **Login** button to the existing role-aware portal entry for Student, Teacher, Parent, and Admin; confirm each role reaches the correct authentication flow without exposing privileged areas.
+- [ ] Replace the current Admin-only public Login destination with a shared role-aware sign-in entry for Admin, Teacher, Student, and Parent; route each authenticated role only to its authorized dashboard as those dashboards become available. The existing API authenticates all four roles, but only the Admin dashboard is currently implemented.
 - [x] Add a retryable Class & Sections refresh control, live loading/success/error announcements, stale-response protection, and preserve valid class selections in student filters/forms (source regression and Worker + local D1 integration CI passed in run `51120623502`).
 - [x] Preserve the selected teacher and class/section in the assignment form when refreshing login accounts; retain selections only while the teacher/class remains available (source regression and Worker + local D1 integration CI passed in run `51120623502`).
 **Status: In progress**
