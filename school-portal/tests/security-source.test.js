@@ -10,6 +10,11 @@ const studentPage = await readFile(new URL("../student.html", import.meta.url), 
 const parentPage = await readFile(new URL("../parent.html", import.meta.url), "utf8");
 const teacherScript = teacherPage.slice(teacherPage.indexOf("<script>") + 8, teacherPage.indexOf("</script>"));
 
+test("Admin dashboard rejects non-Admin credentials before showing its workspace", () => {
+  assert.ok(adminPage.includes('d.user?.role!=="admin"'));
+  assert.ok(adminPage.includes("Administrator accounts"));
+});
+
 test("admin writes require same-origin CSRF validation", () => {
   assert.match(source, /async function requireAdmin\(request, env\)[\s\S]*?request\.method !== "GET"[\s\S]*?requireCsrf\(request, session\)/);
 });
