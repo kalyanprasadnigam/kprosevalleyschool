@@ -390,6 +390,34 @@ async function requireAdmin(request, env) {
 async function handleAdminFees(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
+  const paymentMatch = new URL(request.url).pathname.match(/^\/api\/admin\/fees\/charges\/([A-Za-z0-9-]{36})\/payments$/);
+  if (request.method === "POST" && paymentMatch) {
+    let body;
+    try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+    const amountPaise = Number(body.amountPaise);
+    if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || amountPaise > 1000000000) {
+      return json({ error: "Enter a valid payment amount of at least ₹1." }, 400);
+    }
+    const chargeId = paymentMatch[1];
+    const charge = await env.DB.prepare("SELECT id, status FROM fee_charges WHERE id = ?").bind(chargeId).first();
+    if (!charge) return json({ error: "Fee charge not found." }, 404);
+    if (charge.status === "waived") return json({ error: "A waived fee cannot receive a payment." }, 409);
+    const paymentId = crypto.randomUUID();
+    const receiptNumber = "KPRV-" + new Date().getFullYear() + "-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    const verifiedAt = new Date().toISOString();
+    const saved = await env.DB.prepare(
+      "INSERT INTO fee_payments (id, charge_id, provider, amount_paise, status, receipt_number, initiated_by, verified_at) " +
+      "SELECT ?, c.id, 'manual', ?, 'success', ?, ?, ? FROM fee_charges c WHERE c.id = ? AND c.status <> 'waived' " +
+      "AND ? <= c.amount_paise - COALESCE((SELECT SUM(p.amount_paise) FROM fee_payments p WHERE p.charge_id = c.id AND p.status = 'success'), 0)",
+    ).bind(paymentId, amountPaise, receiptNumber, auth.session.user_id, verifiedAt, chargeId, amountPaise).run();
+    if (Number(saved.meta?.changes || 0) !== 1) return json({ error: "Payment exceeds the outstanding balance or this fee has changed. Refresh the fee register." }, 409);
+    await env.DB.prepare(
+      "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'fee.payment.manual', 'fee_payment', ?, ?)",
+    ).bind(crypto.randomUUID(), auth.session.user_id, paymentId,
+      JSON.stringify({ chargeId, amountPaise, receiptNumber })).run();
+    return json({ success: true, paymentId, receiptNumber, amountPaise, verifiedAt }, 201);
+  }
+
   if (request.method === "GET") {
     const url = new URL(request.url);
     const classSectionId = (url.searchParams.get("classSectionId") || "").trim().slice(0, 80);
@@ -470,6 +498,13 @@ async function handleAdminFees(request, env) {
     if ((activeResult.results || []).length !== studentIds.length) return json({ error: "One or more selected students are unavailable or archived." }, 409);
     const typeRow = await env.DB.prepare("SELECT id, label FROM fee_types WHERE code = ? AND is_active = 1").bind(feeType).first();
     if (!typeRow) return json({ error: "This fee type is not available." }, 400);
+    for (const studentId of studentIds) {
+      const duplicate = await env.DB.prepare(
+        "SELECT id FROM fee_charges WHERE student_id = ? AND fee_type_id = ? AND title = ? AND academic_year = ? " +
+        "AND ((period_label IS NULL AND ? IS NULL) OR period_label = ?) AND status <> 'waived' LIMIT 1",
+      ).bind(studentId, typeRow.id, title, academicYear, periodLabel || null, periodLabel || null).first();
+      if (duplicate) return json({ error: "A matching fee charge already exists for one or more selected students. Change the period or title to avoid duplicate billing." }, 409);
+    }
     const chargeIds = studentIds.map(() => crypto.randomUUID());
     const statements = [];
     for (let index = 0; index < studentIds.length; index += 1) {
@@ -1393,7 +1428,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
-      if (url.pathname === "/api/admin/fees/charges") return await handleAdminFees(request, env);
+      if (url.pathname === "/api/admin/fees/charges" || url.pathname.startsWith("/api/admin/fees/charges/")) return await handleAdminFees(request, env);
       if (url.pathname === "/api/admin/teacher-assignments" || url.pathname.startsWith("/api/admin/teacher-assignments/")) return await handleAdminTeacherAssignments(request, env);
       if (url.pathname === "/api/admin/accounts" || url.pathname.startsWith("/api/admin/accounts/")) return await handleAdminAccounts(request, env);
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
