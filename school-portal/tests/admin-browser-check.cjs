@@ -78,6 +78,13 @@ async function mockApi(page, admin = true) {
       panelColumn: getComputedStyle(document.querySelector("#studentsTab")).gridColumnStart
     }));
     if (desktopWorkspace.columns !== 2 || desktopWorkspace.sidebarDirection !== "column" || desktopWorkspace.panelColumn !== "2") throw new Error("Desktop Admin workspace did not render the two-column sidebar layout");
+    await page.locator('[data-tab="classes"]').click();
+    if (await page.locator("#classSectionCount").textContent() !== "1" || await page.locator("#classYearCount").textContent() !== "1") throw new Error("Class overview metrics did not reflect active sections and academic years");
+    await page.locator('[data-tab="import"]').click();
+    if (!(await page.locator("#importStep1").getAttribute("class")).includes("is-current")) throw new Error("Excel import guided stepper did not start at Choose file");
+    if (!(await page.locator(".import-dropzone").isVisible())) throw new Error("Excel import file dropzone did not render");
+    await page.locator('[data-tab="students"]').click();
+
 
 
     const studentsTab = page.locator('[data-tab="students"]');
