@@ -158,7 +158,8 @@ Working branch: `website-premium-upgrade`
 - [x] Verify Parent fee overview in mocked Chromium at desktop width as part of the role portal browser suite (run `51381160872`).
 - [ ] Verify Admin Fees and Parent fee overview at tablet/mobile widths and exercise the actual print dialog.
 - [x] Add an Admin-only receipt lookup API, payment-to-receipt link and printable school-branded fee receipt page.
-- [ ] Add payment history detail view.
+- [x] Add Admin-only per-charge payment history with receipt links and scoped history lookup.
+- [ ] Verify payment history dialog at desktop/tablet/mobile widths.
 - [ ] Research payment provider costs and settlement requirements before any online payment integration.
 
 
