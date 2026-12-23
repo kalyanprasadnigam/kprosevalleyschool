@@ -22,13 +22,14 @@ const server = createServer(async (req, res) => {
 
 const sampleClass = { id: "class-1", className: "Class 6", sectionName: "A", academicYear: "2026-2027" };
 const sampleStudent = { id: "student-1", admissionNumber: "KPRV-001", fullName: "Sample Student", className: "Class 6", sectionName: "A", academicYear: "2026-2027", isActive: 1 };
+const archivedStudent = { id: "student-2", admissionNumber: "KPRV-002", fullName: "Archived Student", className: "Class 6", sectionName: "A", academicYear: "2026-2027", isActive: 0 };
 async function mockApi(page, admin = true) {
   await page.route("**/api/**", async route => {
     const pathname = new URL(route.request().url()).pathname;
     let body = {};
     if (pathname === "/api/auth/me") body = admin ? { user: { username: "ci-admin", role: "admin", mustChangePassword: false } } : { user: { username: "ci-student", role: "student", mustChangePassword: false } };
     else if (pathname === "/api/admin/class-sections") body = { classSections: [sampleClass] };
-    else if (pathname === "/api/admin/students") body = { students: [sampleStudent], hasMore: false };
+    else if (pathname === "/api/admin/students") body = { students: [sampleStudent, archivedStudent], hasMore: false };
     else if (pathname === "/api/admin/accounts") body = { accounts: [] };
     else if (pathname === "/api/admin/teacher-assignments") body = { assignments: [] };
     else if (pathname === "/api/admin/students/import/history") body = { batches: [], hasMore: false };
@@ -49,6 +50,26 @@ async function mockApi(page, admin = true) {
     await page.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
     await page.locator("#dashboard").waitFor({ state: "visible" });
     await page.getByText("Sample Student").waitFor();
+    await page.getByText("Archived Student").waitFor();
+    const studentSummary = await page.evaluate(() => ({
+      total: document.querySelector("#studentPageCount").textContent,
+      active: document.querySelector("#studentActiveCount").textContent,
+      archived: document.querySelector("#studentArchivedCount").textContent,
+      avatar: document.querySelector("#studentRows .student-avatar").textContent,
+      statusClasses: [...document.querySelectorAll("#studentRows .student-status")].map(node => node.className),
+      filterSummary: document.querySelector("#studentFilterSummary").textContent
+    }));
+    if (studentSummary.total !== "2" || studentSummary.active !== "1" || studentSummary.archived !== "1") throw new Error("Student page metrics did not reflect active and archived records");
+    if (studentSummary.avatar !== "SS" || !studentSummary.statusClasses.some(x => x.includes("is-active")) || !studentSummary.statusClasses.some(x => x.includes("is-archived"))) throw new Error("Student directory identity or status treatments did not render");
+    if (!studentSummary.filterSummary.includes("all student records")) throw new Error("Default student filter summary is missing");
+    await page.locator("#filterStatus").selectOption("active");
+    await page.getByText("Status: Active").waitFor();
+    await page.locator("#clearStudentFilters").click();
+    await page.getByText("Showing all student records").waitFor();
+    await page.locator("#addStudent").click();
+    await page.locator("#studentDialog").waitFor({ state: "visible" });
+    if (!(await page.locator("#studentDialog .student-dialog-intro").textContent()).includes("school register")) throw new Error("Student dialog premium guidance copy is missing");
+    await page.locator("#cancel").click();
     if (await page.locator("#loginPanel").isVisible()) throw new Error("Login panel remained visible after mocked Admin session restore");
     if (!(await page.locator("#welcome").textContent()).includes("ci-admin")) throw new Error("Admin identity was not rendered");
     const desktopWorkspace = await page.evaluate(() => ({
@@ -69,6 +90,12 @@ async function mockApi(page, admin = true) {
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     if (overflow) throw new Error("Admin dashboard has horizontal page overflow at 390px");
+    const studentMobile = await page.evaluate(() => ({
+      metrics: getComputedStyle(document.querySelector(".student-overview")).gridTemplateColumns.split(" ").length,
+      toolbar: getComputedStyle(document.querySelector(".student-toolbar")).gridTemplateColumns.split(" ").length,
+      searchSpan: getComputedStyle(document.querySelector(".student-search-wrap")).gridColumnStart
+    }));
+    if (studentMobile.metrics !== 3 || studentMobile.toolbar !== 2 || studentMobile.searchSpan !== "1") throw new Error("Student directory metrics and filters did not adapt to mobile layout");
     const mobileWorkspace = await page.evaluate(() => ({
       columns: getComputedStyle(document.querySelector("#dashboard")).gridTemplateColumns.split(" ").length,
       tabsDisplay: getComputedStyle(document.querySelector("#dashboard .tabs")).display,
