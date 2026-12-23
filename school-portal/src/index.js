@@ -435,6 +435,50 @@ async function requireAdmin(request, env) {
   return { session };
 }
 
+async function handleAdminProfile(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+  if (request.method === "GET") {
+    const profile = await env.DB.prepare(
+      "SELECT username FROM users WHERE id = ? AND role = 'admin' AND is_active = 1 LIMIT 1",
+    ).bind(auth.session.user_id).first();
+    if (!profile) return json({ error: "Administrator account is unavailable." }, 403);
+    return json({ profile: { username: profile.username } });
+  }
+  if (request.method === "PATCH") {
+    if (!isSameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+    let body;
+    try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+    const username = typeof body.username === "string" ? body.username.trim() : "";
+    const currentPassword = typeof body.currentPassword === "string" ? body.currentPassword : "";
+    if (!/^[A-Za-z0-9._-]{3,40}$/.test(username) || !currentPassword || currentPassword.length > 256) {
+      return json({ error: "Enter a valid username (3–40 characters) and your current password." }, 400);
+    }
+    const current = await env.DB.prepare(
+      "SELECT username, password_hash AS passwordHash FROM users WHERE id = ? AND role = 'admin' AND is_active = 1 LIMIT 1",
+    ).bind(auth.session.user_id).first();
+    if (!current) return json({ error: "Administrator account is unavailable." }, 403);
+    if (!(await verifyPassword(currentPassword, current.passwordHash))) {
+      return json({ error: "Current password is incorrect." }, 401);
+    }
+    const duplicate = await env.DB.prepare(
+      "SELECT id FROM users WHERE username = ? COLLATE NOCASE AND id <> ? LIMIT 1",
+    ).bind(username, auth.session.user_id).first();
+    if (duplicate) return json({ error: "That username is already in use. Choose another one." }, 409);
+    const updatedAt = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE users SET username = ?, updated_at = ? WHERE id = ? AND role = 'admin'")
+        .bind(username, updatedAt, auth.session.user_id),
+      env.DB.prepare(
+        "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'admin.username.change', 'user', ?, ?)",
+      ).bind(crypto.randomUUID(), auth.session.user_id, auth.session.user_id,
+        JSON.stringify({ previousUsername: current.username, newUsername: username })),
+    ]);
+    return json({ success: true, profile: { username }, message: "Administrator username updated successfully." });
+  }
+  return json({ error: "Method not allowed." }, 405, { allow: "GET, PATCH" });
+}
+
 async function handleAdminFees(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
@@ -1480,6 +1524,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
+      if (url.pathname === "/api/admin/profile") return await handleAdminProfile(request, env);
       if (url.pathname === "/api/admin/fees/charges" || url.pathname.startsWith("/api/admin/fees/charges/")) return await handleAdminFees(request, env);
       const feeReceiptPath = url.pathname.match(/^\/api\/admin\/fees\/payments\/([A-Za-z0-9-]{36})\/receipt$/);
       if (request.method === "GET" && feeReceiptPath) return await handleAdminFeeReceipt(request, env, feeReceiptPath[1]);
