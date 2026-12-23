@@ -51,6 +51,13 @@ async function mockApi(page, admin = true) {
     await page.getByText("Sample Student").waitFor();
     if (await page.locator("#loginPanel").isVisible()) throw new Error("Login panel remained visible after mocked Admin session restore");
     if (!(await page.locator("#welcome").textContent()).includes("ci-admin")) throw new Error("Admin identity was not rendered");
+    const desktopWorkspace = await page.evaluate(() => ({
+      columns: getComputedStyle(document.querySelector("#dashboard")).gridTemplateColumns.split(" ").length,
+      sidebarDirection: getComputedStyle(document.querySelector("#dashboard .tabs")).flexDirection,
+      panelColumn: getComputedStyle(document.querySelector("#studentsTab")).gridColumnStart
+    }));
+    if (desktopWorkspace.columns !== 2 || desktopWorkspace.sidebarDirection !== "column" || desktopWorkspace.panelColumn !== "2") throw new Error("Desktop Admin workspace did not render the two-column sidebar layout");
+
 
     const studentsTab = page.locator('[data-tab="students"]');
     await studentsTab.focus();
@@ -62,6 +69,12 @@ async function mockApi(page, admin = true) {
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     if (overflow) throw new Error("Admin dashboard has horizontal page overflow at 390px");
+    const mobileWorkspace = await page.evaluate(() => ({
+      columns: getComputedStyle(document.querySelector("#dashboard")).gridTemplateColumns.split(" ").length,
+      tabsDisplay: getComputedStyle(document.querySelector("#dashboard .tabs")).display,
+      tabsColumns: getComputedStyle(document.querySelector("#dashboard .tabs")).gridTemplateColumns.split(" ").length
+    }));
+    if (mobileWorkspace.columns !== 1 || mobileWorkspace.tabsDisplay !== "grid" || mobileWorkspace.tabsColumns !== 2) throw new Error("Mobile Admin workspace did not switch to the compact two-column tab navigation");
     if (failures.length) throw new Error("Browser page errors: " + failures.join("; "));
 
     const nonAdmin = await browser.newPage({ viewport: { width: 390, height: 844 } });
