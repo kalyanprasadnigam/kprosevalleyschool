@@ -63,13 +63,16 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 
 ## Important next steps
 
-- Verify the shared Login and all four role dashboards in mocked Chromium across desktop, tablet and mobile widths.
-- Complete cross-role API authorization tests and accessibility/performance review.
-- Add optional student login account creation after a successful Admin-only .xlsx import, with one-time credentials and a per-row report.
+- Verify mandatory password-change and logout flows in browser tests for all four roles; complete Teacher, Student and Parent tablet/mobile, accessibility, keyboard and reduced-motion review.
+- Complete Admin Fees and Parent fee overview tablet/mobile checks, payment-history dialog checks, and the actual print-dialog review.
+- Review audit event coverage and retention; add a safe Admin-only audit-log viewer before school operations depend on it.
+- Verify the atomic D1 login lockout counter change in CI and complete the broader security/performance review.
+- Run an approved D1 backup export and restore drill only after a production database exists and the school owner approves it; follow [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md).
+- Add optional student login creation after a successful Admin-only .xlsx import, with one-time credential handoff and per-row reporting.
 - Define academic results/report and student document-generation requirements before implementation.
-- Implement fee types, bulk class billing, paid/pending history and printable receipts.
-- Research and integrate a payment provider only after fees workflows and settlement requirements are approved.
-- Add backup/restore drills, security review and deployment configuration.
+- Research payment provider fees, settlement timing and refund workflow before any online payment integration; no gateway is currently connected.
+- Verify the site-wide Search overlay and cross-page results; confirm a shareable preview URL without deploying to production.
+- Complete the final release checklist and obtain explicit approval before any production setup or deployment.
 
 ## Admin dashboard frontend
 
