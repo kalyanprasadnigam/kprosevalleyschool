@@ -64,6 +64,10 @@ const viewports = [
           assert.equal(await loginLink.getAttribute("href"), "../school-portal/login.html", file + " Login should target the shared role-aware sign-in page");
           const searchToggle = page.locator("#siteSearchToggle");
           assert.equal(await searchToggle.count(), 1, file + " should expose one accessible site search control");
+          if (viewport.width <= 680) {
+            await page.locator("#menuToggle").click();
+            await searchToggle.waitFor({ state: "visible" });
+          }
           await searchToggle.click();
           await page.locator("#siteSearchPanel").waitFor({ state: "visible" });
           await page.locator("#siteSearchInput").fill("admission");
