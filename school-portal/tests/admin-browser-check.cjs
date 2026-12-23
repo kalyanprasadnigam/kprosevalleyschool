@@ -116,6 +116,7 @@ async function mockApi(page, admin = true) {
     if (await page.locator("#printReceipt").isDisabled()) throw new Error("Printable receipt action did not become available");
     await page.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
     await page.locator("#dashboard").waitFor({ state: "visible" });
+    await page.locator('[data-tab="fees"]').click();
 
     await page.locator("#feeClassSection").selectOption("class-1");
     await page.locator("#feeTitle").fill("January monthly fee");
