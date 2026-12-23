@@ -169,11 +169,12 @@ Working branch: `website-premium-upgrade`
 
 
 ## Phase 6 — Security, Reliability & Quality
-**Status: Pending**
-- [ ] Role-based access, password hashing, session security, and rate limiting.
-- [ ] CSRF, security headers, and audit-log review.
+**Status: In progress**
+- [x] Role-based access controls, PBKDF2 password hashing, Secure/HttpOnly session cookies, session expiry/revocation, and persistent D1 login lockout (5 failed attempts per username/IP within 15 minutes; 15-minute lock). Source and Worker + local D1 regression checks passed in run `51383749472`; browser checks are still running.
+- [x] Same-origin CSRF validation for protected writes and baseline security headers (CSP, frame/content-type protections, referrer policy, and no-store API responses).
+- [ ] Review audit-log coverage and retention; key account, class, fee, and bootstrap actions already write audit events.
 - [ ] Backup and recovery checks.
-- [ ] Automated tests and regression checks.
+- [x] Automated source regression and Worker + local D1 integration tests; the current CI run's browser smoke checks are still pending.
 - [ ] Cross-device, accessibility, and performance review.
 
 ## Phase 7 — Preview & Final Verification
