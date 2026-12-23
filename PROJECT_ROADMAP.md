@@ -137,12 +137,17 @@ Working branch: `website-premium-upgrade`
 
 
 ## Phase 4 — Academic & Student Administration
-**Status: Pending**
-- [ ] Admin-only Excel (.xlsx) student import.
-- [ ] Preview, validation, class/section mapping, and duplicate detection.
-- [ ] Safe bulk import and error/report output.
-- [ ] Student account creation workflow after validated import.
-- [ ] Results/report features and student document generation, after requirements review.
+**Status: In progress — secure Excel preview/import workflow implemented; bulk account creation and reporting enhancements remain**
+- [x] Add Admin-only .xlsx upload with file-type and size validation.
+- [x] Parse student worksheets with shared/inline strings and reject unsafe XML declarations and malformed workbooks.
+- [x] Preview rows with required-field validation, active class/section mapping, admission-number duplicate detection, and row-level error details.
+- [x] Persist import batches and row validation results; provide paginated import history and downloadable CSV error reports.
+- [x] Commit only fresh, fully validated previews; re-check class/section state and duplicates before atomic import, and prevent repeat commits.
+- [x] Add Worker + local D1 coverage for preview, duplicate detection, stale/expired preview rejection, error reports, and one-time commit.
+- [x] Add Admin Excel Import stepper, dropzone, preview table, validation summary, commit confirmation, and import history UI.
+- [ ] Add optional Admin-controlled student login account creation after a successful import, with one-time credential handoff and per-row result reporting.
+- [ ] Add student academic results/reports and document generation after school requirements are defined.
+
 
 ## Phase 5 — Fees Management
 **Status: In progress — Admin fee register and parent read-only fee overview implemented; end-to-end verification remains**
