@@ -279,6 +279,15 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     });
     expect(halfPayment.status).toBe(201);
     const receipt = await halfPayment.json();
+    const historyAnonymous = await call("/api/admin/fees/charges/" + charge.id + "/payments");
+    expect(historyAnonymous.status).toBe(401);
+    const paymentHistory = await call("/api/admin/fees/charges/" + charge.id + "/payments", {
+      headers: { Cookie: authCookie },
+    });
+    expect(paymentHistory.status).toBe(200);
+    expect((await paymentHistory.json()).payments).toEqual([
+      expect.objectContaining({ paymentId: receipt.paymentId, amountPaise: 45000, status: "success", receiptNumber: receipt.receiptNumber }),
+    ]);
     expect(receipt.receiptNumber).toMatch(/^KPRV-2026-/);
     const receiptDetails = await call("/api/admin/fees/payments/" + receipt.paymentId + "/receipt", {
       headers: { Cookie: authCookie },
