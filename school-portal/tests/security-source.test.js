@@ -8,6 +8,28 @@ const adminPage = await readFile(new URL("../admin.html", import.meta.url), "utf
 const teacherPage = await readFile(new URL("../teacher.html", import.meta.url), "utf8");
 const teacherScript = teacherPage.slice(teacherPage.indexOf("<script>") + 8, teacherPage.indexOf("</script>"));
 
+const sharedLoginPage = await readFile(new URL("../login.html", import.meta.url), "utf8");
+const sharedLoginScript = sharedLoginPage.slice(sharedLoginPage.indexOf("<script>") + 8, sharedLoginPage.indexOf("</script>"));
+
+test("shared login routes all four roles to only their matching dashboard", () => {
+  assert.ok(sharedLoginScript.length > 0);
+  assert.doesNotThrow(() => new Script(sharedLoginScript, { filename: "login.html" }));
+  for (const role of ["admin", "teacher", "student", "parent"]) {
+    assert.match(sharedLoginScript, new RegExp(role + ':"' + role + '\\.html"'));
+  }
+  assert.match(sharedLoginScript, /window\.location\.replace\(target\)/);
+  assert.match(sharedLoginScript, /api\/auth\/login/);
+  assert.match(sharedLoginScript, /api\/auth\/me/);
+  assert.match(sharedLoginPage, /prefers-reduced-motion:\s*reduce/);
+});
+
+test("all five public website Login links open the shared role-aware sign-in", () => {
+  for (const [index, page] of publicPages.entries()) {
+    assert.match(page, /class="nav-login" href="\.\.\/school-portal\/login\.html"/, publicPageNames[index]);
+  }
+});
+
+
 test("admin writes require same-origin CSRF validation", () => {
   assert.match(source, /async function requireAdmin\(request, env\)[\s\S]*?request\.method !== "GET"[\s\S]*?requireCsrf\(request, session\)/);
 });
