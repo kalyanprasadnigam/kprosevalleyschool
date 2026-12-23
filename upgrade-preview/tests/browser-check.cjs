@@ -58,6 +58,10 @@ const viewports = [
 
           assert.ok(layout.title.length > 0, file + " should have a document title");
           assert.ok(layout.heading, file + " should have a visible primary heading");
+          const loginLink = page.locator("#mainNav .nav-login");
+          assert.equal(await loginLink.count(), 1, file + " should expose exactly one header Login link");
+          assert.equal((await loginLink.innerText()).trim().replace(/\s+/g, " "), "Login ↗", file + " header action should be labelled Login");
+          assert.equal(await loginLink.getAttribute("href"), "../school-portal/admin.html", file + " Login should target the existing Admin sign-in page");
           assert.ok(layout.scrollWidth <= layout.width + 2,
             file + " horizontal overflow at " + viewport.name + ": " + layout.scrollWidth + " > " + layout.width);
           assert.ok(layout.images.length >= 3, file + " should include school imagery");
@@ -92,6 +96,7 @@ const viewports = [
             const toggle = page.locator("#menuToggle");
             await toggle.click();
             assert.equal(await toggle.getAttribute("aria-expanded"), "true", file + " mobile navigation should open");
+            assert.equal(await loginLink.isVisible(), true, file + " Login link should be visible in the open mobile menu");
             await page.keyboard.press("Escape");
             assert.equal(await toggle.getAttribute("aria-expanded"), "false", file + " mobile navigation should close on Escape");
             assert.equal(await toggle.evaluate(el => document.activeElement === el), true,
