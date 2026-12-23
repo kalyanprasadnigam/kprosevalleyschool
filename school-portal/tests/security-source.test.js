@@ -617,8 +617,8 @@ test("public enquiry actions are real links and the only public form is the work
     assert.match(forms[0][1], /id="siteSearchForm"/);
     assert.match(forms[0][1], /role="search"/);
   }
-  assert.match(siteScript, /searchForm\.addEventListener\("submit", \(event\) => \{/);
-  assert.match(siteScript, /event\.preventDefault\(\);\s*renderSearchResults\(searchInput\.value\)/);
+  assert.match(publicMotionJs, /searchForm\.addEventListener\("submit", \(event\) => \{/);
+  assert.match(publicMotionJs, /event\.preventDefault\(\);\s*renderSearchResults\(searchInput\.value\)/);
   const admission = publicPages[2];
   const contact = publicPages[4];
   assert.match(admission, /href="\.\.\/admission-form\.pdf"/);
