@@ -5,6 +5,8 @@ import { Script } from "node:vm";
 
 const source = await readFile(new URL("../src/index.js", import.meta.url), "utf8");
 const adminPage = await readFile(new URL("../admin.html", import.meta.url), "utf8");
+const teacherPage = await readFile(new URL("../teacher.html", import.meta.url), "utf8");
+const teacherScript = teacherPage.match(/<script>([\\s\\S]*?)<\\/script>/)?.[1] || "";
 
 test("admin writes require same-origin CSRF validation", () => {
   assert.match(source, /async function requireAdmin\(request, env\)[\s\S]*?request\.method !== "GET"[\s\S]*?requireCsrf\(request, session\)/);
@@ -624,4 +626,27 @@ test("gallery image spacing is scoped to gallery and cannot distort contact acti
   assert.ok(publicMotionCss.includes(".page-gallery .learning-card>a{display:block;margin:-30px -30px 24px"));
   assert.ok(!publicMotionCss.includes("}.learning-card>a{display:block;margin:-30px -30px 24px"));
   assert.ok(publicMotionCss.includes(".page-contact .learning-section .learning-card .text-link"));
+});
+
+
+test("Teacher API is restricted to the signed-in active teacher and their active assignments", () => {
+  assert.match(source, /async function requireTeacher\(request, env\)[\s\S]*?session\.role !== "teacher"[\s\S]*?session\.must_change_password/);
+  assert.match(source, /async function handleTeacherAssignments\(request, env\)[\s\S]*?tp\.user_id = \? AND tp\.is_active = 1 AND u\.is_active = 1 AND u\.role = 'teacher'/);
+  assert.match(source, /WHERE tcs\.teacher_id = \? AND tcs\.is_active = 1/);
+  assert.match(source, /cs\.is_active = 1/);
+  assert.match(source, /url\.pathname === "\/api\/teacher\/assignments"[\s\S]*?handleTeacherAssignments/);
+});
+
+test("Teacher portal script parses and keeps role-specific session controls", () => {
+  assert.ok(teacherScript.length > 0, "Teacher page must include its application script");
+  assert.doesNotThrow(() => new Script(teacherScript, { filename: "teacher.html" }));
+  assert.match(teacherPage, /id="loginForm"/);
+  assert.match(teacherPage, /id="passwordForm"/);
+  assert.match(teacherPage, /id="refreshBtn"/);
+  assert.match(teacherPage, /id="logoutBtn"/);
+  assert.match(teacherScript, /data\.user\?\.role !== "teacher"/);
+  assert.match(teacherScript, /\/api\/teacher\/assignments/);
+  assert.match(teacherScript, /textContent = item\.className/);
+  assert.match(teacherPage, /prefers-reduced-motion:\s*reduce/);
+  assert.doesNotMatch(teacherPage, /attendance/i);
 });
