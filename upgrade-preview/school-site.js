@@ -22,6 +22,104 @@
 
   if (year) year.textContent = String(new Date().getFullYear());
 
+  // Accessible site-wide search: curated page index plus headings on the current page.
+  const searchToggle = document.getElementById("siteSearchToggle");
+  const searchPanel = document.getElementById("siteSearchPanel");
+  const searchClose = document.getElementById("siteSearchClose");
+  const searchForm = document.getElementById("siteSearchForm");
+  const searchInput = document.getElementById("siteSearchInput");
+  const searchResults = document.getElementById("siteSearchResults");
+  const searchStatus = document.getElementById("siteSearchStatus");
+
+  const searchPages = [
+    { title: "Home", href: "index.html", keywords: "school K P Rose Valley Deoria overview nursery primary middle classes learning campus facilities", snippet: "School overview, learning approach, campus and key information." },
+    { title: "About the School", href: "about.html", keywords: "about history vision mission values leadership school story education", snippet: "Our story, vision, values and approach to education." },
+    { title: "Admissions", href: "admission.html", keywords: "admission admissions apply application nursery kindergarten class eligibility process documents school fees registration", snippet: "Admission information, application steps and fee guidance." },
+    { title: "Gallery", href: "gallery.html", keywords: "gallery photos pictures campus classrooms activities events school life", snippet: "Photos of the campus, learning spaces and school activities." },
+    { title: "Contact & Location", href: "contact.html", keywords: "contact phone address location directions map Deoria office hours visit school", snippet: "School address, phone number, directions and visit information." }
+  ];
+
+  const currentPage = window.location.pathname.split("/").pop() || "index.html";
+  const localSearchEntries = Array.from(document.querySelectorAll("main h1, main h2, main h3")).map((heading) => {
+    const section = heading.closest("section, article, [id]") || heading.parentElement;
+    const text = (section?.innerText || heading.innerText || "").replace(/\s+/g, " ").trim();
+    const id = section?.id || "";
+    return {
+      title: (heading.innerText || "").trim(),
+      href: currentPage + (id ? "#" + id : ""),
+      keywords: text,
+      snippet: text.slice(0, 150)
+    };
+  }).filter((entry) => entry.title && entry.snippet);
+
+  const renderSearchResults = (rawQuery) => {
+    if (!searchResults || !searchStatus) return;
+    const query = rawQuery.trim().toLocaleLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    const entries = [...localSearchEntries, ...searchPages];
+    const matches = terms.length
+      ? entries.filter((entry) => {
+          const haystack = (entry.title + " " + entry.keywords + " " + entry.snippet).toLocaleLowerCase();
+          return terms.every((term) => haystack.includes(term));
+        }).slice(0, 10)
+      : searchPages.slice(0, 4);
+
+    searchResults.replaceChildren();
+    if (!matches.length) {
+      searchStatus.textContent = "No matching pages found. Try a different word such as admissions, gallery or contact.";
+      return;
+    }
+    searchStatus.textContent = terms.length
+      ? matches.length + " result" + (matches.length === 1 ? "" : "s") + " found."
+      : "Popular pages and information.";
+    for (const entry of matches) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      const title = document.createElement("strong");
+      const detail = document.createElement("span");
+      link.href = entry.href;
+      title.textContent = entry.title;
+      detail.textContent = entry.snippet;
+      link.append(title, detail);
+      item.append(link);
+      searchResults.append(item);
+    }
+  };
+
+  const closeSearch = (restoreFocus = false) => {
+    if (!searchPanel || searchPanel.hidden) return;
+    searchPanel.hidden = true;
+    searchPanel.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("search-open");
+    if (searchToggle) searchToggle.setAttribute("aria-expanded", "false");
+    if (restoreFocus && searchToggle) searchToggle.focus();
+  };
+
+  if (searchToggle && searchPanel && searchForm && searchInput && searchClose) {
+    searchToggle.addEventListener("click", () => {
+      if (typeof closeMenu === "function") closeMenu();
+      searchPanel.hidden = false;
+      searchPanel.setAttribute("aria-hidden", "false");
+      document.body.classList.add("search-open");
+      searchToggle.setAttribute("aria-expanded", "true");
+      renderSearchResults("");
+      searchInput.focus();
+    });
+    searchClose.addEventListener("click", () => closeSearch(true));
+    searchPanel.addEventListener("click", (event) => {
+      if (event.target === searchPanel) closeSearch(true);
+    });
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      renderSearchResults(searchInput.value);
+    });
+    searchInput.addEventListener("input", () => renderSearchResults(searchInput.value));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !searchPanel.hidden) closeSearch(true);
+    });
+  }
+
+
   const closeMenu = (returnFocus = false) => {
     if (!menuToggle || !mainNav) return;
     const wasOpen = menuToggle.getAttribute("aria-expanded") === "true";
