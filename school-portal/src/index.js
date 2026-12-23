@@ -387,6 +387,104 @@ async function requireAdmin(request, env) {
   return { session };
 }
 
+async function handleAdminFees(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+  if (request.method === "GET") {
+    const url = new URL(request.url);
+    const classSectionId = (url.searchParams.get("classSectionId") || "").trim().slice(0, 80);
+    const academicYear = (url.searchParams.get("academicYear") || "").trim().slice(0, 9);
+    const status = (url.searchParams.get("status") || "all").trim().toLowerCase();
+    const search = (url.searchParams.get("q") || "").trim().slice(0, 80);
+    if (!["all", "pending", "part_paid", "paid", "waived"].includes(status)) return json({ error: "Invalid fee status filter." }, 400);
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 50), 1), 100);
+    const offset = Math.max(Number(url.searchParams.get("offset") || 0), 0);
+    const sql = "SELECT c.id, c.title, c.academic_year AS academicYear, c.period_label AS periodLabel, " +
+      "c.amount_paise AS amountPaise, c.due_date AS dueDate, c.notes, c.created_at AS createdAt, " +
+      "s.id AS studentId, s.full_name AS studentName, s.admission_number AS admissionNumber, " +
+      "cs.class_name AS className, cs.section_name AS sectionName, ft.code AS feeType, ft.label AS feeTypeLabel, " +
+      "COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) AS paidPaise, " +
+      "CASE WHEN c.status = 'waived' THEN 'waived' " +
+      "WHEN COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) >= c.amount_paise THEN 'paid' " +
+      "WHEN COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) > 0 THEN 'part_paid' ELSE 'pending' END AS status " +
+      "FROM fee_charges c JOIN students s ON s.id = c.student_id " +
+      "LEFT JOIN class_sections cs ON cs.id = s.class_section_id JOIN fee_types ft ON ft.id = c.fee_type_id " +
+      "LEFT JOIN fee_payments p ON p.charge_id = c.id " +
+      "WHERE (? = '' OR s.class_section_id = ?) AND (? = '' OR c.academic_year = ?) " +
+      "AND (? = '' OR s.full_name LIKE '%' || ? || '%' OR s.admission_number LIKE '%' || ? || '%') " +
+      "GROUP BY c.id HAVING (? = 'all' OR status = ?) ORDER BY c.created_at DESC, s.full_name COLLATE NOCASE LIMIT ? OFFSET ?";
+    const result = await env.DB.prepare(sql).bind(classSectionId, classSectionId, academicYear, academicYear,
+      search, search, search, status, status, limit + 1, offset).all();
+    const rows = result.results || [];
+    return json({ feeCharges: rows.slice(0, limit).map((row) => ({
+      ...row, amountPaise: Number(row.amountPaise), paidPaise: Number(row.paidPaise),
+      balancePaise: Math.max(0, Number(row.amountPaise) - Number(row.paidPaise)),
+    })), limit, offset, hasMore: rows.length > limit });
+  }
+  if (request.method === "POST") {
+    let body;
+    try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
+    const feeType = typeof body.feeType === "string" ? body.feeType.trim() : "";
+    const title = typeof body.title === "string" ? body.title.trim() : "";
+    const academicYear = typeof body.academicYear === "string" ? body.academicYear.trim() : "";
+    const periodLabel = typeof body.periodLabel === "string" ? body.periodLabel.trim() : null;
+    const amountPaise = Number(body.amountPaise);
+    const dueDate = typeof body.dueDate === "string" && body.dueDate ? body.dueDate : null;
+    const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 500) : null;
+    if (!["monthly", "registration", "trip", "manual_extra"].includes(feeType)) return json({ error: "Choose a valid fee type." }, 400);
+    if (!title || title.length > 120 || !/^\d{4}-\d{4}$/.test(academicYear) ||
+        !Number.isSafeInteger(amountPaise) || amountPaise < 100 || amountPaise > 1000000000 ||
+        (periodLabel && periodLabel.length > 40) ||
+        (dueDate && (!/^\d{4}-\d{2}-\d{2}$/.test(dueDate) || Number.isNaN(Date.parse(dueDate)) ||
+          new Date(dueDate).toISOString().slice(0, 10) !== dueDate))) {
+      return json({ error: "Enter a title, academic year, amount of at least ₹1, and a valid optional due date." }, 400);
+    }
+    let studentIds = [];
+    if (Array.isArray(body.studentIds)) {
+      if (!body.studentIds.length || body.studentIds.length > 500 ||
+          body.studentIds.some((id) => typeof id !== "string" || !/^[A-Za-z0-9-]{36}$/.test(id))) {
+        return json({ error: "Choose between 1 and 500 valid student records." }, 400);
+      }
+      studentIds = [...new Set(body.studentIds)];
+      if (studentIds.length !== body.studentIds.length) return json({ error: "The student selection contains duplicates." }, 400);
+    } else if (typeof body.studentId === "string") {
+      studentIds = [body.studentId];
+    } else if (typeof body.classSectionId === "string") {
+      const classSectionId = body.classSectionId.trim();
+      if (!/^[A-Za-z0-9-]{36}$/.test(classSectionId)) return json({ error: "Choose a valid class/section." }, 400);
+      const activeStudents = await env.DB.prepare(
+        "SELECT id FROM students WHERE class_section_id = ? AND is_active = 1 ORDER BY full_name COLLATE NOCASE LIMIT 501",
+      ).bind(classSectionId).all();
+      studentIds = (activeStudents.results || []).map((row) => row.id);
+      if (!studentIds.length) return json({ error: "No active students were found in this class/section." }, 400);
+      if (studentIds.length > 500) return json({ error: "This class has more than 500 active students. Use smaller selections." }, 413);
+    }
+    if (!studentIds.length || studentIds.some((id) => !/^[A-Za-z0-9-]{36}$/.test(id))) return json({ error: "Choose a student or an active class/section." }, 400);
+    const placeholders = studentIds.map(() => "?").join(",");
+    const activeResult = await env.DB.prepare(
+      "SELECT id FROM students WHERE is_active = 1 AND id IN (" + placeholders + ")",
+    ).bind(...studentIds).all();
+    if ((activeResult.results || []).length !== studentIds.length) return json({ error: "One or more selected students are unavailable or archived." }, 409);
+    const typeRow = await env.DB.prepare("SELECT id, label FROM fee_types WHERE code = ? AND is_active = 1").bind(feeType).first();
+    if (!typeRow) return json({ error: "This fee type is not available." }, 400);
+    const chargeIds = studentIds.map(() => crypto.randomUUID());
+    const statements = [];
+    for (let index = 0; index < studentIds.length; index += 1) {
+      statements.push(env.DB.prepare(
+        "INSERT INTO fee_charges (id, student_id, fee_type_id, title, academic_year, period_label, amount_paise, due_date, notes, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      ).bind(chargeIds[index], studentIds[index], typeRow.id, title, academicYear,
+        periodLabel || null, amountPaise, dueDate, notes, auth.session.user_id));
+    }
+    statements.push(env.DB.prepare(
+      "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'fee.charge.create', 'fee_charge_batch', ?, ?)",
+    ).bind(crypto.randomUUID(), auth.session.user_id, chargeIds[0],
+      JSON.stringify({ feeType, title, academicYear, periodLabel: periodLabel || null, amountPaise, studentCount: studentIds.length })));
+    try { await env.DB.batch(statements); } catch { return json({ error: "Fee charges could not be created. Please refresh and try again." }, 409); }
+    return json({ success: true, createdCount: chargeIds.length, chargeIds }, 201);
+  }
+  return json({ error: "Method not allowed." }, 405, { allow: "GET, POST" });
+}
+
 async function handleAdminStudents(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
@@ -1292,6 +1390,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
+      if (url.pathname === "/api/admin/fees/charges") return await handleAdminFees(request, env);
       if (url.pathname === "/api/admin/teacher-assignments" || url.pathname.startsWith("/api/admin/teacher-assignments/")) return await handleAdminTeacherAssignments(request, env);
       if (url.pathname === "/api/admin/accounts" || url.pathname.startsWith("/api/admin/accounts/")) return await handleAdminAccounts(request, env);
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
