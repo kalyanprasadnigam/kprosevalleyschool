@@ -485,6 +485,46 @@ async function handleAdminProfile(request, env) {
   return json({ error: "Method not allowed." }, 405, { allow: "GET, PATCH" });
 }
 
+
+async function handleAdminAuditLogs(request, env) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
+
+  const url = new URL(request.url);
+  const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 50));
+  const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
+  const action = (url.searchParams.get("action") || "").trim().slice(0, 80);
+  const entityType = (url.searchParams.get("entityType") || "").trim().slice(0, 80);
+  const filters = [];
+  const values = [];
+  if (action) { filters.push("a.action = ?"); values.push(action); }
+  if (entityType) { filters.push("a.entity_type = ?"); values.push(entityType); }
+  const where = filters.length ? "WHERE " + filters.join(" AND ") : "";
+  const result = await env.DB.prepare(
+    "SELECT a.id, a.actor_user_id AS actorUserId, u.username AS actorUsername, " +
+    "a.action, a.entity_type AS entityType, a.entity_id AS entityId, a.details_json AS detailsJson, a.created_at AS createdAt " +
+    "FROM audit_logs a LEFT JOIN users u ON u.id = a.actor_user_id " + where +
+    " ORDER BY a.created_at DESC, a.id DESC LIMIT ? OFFSET ?",
+  ).bind(...values, limit + 1, offset).all();
+  const rows = result.results || [];
+  const logs = rows.slice(0, limit).map((row) => {
+    let details = null;
+    try { details = row.detailsJson ? JSON.parse(row.detailsJson) : null; } catch { details = null; }
+    return {
+      id: row.id,
+      actorUserId: row.actorUserId,
+      actorUsername: row.actorUsername || "System",
+      action: row.action,
+      entityType: row.entityType,
+      entityId: row.entityId,
+      details,
+      createdAt: row.createdAt,
+    };
+  });
+  return json({ logs, limit, offset, hasMore: rows.length > limit });
+}
+
 async function handleAdminFees(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
@@ -1547,6 +1587,7 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
       if (url.pathname === "/api/admin/profile") return await handleAdminProfile(request, env);
+      if (url.pathname === "/api/admin/audit-logs") return await handleAdminAuditLogs(request, env);
       if (url.pathname === "/api/admin/fees/charges" || url.pathname.startsWith("/api/admin/fees/charges/")) return await handleAdminFees(request, env);
       const feeReceiptPath = url.pathname.match(/^\/api\/admin\/fees\/payments\/([A-Za-z0-9-]{36})\/receipt$/);
       if (request.method === "GET" && feeReceiptPath) return await handleAdminFeeReceipt(request, env, feeReceiptPath[1]);
