@@ -76,6 +76,7 @@ Working branch: `website-premium-upgrade`
 - [x] Assert password-reset events are written to the Admin audit log (Worker integration CI passed on commit `f83848c`).
 - [ ] Complete real-device responsive and security review of Admin Dashboard.
 - [x] Add and pass a mocked Playwright Admin browser smoke suite for session restore, dashboard data, keyboard tabs, mobile overflow, and non-admin UI gating (GitHub Actions run 51225491232 passed).
+- [ ] Extend Admin browser coverage for student add/edit dialogs, class edit dialog, and logout; verify the expanded suite in CI.
 - [x] Run strengthened Worker tests for anonymous access rejection, CSRF enforcement, inactive-teacher assignment rejection, and deactivation audit logging (GitHub Actions passed on commit `686ab22`).
 - [x] Prevent duplicate teacher assignment create/remove requests in the Admin UI; regression check added (GitHub Actions passed).
 - [x] Add static regression checks for Admin responsive breakpoints, reduced-motion/focus styles, dynamic output escaping, same-origin credentials, and CSRF write headers (GitHub Actions passed).
