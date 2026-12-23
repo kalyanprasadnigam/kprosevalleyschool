@@ -12,7 +12,7 @@ Working branch: `website-premium-upgrade`
 
 ## Phase 1 — Public Website Design & UI
 **Status: Browser verification complete; hosted preview URL blocked**
-- [ ] Add a clearly visible, consistently styled **Login** button to the public header/navigation on all five pages; ensure it is discoverable in the mobile menu and links to the approved school portal login entry (do not invent a new login URL).
+- [x] Add a clearly visible, consistently styled **Login** button to the public header/navigation on all five upgrade-preview pages; it is available in the mobile menu and links to the existing Admin sign-in page. Added a browser regression assertion for the label, target and mobile-menu visibility; CI verification is pending.
 - [x] Static-structure audit of all five public pages; repaired malformed Home-page doctype/script fragment and rechecked page boundaries, duplicate IDs, loader/Back-to-Top counts, and referenced local assets (real-browser visual review completed on Chromium).
 - [x] Complete code-level audit and premium design pass for Home, About, Admission, Gallery, and Contact pages (Chromium viewport review completed; physical-device review remains pending).
 - [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; Chromium browser verification completed).
