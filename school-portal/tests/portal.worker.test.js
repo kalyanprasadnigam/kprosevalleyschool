@@ -258,6 +258,56 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
         status: "pending",
       }),
     ]));
+
+    const duplicate = await call("/api/admin/fees/charges", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        feeType: "monthly", title: "December Monthly Fee", academicYear: "2026-2027",
+        periodLabel: "December 2026", amountPaise: 90000, dueDate: "2026-12-31",
+        classSectionId: section.id,
+      },
+    });
+    expect(duplicate.status).toBe(409);
+
+    const charge = payload.feeCharges.find((row) => row.title === "December Monthly Fee");
+    expect(charge).toBeDefined();
+    const halfPayment = await call("/api/admin/fees/charges/" + charge.id + "/payments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { amountPaise: 45000 },
+    });
+    expect(halfPayment.status).toBe(201);
+    const receipt = await halfPayment.json();
+    expect(receipt.receiptNumber).toMatch(/^KPRV-2026-/);
+
+    const overpayment = await call("/api/admin/fees/charges/" + charge.id + "/payments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { amountPaise: 50000 },
+    });
+    expect(overpayment.status).toBe(409);
+
+    const partPaid = await call("/api/admin/fees/charges?status=part_paid&academicYear=2026-2027", {
+      headers: { Cookie: authCookie },
+    });
+    expect(partPaid.status).toBe(200);
+    expect((await partPaid.json()).feeCharges).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: charge.id, paidPaise: 45000, balancePaise: 45000, status: "part_paid" }),
+    ]));
+
+    const finalPayment = await call("/api/admin/fees/charges/" + charge.id + "/payments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { amountPaise: 45000 },
+    });
+    expect(finalPayment.status).toBe(201);
+    const paid = await call("/api/admin/fees/charges?status=paid&academicYear=2026-2027", {
+      headers: { Cookie: authCookie },
+    });
+    expect((await paid.json()).feeCharges).toEqual(expect.arrayContaining([
+      expect.objectContaining({ id: charge.id, paidPaise: 90000, balancePaise: 0, status: "paid" }),
+    ]));
   });
 
   it("creates a Student login once, returns a temporary password and requires first-login change", async () => {
