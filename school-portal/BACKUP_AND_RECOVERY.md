@@ -44,10 +44,11 @@ Record the export command result, file size, checksum, database identity, and op
 - Validate row counts and representative relationships without exposing student/parent data in logs or screenshots.
 - Record duration, errors, test results, and whether the restore was usable. Delete staging data only under the approved process.
 
-Example command shape (replace the placeholder with the independently verified staging database name):
+Example command shape (set this only after independently verifying the staging database name):
 
 ```sh
-npx wrangler d1 execute <STAGING_DATABASE_NAME> --remote --file ./private-backup/kprv-school-portal-YYYYMMDD-HHMMSS.sql
+STAGING_DATABASE_NAME="verified-staging-database"
+npx wrangler d1 execute "$STAGING_DATABASE_NAME" --remote --file ./private-backup/kprv-school-portal-YYYYMMDD-HHMMSS.sql
 ```
 
 Do not copy/paste this command until the staging database has been confirmed. Never use the production database name for a restore drill.
