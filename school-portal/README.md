@@ -21,7 +21,7 @@ Attendance is intentionally not part of this schema.
 
 ## Not ready for production
 
-This remains a development build, not a production-ready school portal. Bulk student login creation after Excel import, results/document reports, complete fee workflows, payment gateway integration, operational backups, full cross-role browser testing, security review and deployment configuration remain incomplete. Do not enter real student or parent data.
+This remains a development build, not a production-ready school portal. Source regression tests, Worker + local D1 integration tests, mocked Admin browser checks, and shared Login/Teacher/Student/Parent browser checks passed in GitHub Actions run `51388613130`, including responsive overflow checks at desktop, tablet, mobile and narrow-mobile widths. Remaining work includes bulk student login creation after Excel import, results/document reports, the Admin audit-log dashboard and retention policy, operational backup/restore drills, online payment gateway integration, mandatory password-change/logout browser coverage, final Admin Fees mobile/print checks, physical-device review, a verified shareable preview URL, and deployment configuration. See [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md) for the approval-gated backup runbook. Do not enter real student or parent data.
 
 Do not upload real student records or use real parent credentials during development. No default admin account or password is created by the migration. The first administrator must be created once through `/api/setup/bootstrap-admin` after setting a high-entropy `ADMIN_BOOTSTRAP_TOKEN` as a Cloudflare Worker secret. The endpoint refuses to create another admin once one exists. Remove the secret after successful setup.
 
