@@ -412,7 +412,10 @@ async function handleAdminFees(request, env) {
       "LEFT JOIN fee_payments p ON p.charge_id = c.id " +
       "WHERE (? = '' OR s.class_section_id = ?) AND (? = '' OR c.academic_year = ?) " +
       "AND (? = '' OR s.full_name LIKE '%' || ? || '%' OR s.admission_number LIKE '%' || ? || '%') " +
-      "GROUP BY c.id HAVING (? = 'all' OR status = ?) ORDER BY c.created_at DESC, s.full_name COLLATE NOCASE LIMIT ? OFFSET ?";
+      "GROUP BY c.id HAVING (? = 'all' OR CASE WHEN c.status = 'waived' THEN 'waived' " +
+      "WHEN COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) >= c.amount_paise THEN 'paid' " +
+      "WHEN COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) > 0 THEN 'part_paid' ELSE 'pending' END = ?) " +
+      "ORDER BY c.created_at DESC, s.full_name COLLATE NOCASE LIMIT ? OFFSET ?";
     const result = await env.DB.prepare(sql).bind(classSectionId, classSectionId, academicYear, academicYear,
       search, search, search, status, status, limit + 1, offset).all();
     const rows = result.results || [];
