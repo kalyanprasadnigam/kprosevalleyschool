@@ -67,7 +67,8 @@ const server = createServer(async (req, res) => {
 
     for (const selectedRole of ["teacher", "student", "parent"]) {
       role = selectedRole; signedIn = true; errors.length = 0;
-      await page.goto("http://127.0.0.1:" + address.port + "/school-portal/" + role + ".html");
+      const documentResponse = await page.goto("http://127.0.0.1:" + address.port + "/school-portal/" + role + ".html");
+      console.log("Role document:", selectedRole, "status:", documentResponse?.status(), "title:", await page.title(), "body:", (await page.locator("body").innerText()).slice(0,180));
       try { await page.locator("#dashboard").waitFor({ state: "visible", timeout: 12000 }); } catch (error) { console.error("Role dashboard failed:", selectedRole, "url:", page.url(), "page errors:", errors, "dashboard:", await page.locator("#dashboardMessage").textContent().catch(() => "")); throw error; }
       if (selectedRole === "teacher") {
         await page.getByText("Sample Teacher").waitFor();
