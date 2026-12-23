@@ -142,23 +142,27 @@ async function requireCsrf(request, session) {
 }
 
 async function recordLoginFailure(db, identifierHash) {
-  const now = Date.now();
-  const existing = await db.prepare(
-    "SELECT failed_count, window_started_at FROM login_attempts WHERE identifier_hash = ?",
-  ).bind(identifierHash).first();
-  const windowStart = existing ? Date.parse(existing.window_started_at) : 0;
-  const withinWindow = Number.isFinite(windowStart) && now - windowStart < 15 * 60 * 1000;
-  const count = (withinWindow ? Number(existing.failed_count) : 0) + 1;
-  const startedAt = withinWindow ? existing.window_started_at : new Date(now).toISOString();
-  const lockedUntil = count >= 5 ? new Date(now + 15 * 60 * 1000).toISOString() : null;
+  const now = new Date().toISOString();
+  const lockedUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+  // Keep the counter update atomic so simultaneous failed requests cannot overwrite one another.
   await db.prepare(
     `INSERT INTO login_attempts (identifier_hash, failed_count, window_started_at, locked_until)
-     VALUES (?, ?, ?, ?)
+     VALUES (?, 1, ?, NULL)
      ON CONFLICT(identifier_hash) DO UPDATE SET
-       failed_count = excluded.failed_count,
-       window_started_at = excluded.window_started_at,
-       locked_until = excluded.locked_until`,
-  ).bind(identifierHash, count, startedAt, lockedUntil).run();
+       failed_count = CASE
+         WHEN login_attempts.window_started_at > ? THEN login_attempts.failed_count + 1
+         ELSE 1
+       END,
+       window_started_at = CASE
+         WHEN login_attempts.window_started_at > ? THEN login_attempts.window_started_at
+         ELSE excluded.window_started_at
+       END,
+       locked_until = CASE
+         WHEN (CASE WHEN login_attempts.window_started_at > ?
+                    THEN login_attempts.failed_count + 1 ELSE 1 END) >= 5
+         THEN ? ELSE NULL
+       END`,
+  ).bind(identifierHash, now, now, now, now, lockedUntil).run();
 }
 
 async function handleLogin(request, env) {
