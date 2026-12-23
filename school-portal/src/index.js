@@ -374,6 +374,24 @@ async function handleParentChildren(request, env) {
   return json({ parent: { fullName: guardian.fullName }, children: result.results || [] });
 }
 
+async function handleAdminFeeReceipt(request, env, paymentId) {
+  const auth = await requireAdmin(request, env);
+  if (auth.error) return auth.error;
+  const receipt = await env.DB.prepare(
+    "SELECT p.id AS paymentId, p.receipt_number AS receiptNumber, p.amount_paise AS amountPaise, " +
+    "p.verified_at AS issuedAt, c.title AS feeTitle, c.academic_year AS academicYear, " +
+    "c.period_label AS periodLabel, c.amount_paise AS chargeAmountPaise, c.due_date AS dueDate, " +
+    "ft.label AS feeTypeLabel, s.full_name AS studentName, s.admission_number AS admissionNumber, " +
+    "cs.class_name AS className, cs.section_name AS sectionName " +
+    "FROM fee_payments p JOIN fee_charges c ON c.id = p.charge_id " +
+    "JOIN students s ON s.id = c.student_id JOIN fee_types ft ON ft.id = c.fee_type_id " +
+    "LEFT JOIN class_sections cs ON cs.id = s.class_section_id " +
+    "WHERE p.id = ? AND p.provider = 'manual' AND p.status = 'success' LIMIT 1",
+  ).bind(paymentId).first();
+  if (!receipt) return json({ error: "Receipt not found." }, 404);
+  return json({ receipt: { ...receipt, amountPaise: Number(receipt.amountPaise), chargeAmountPaise: Number(receipt.chargeAmountPaise) } });
+}
+
 async function handleParentFees(request, env) {
   const auth = await requireParent(request, env);
   if (auth.error) return auth.error;
@@ -1463,6 +1481,8 @@ export default {
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
       if (url.pathname === "/api/admin/fees/charges" || url.pathname.startsWith("/api/admin/fees/charges/")) return await handleAdminFees(request, env);
+      const feeReceiptPath = url.pathname.match(/^\/api\/admin\/fees\/payments\/([A-Za-z0-9-]{36})\/receipt$/);
+      if (request.method === "GET" && feeReceiptPath) return await handleAdminFeeReceipt(request, env, feeReceiptPath[1]);
       if (url.pathname === "/api/admin/teacher-assignments" || url.pathname.startsWith("/api/admin/teacher-assignments/")) return await handleAdminTeacherAssignments(request, env);
       if (url.pathname === "/api/admin/accounts" || url.pathname.startsWith("/api/admin/accounts/")) return await handleAdminAccounts(request, env);
       if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
