@@ -447,6 +447,12 @@ const publicPages = await Promise.all(publicPageNames.map((name) => readFile(new
 
 const sharedLoginPage = await readFile(new URL("../login.html", import.meta.url), "utf8");
 
+test("all role dashboard documents have closed title tags", () => {
+  for (const [name, page] of [["Teacher", teacherPage], ["Student", studentPage], ["Parent", parentPage]]) {
+    assert.match(page, /<title>[^<]+<\\/title>/, name + " page title must be closed");
+  }
+});
+
 test("shared login maps all four roles to their matching dashboard", () => {
   for (const route of ['admin: "admin.html"', 'teacher: "teacher.html"', 'student: "student.html"', 'parent: "parent.html"']) {
     assert.ok(sharedLoginPage.includes(route), "Missing role route: " + route);
