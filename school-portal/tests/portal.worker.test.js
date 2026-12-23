@@ -1117,6 +1117,46 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(await response.json()).toMatchObject({ user: null });
   });
 
+
+  it("lets an administrator change their persistent username only after confirming the current password", async () => {
+    const current = await call("/api/admin/profile", { headers: { Cookie: authCookie } });
+    expect(current.status).toBe(200);
+    expect((await current.json()).profile.username).toBe(ADMIN_USERNAME);
+
+    const invalid = await call("/api/admin/profile", {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { username: "ab", currentPassword: ADMIN_PASSWORD },
+    });
+    expect(invalid.status).toBe(400);
+
+    const wrongPassword = await call("/api/admin/profile", {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { username: "integration-admin-updated", currentPassword: "Wrong-Password-123!" },
+    });
+    expect(wrongPassword.status).toBe(401);
+
+    const changed = await call("/api/admin/profile", {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { username: "integration-admin-updated", currentPassword: ADMIN_PASSWORD },
+    });
+    expect(changed.status).toBe(200);
+    expect(await changed.json()).toMatchObject({
+      success: true,
+      profile: { username: "integration-admin-updated" },
+    });
+    const refreshed = await call("/api/admin/profile", { headers: { Cookie: authCookie } });
+    expect((await refreshed.json()).profile.username).toBe("integration-admin-updated");
+    const sessionIdentity = await call("/api/auth/me", { headers: { Cookie: authCookie } });
+    expect((await sessionIdentity.json()).user.username).toBe("integration-admin-updated");
+    const audit = await env.DB.prepare(
+      "SELECT action FROM audit_logs WHERE action = 'admin.username.change' AND entity_id = (SELECT id FROM users WHERE username = 'integration-admin-updated')",
+    ).first();
+    expect(audit?.action).toBe("admin.username.change");
+  });
+
   it("revokes the session on logout and rejects it afterwards", async () => {
     const logout = await call("/api/auth/logout", {
       method: "POST",
