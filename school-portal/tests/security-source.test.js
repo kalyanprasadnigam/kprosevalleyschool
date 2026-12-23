@@ -741,3 +741,14 @@ test("Printable fee receipt page reads only the Admin-authorized receipt endpoin
   assert.ok(adminPage.includes('id="feeReceiptLink"'));
   assert.ok(adminPage.includes('receipt.html?id='));
 });
+
+test("Admin profile username change requires re-authentication and is audit logged", () => {
+  assert.match(source, /async function handleAdminProfile\(request, env\)[\s\S]*?requireAdmin\(request, env\)/);
+  assert.match(source, /url\.pathname === "\/api\/admin\/profile"[\s\S]*?handleAdminProfile/);
+  assert.match(source, /verifyPassword\(currentPassword, current\.passwordHash\)/);
+  assert.match(source, /admin\.username\.change/);
+  assert.ok(adminPage.includes('data-tab="profile"'));
+  assert.ok(adminPage.includes('id="adminProfileForm"'));
+  assert.ok(adminPage.includes('id="adminCurrentPassword"'));
+  assert.ok(adminPage.includes('/admin/profile'));
+});
