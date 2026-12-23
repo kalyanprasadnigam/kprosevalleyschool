@@ -194,6 +194,71 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  #dashboard>section[role=tabpanel]{padding:14px}
 }
 
+
+/* Student Register — premium directory experience */
+.student-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:5px 0 22px}
+.student-metric{display:flex;align-items:center;gap:13px;min-width:0;padding:15px 16px;border:1px solid rgba(120,157,195,.17);border-radius:16px;background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(240,247,255,.8));box-shadow:0 10px 24px rgba(21,54,91,.045),inset 0 1px rgba(255,255,255,.95)}
+.student-metric>div{display:grid;gap:2px;min-width:0}
+.student-metric small{font-size:11px;color:#71839a;font-weight:650;letter-spacing:.035em;text-transform:uppercase}
+.student-metric strong{font-size:24px;line-height:1.1;color:#153657;font-variant-numeric:tabular-nums}
+.metric-icon{display:grid;place-items:center;flex:0 0 39px;width:39px;height:39px;border-radius:12px;background:linear-gradient(145deg,#e7f1ff,#f1f5ff);color:#3973b4;font-size:19px}
+.metric-icon.active-icon{background:linear-gradient(145deg,#e2f8ed,#f0fbf5);color:#19805b}
+.metric-icon.archived-icon{background:linear-gradient(145deg,#f0efff,#f8f6ff);color:#7865b4}
+.student-filter-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px;color:#294866;font-size:13px;font-weight:750}
+.student-filter-heading small{color:#8291a4;font-size:11px;font-weight:500}
+.student-toolbar{grid-template-columns:minmax(220px,1.5fr) minmax(145px,.85fr) minmax(135px,.8fr) auto auto;gap:9px;margin:0 0 14px}
+.student-search-wrap{position:relative;min-width:0}
+.student-search-wrap>span{position:absolute;left:13px;top:50%;transform:translateY(-54%);font-size:23px;color:#7590ad;pointer-events:none}
+.student-search-wrap input{padding-left:40px}
+.student-filter-summary{min-height:28px;margin:0 0 8px;color:#71839a;font-size:12px}
+.student-filter-summary strong{color:#2b5379}
+.student-table-wrap{border-radius:16px}
+.student-table-wrap table{min-width:720px}
+.student-table-wrap th{padding-top:14px;padding-bottom:14px;font-size:11px;text-transform:uppercase;letter-spacing:.055em}
+.student-table-wrap td{padding-top:14px;padding-bottom:14px;vertical-align:middle}
+.student-id-code{font-size:12px;font-weight:750;letter-spacing:.02em;color:#42678d}
+.student-identity{display:flex;align-items:center;gap:10px;min-width:180px}
+.student-avatar{display:grid;place-items:center;flex:0 0 35px;width:35px;height:35px;border-radius:12px;background:linear-gradient(145deg,#dff6f3,#e9edff);color:#24577c;font-size:12px;font-weight:800;letter-spacing:.02em}
+.student-name{font-weight:750;color:#203e5e;line-height:1.25}
+.student-class-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid rgba(82,140,188,.13);border-radius:9px;background:#f0f6fc;color:#3b638a;font-size:11px;font-weight:700;white-space:nowrap}
+.student-status{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:99px;font-size:11px;font-weight:750;white-space:nowrap}
+.student-status::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px currentColor;opacity:.16}
+.student-status.is-active{background:#e8f8ef;color:#18774f}
+.student-status.is-archived{background:#f0f1f5;color:#69758a}
+.student-edit-button{min-width:68px;padding:8px 12px;border:1px solid rgba(75,126,181,.15);border-radius:10px;background:linear-gradient(120deg,#edf5ff,#f7faff);color:#285b91;box-shadow:none;font-size:12px}
+.student-edit-button:hover{background:#e2efff;box-shadow:0 7px 15px rgba(45,103,163,.1)}
+#pageInfo{font-size:12px;color:#71839a}
+#prevPage,#nextPage{min-width:94px}
+.student-table-wrap tbody tr{transition:background .2s,transform .2s}
+.student-table-wrap tbody tr:hover{background:linear-gradient(90deg,rgba(226,244,248,.45),rgba(237,243,255,.28))}
+#studentDialog{border:1px solid rgba(255,255,255,.92)!important;border-radius:23px!important;padding:26px!important;background:linear-gradient(145deg,#fff,#f4f8ff)!important}
+#studentDialog h2{font-size:24px;margin-bottom:5px}
+#studentDialog .student-dialog-intro{margin:0 0 19px;font-size:13px;line-height:1.6}
+#studentDialog .student-dialog-fields{gap:14px}
+#studentDialog label{font-size:12px;color:#4c6681}
+#studentDialog input,#studentDialog select{background:rgba(255,255,255,.94)}
+#studentDialog .form-actions{padding-top:15px;border-top:1px solid rgba(117,151,190,.16)}
+#studentDialog #cancel{border:1px solid rgba(117,151,190,.2)}
+@media(max-width:900px){.student-toolbar{grid-template-columns:minmax(180px,1fr) minmax(130px,.8fr) minmax(125px,.8fr)}.student-toolbar button{width:100%}.student-toolbar .student-search-wrap{grid-column:1/-1}}
+@media(max-width:620px){
+ .student-overview{gap:7px;margin:3px 0 17px}
+ .student-metric{display:block;padding:10px 9px;border-radius:13px}
+ .student-metric .metric-icon{width:29px;height:29px;min-width:29px;margin-bottom:7px;border-radius:9px;font-size:14px}
+ .student-metric small{font-size:9px;line-height:1.25;display:block;min-height:23px;letter-spacing:.015em}
+ .student-metric strong{font-size:21px}
+ .student-filter-heading{display:block;margin-bottom:8px}
+ .student-filter-heading small{display:block;margin-top:2px}
+ .student-toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .student-toolbar .student-search-wrap{grid-column:1/-1}
+ .student-toolbar input,.student-toolbar select{font-size:13px}
+ .student-toolbar button{padding:9px 7px;font-size:11px}
+ .student-filter-summary{font-size:11px}
+ #studentDialog{padding:20px!important}
+ #studentDialog .student-dialog-fields{grid-template-columns:1fr}
+ #studentDialog .student-dialog-fields>.full{grid-column:auto}
+}
+@media(prefers-reduced-motion:reduce){.student-table-wrap tbody tr{transition:none}}
+
 </style>
 <style>
 /* Device-tier dashboard layout: compact touch controls, balanced tablet, full desktop. */
@@ -242,7 +307,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <section id="loginPanel" class="panel login"><h1>Admin login</h1><p>Sign in with your school administrator account.</p><form id="loginForm" class="section"><label for="username">Username</label><input id="username" autocomplete="username" required maxlength="80"><div class="section"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required maxlength="256"></div><div class="actions section"><button>Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
 <section id="passwordPanel" class="panel login hidden"><h1>Change password</h1><p>A password update is required before continuing.</p><form id="passwordForm" class="section"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" required><div class="section"><label for="newPassword">New password (minimum 12 characters)</label><input id="newPassword" type="password" minlength="12" required></div><div class="actions section"><button>Update password</button></div></form><div id="passwordMsg" class="notice hidden" role="status"></div></section>
 <section id="dashboard" class="hidden"><div class="row"><div><h1>Admin Dashboard</h1><p id="welcome"></p></div><span class="pill">Administrator</span></div><div class="tabs" role="tablist" aria-label="Admin dashboard sections"><button id="studentsTabButton" type="button" role="tab" aria-controls="studentsTab" tabindex="0" data-tab="students" aria-selected="true">Students</button><button id="classesTabButton" type="button" role="tab" aria-controls="classesTab" tabindex="-1" data-tab="classes" aria-selected="false">Classes & Sections</button><button id="importTabButton" type="button" role="tab" aria-controls="importTab" tabindex="-1" data-tab="import" aria-selected="false">Excel Import</button><button id="accountsTabButton" type="button" role="tab" aria-controls="accountsTab" tabindex="-1" data-tab="accounts" aria-selected="false">Accounts & Teachers</button></div>
-<section id="studentsTab" class="panel" role="tabpanel" aria-labelledby="studentsTabButton" tabindex="0"><div class="row"><div><h2>Student Management</h2><p>Search, add, edit and archive records.</p></div><button id="addStudent" type="button">+ Add student</button></div><div class="toolbar"><input id="search" placeholder="Search name or admission number" aria-label="Search students"><select id="filterClass" aria-label="Filter class"><option value="">All classes</option></select><select id="filterStatus" aria-label="Filter student status"><option value="all">All statuses</option><option value="active">Active only</option><option value="archived">Archived only</option></select><button id="refresh" class="secondary" type="button">Refresh</button><button id="clearStudentFilters" class="secondary" type="button">Clear filters</button></div><div id="studentMsg" class="notice hidden" role="status"></div><div class="table-wrap"><table><thead><tr><th>Admission No.</th><th>Student</th><th>Class</th><th>Academic year</th><th>Status</th><th>Action</th></tr></thead><tbody id="studentRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div><div class="row section" aria-label="Student list pagination"><small id="pageInfo" role="status" aria-live="polite" aria-atomic="true">Showing first page</small><div class="actions"><button id="prevPage" class="secondary" type="button" disabled>Previous</button><button id="nextPage" class="secondary" type="button" disabled>Next</button></div></div></section>
+<section id="studentsTab" class="panel" role="tabpanel" aria-labelledby="studentsTabButton" tabindex="0"><div class="row"><div><h2>Student Management</h2><p>Search, add, edit and archive records.</p></div><button id="addStudent" type="button">+ Add student</button></div><div class="student-overview" aria-label="Current student page summary">
+  <article class="student-metric"><span class="metric-icon">▤</span><div><small>Records on this page</small><strong id="studentPageCount" aria-live="polite">—</strong></div></article>
+  <article class="student-metric"><span class="metric-icon active-icon">✓</span><div><small>Active on this page</small><strong id="studentActiveCount">—</strong></div></article>
+  <article class="student-metric"><span class="metric-icon archived-icon">◷</span><div><small>Archived on this page</small><strong id="studentArchivedCount">—</strong></div></article>
+</div>
+<div class="student-filter-heading"><span>Find and filter students</span><small>Search by name, admission number or class</small></div>
+<div class="toolbar student-toolbar"><div class="student-search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search name or admission number" aria-label="Search students"></div><select id="filterClass" aria-label="Filter class"><option value="">All classes</option></select><select id="filterStatus" aria-label="Filter student status"><option value="all">All statuses</option><option value="active">Active only</option><option value="archived">Archived only</option></select><button id="refresh" class="secondary" type="button">Refresh</button><button id="clearStudentFilters" class="secondary" type="button">Clear filters</button></div><div id="studentMsg" class="notice hidden" role="status"></div><div id="studentFilterSummary" class="student-filter-summary" aria-live="polite">Showing all student records</div><div class="table-wrap student-table-wrap"><table><thead><tr><th>Admission No.</th><th>Student</th><th>Class</th><th>Academic year</th><th>Status</th><th>Action</th></tr></thead><tbody id="studentRows"><tr><td colspan="6">Loading…</td></tr></tbody></table></div><div class="row section" aria-label="Student list pagination"><small id="pageInfo" role="status" aria-live="polite" aria-atomic="true">Showing first page</small><div class="actions"><button id="prevPage" class="secondary" type="button" disabled>Previous</button><button id="nextPage" class="secondary" type="button" disabled>Next</button></div></div></section>
 <section id="classesTab" class="panel hidden" role="tabpanel" aria-labelledby="classesTabButton" tabindex="0"><div class="row"><div><h2>Classes & Sections</h2><p>Add class/section combinations for student records.</p></div><button id="refreshClasses" class="secondary" type="button">Refresh classes</button></div><p id="classListStatus" class="notice" role="status" aria-live="polite" aria-atomic="true">Class and section records will appear here.</p><form id="classForm" class="grid section"><div><label for="className">Class name</label><input id="className" placeholder="Class 6" maxlength="40" required></div><div><label for="sectionName">Section</label><input id="sectionName" placeholder="A" maxlength="20" required></div><div><label for="year">Academic year</label><input id="year" placeholder="2026-2027" pattern="[0-9]{4}-[0-9]{4}" required></div><div style="align-self:end"><button>Add class / section</button></div></form><div id="classMsg" class="notice hidden" role="status"></div><div class="table-wrap section"><table><thead><tr><th>Class</th><th>Section</th><th>Academic year</th><th>Action</th></tr></thead><tbody id="classRows"><tr><td colspan="4">Loading…</td></tr></tbody></table></div></section>
 <section id="importTab" class="panel hidden" role="tabpanel" aria-labelledby="importTabButton" tabindex="0">
   <h2>Import students from Excel</h2>
@@ -304,7 +375,42 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();hide("logi
 $("passwordForm").addEventListener("submit",async e=>{e.preventDefault();try{await api("/auth/change-password",{method:"POST",body:JSON.stringify({currentPassword:$("currentPassword").value,newPassword:$("newPassword").value})});await api("/auth/logout",{method:"POST"});csrf="";loginScreen("Password updated. Please sign in again.")}catch(x){msg("passwordMsg",x.message,"error")}});
 $("logout").addEventListener("click",async()=>{try{await api("/auth/logout",{method:"POST"})}catch(x){}csrf="";loginScreen("You have been signed out.")});
 let classLoadRequest=0;async function loadClasses(){const request=++classLoadRequest;const refresh=$("refreshClasses");if(refresh){refresh.disabled=true;refresh.textContent="Refreshing…"}$("classListStatus").textContent="Loading class and section records…";$("classListStatus").className="notice";$("classRows").innerHTML='<tr><td colspan="4">Loading…</td></tr>';try{const d=await api("/admin/class-sections");if(request!==classLoadRequest)return;const previousFilter=$("filterClass").value,previousStudentClass=$("studentClass").value;classes=d.classSections||[];const opts=classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.className+" - "+c.sectionName+" ("+c.academicYear+")")+"</option>").join("");$("filterClass").innerHTML='<option value="">All classes</option>'+opts;$("studentClass").innerHTML='<option value="">Select class</option>'+opts;if(classes.some(c=>String(c.id)===previousFilter))$("filterClass").value=previousFilter;if(classes.some(c=>String(c.id)===previousStudentClass))$("studentClass").value=previousStudentClass;$("classRows").innerHTML=classes.length?classes.map(c=>"<tr><td>"+esc(c.className)+"</td><td>"+esc(c.sectionName)+"</td><td>"+esc(c.academicYear)+"</td><td><button class=\"secondary\" type=\"button\" data-class-edit=\""+esc(c.id)+"\">Edit</button></td></tr>").join(""):'<tr><td colspan="4">No active classes or sections. Add one above.</td></tr>';$("classListStatus").textContent=classes.length?classes.length+" active class/section record"+(classes.length===1?"":"s")+" loaded.":"No active class/section records yet.";$("classListStatus").className="notice success"}catch(x){if(request!==classLoadRequest)return;$("classRows").innerHTML='<tr><td colspan="4">Could not load class/section records.</td></tr>';$("classListStatus").textContent="Could not load classes. Select Refresh classes to retry.";$("classListStatus").className="notice error"}finally{if(request===classLoadRequest&&refresh){refresh.disabled=false;refresh.textContent="Refresh classes"}}}
-async function loadStudents(reset=false){if(reset)page=0;const requestId=++studentRequestId;const requestedPage=page;$("pageInfo").textContent="Loading student records…";$("studentRows").innerHTML='<tr><td colspan="6">Loading…</td></tr>';const q=new URLSearchParams();if($("search").value.trim())q.set("q",$("search").value.trim());if($("filterClass").value)q.set("classSectionId",$("filterClass").value);q.set("status",$("filterStatus").value);q.set("limit",String(PAGE_SIZE));q.set("offset",String(requestedPage*PAGE_SIZE));try{const d=await api("/admin/students?"+q.toString());if(requestId!==studentRequestId)return;students=d.students||[];$("pageInfo").textContent=students.length?"Showing "+(requestedPage*PAGE_SIZE+1)+"–"+(requestedPage*PAGE_SIZE+students.length):"No student records match these filters. Try changing filters or Clear filters.";$("prevPage").disabled=requestedPage===0;$("nextPage").disabled=!d.hasMore;$("studentRows").innerHTML=students.length?students.map(s=>{const active=Number(s.isActive)===1;return "<tr><td>"+esc(s.admissionNumber)+"</td><td>"+esc(s.fullName)+"</td><td>"+esc((s.className||"")+" "+(s.sectionName||""))+"</td><td>"+esc(s.academicYear||"—")+'</td><td><span class="pill '+(active?"":"off")+'">'+(active?"Active":"Archived")+'</span></td><td><button class="secondary" type="button" data-edit="'+esc(s.id)+'">Edit</button></td></tr>'}).join(""):'<tr><td colspan="6">No student records found.</td></tr>'}catch(x){if(requestId!==studentRequestId)return;$("pageInfo").textContent="Could not load student records.";$("studentRows").innerHTML='<tr><td colspan="6">'+esc(x.message)+"</td></tr>";$("prevPage").disabled=requestedPage===0;$("nextPage").disabled=true}}
+async function loadStudents(reset=false){
+  if(reset)page=0;
+  const requestId=++studentRequestId,requestedPage=page;
+  $("pageInfo").textContent="Loading student records…";
+  $("studentRows").innerHTML=Array.from({length:4},()=>'<tr class="student-skeleton"><td colspan="6"><span></span></td></tr>').join("");
+  const q=new URLSearchParams();
+  const searchTerm=$("search").value.trim(),classId=$("filterClass").value,status=$("filterStatus").value;
+  if(searchTerm)q.set("q",searchTerm);if(classId)q.set("classSectionId",classId);q.set("status",status);q.set("limit",String(PAGE_SIZE));q.set("offset",String(requestedPage*PAGE_SIZE));
+  try{
+    const d=await api("/admin/students?"+q.toString());if(requestId!==studentRequestId)return;
+    students=d.students||[];
+    const activeCount=students.filter(s=>Number(s.isActive)===1).length,archivedCount=students.length-activeCount;
+    $("studentPageCount").textContent=String(students.length);
+    $("studentActiveCount").textContent=String(activeCount);
+    $("studentArchivedCount").textContent=String(archivedCount);
+    $("pageInfo").textContent=students.length?"Showing "+(requestedPage*PAGE_SIZE+1)+"–"+(requestedPage*PAGE_SIZE+students.length):"No student records match these filters. Try changing filters or Clear filters.";
+    $("prevPage").disabled=requestedPage===0;$("nextPage").disabled=!d.hasMore;
+    const activeFilters=[];if(searchTerm)activeFilters.push("Search: "+searchTerm);if(classId){const selected=$("filterClass").selectedOptions[0];activeFilters.push("Class: "+(selected?selected.textContent:"selected"))}if(status!=="all")activeFilters.push("Status: "+(status==="active"?"Active":"Archived"));
+    $("studentFilterSummary").innerHTML=activeFilters.length?"Filters applied: <strong>"+activeFilters.map(esc).join(" · ")+"</strong>":"Showing all student records";
+    if(students.length){
+      $("studentRows").innerHTML=students.map(s=>{
+        const active=Number(s.isActive)===1,name=String(s.fullName||"Student"),initials=name.trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"ST";
+        const classLabel=[s.className,s.sectionName].filter(Boolean).join(" · ")||"Not assigned";
+        return '<tr><td><span class="student-id-code">'+esc(s.admissionNumber||"—")+'</span></td><td><div class="student-identity"><span class="student-avatar" aria-hidden="true">'+esc(initials)+'</span><span class="student-name">'+esc(name)+'</span></div></td><td><span class="student-class-chip">'+esc(classLabel)+'</span></td><td>'+esc(s.academicYear||"—")+'</td><td><span class="student-status '+(active?"is-active":"is-archived")+'">'+(active?"Active":"Archived")+'</span></td><td><button class="student-edit-button" type="button" data-edit="'+esc(s.id)+'" aria-label="Edit '+esc(name)+'">Edit ↗</button></td></tr>';
+      }).join("");
+    }else{
+      $("studentRows").innerHTML='<tr><td colspan="6"><div class="student-empty"><span>⌕</span><strong>No students found</strong><small>Try another search or clear the filters to see the full register.</small></div></td></tr>';
+    }
+  }catch(x){
+    if(requestId!==studentRequestId)return;
+    $("studentPageCount").textContent="—";$("studentActiveCount").textContent="—";$("studentArchivedCount").textContent="—";
+    $("pageInfo").textContent="Could not load student records.";
+    $("studentRows").innerHTML='<tr><td colspan="6"><div class="student-empty is-error"><strong>Unable to load students</strong><small>'+esc(x.message)+'</small></div></td></tr>';
+    $("prevPage").disabled=requestedPage===0;$("nextPage").disabled=true;
+  }
+}
 $("refresh").addEventListener("click",()=>loadStudents());$("clearStudentFilters").addEventListener("click",()=>{clearTimeout(timer);$("search").value="";$("filterClass").value="";$("filterStatus").value="all";$("search").focus();loadStudents(true)});$("prevPage").addEventListener("click",()=>{if(page>0){page-=1;loadStudents()}});$("nextPage").addEventListener("click",()=>{page+=1;loadStudents()});$("filterClass").addEventListener("change",()=>loadStudents(true));$("filterStatus").addEventListener("change",()=>loadStudents(true));$("search").addEventListener("input",()=>{++studentRequestId;$("pageInfo").textContent="Updating student results…";clearTimeout(timer);timer=setTimeout(()=>loadStudents(true),250)});
 $("studentRows").addEventListener("click",e=>{const b=e.target.closest("[data-edit]");if(b)editStudent(b.dataset.edit)});$("addStudent").addEventListener("click",()=>editStudent(""));$("cancel").addEventListener("click",()=>$("studentDialog").close());
 function editStudent(id){const s=students.find(x=>x.id===id);$("studentForm").reset();$("studentId").value=id||"";$("dialogTitle").textContent=s?"Edit student":"Add student";$("admission").disabled=!!s;$("admission").value=s?s.admissionNumber:"";$("fullName").value=s?s.fullName:"";$("studentClass").value=s?s.classSectionId:"";$("admissionDate").value=s&&s.admissionDate?s.admissionDate:"";$("activeWrap").classList.toggle("hidden",!s);if(s)$("active").value=Number(s.isActive)===1?"true":"false";hide("dialogMsg");$("studentDialog").showModal()}
