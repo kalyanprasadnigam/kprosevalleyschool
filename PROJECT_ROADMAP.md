@@ -14,7 +14,7 @@ Working branch: `website-premium-upgrade`
 **Status: Browser verification complete; hosted preview URL blocked**
 - [x] Add a clearly visible, consistently styled **Login** button to the public header/navigation on all five upgrade-preview pages; it is available in the mobile menu and links to the shared role-aware sign-in page. Added browser regression assertions for the label, target and mobile-menu visibility. The first CI attempt exposed a test-only issue: `innerText` is empty while the responsive nav is collapsed; switched the label assertion to `textContent`.
 - [x] Re-verify all five public pages and shared Login destination across desktop, tablet, 390px and 360px mobile in Chromium; 20/20 page-viewport checks passed in run `51381765005`.
-- [ ] Verify the new site-wide accessible Search overlay and cross-page results across all five pages and responsive viewports (latest run pending).
+- [x] Verify the site-wide accessible Search overlay, cross-page Admissions results, keyboard focus trap, Escape close, and mobile menu integration across all five pages and responsive viewports; GitHub Actions run `51381765005` passed.
 - [x] Static-structure audit of all five public pages; repaired malformed Home-page doctype/script fragment and rechecked page boundaries, duplicate IDs, loader/Back-to-Top counts, and referenced local assets (real-browser visual review completed on Chromium).
 - [x] Complete code-level audit and premium design pass for Home, About, Admission, Gallery, and Contact pages (Chromium viewport review completed; physical-device review remains pending).
 - [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; Chromium browser verification completed).
@@ -132,7 +132,8 @@ Working branch: `website-premium-upgrade`
 - [x] Point all five public website Login links to the shared role-aware sign-in.
 - [x] Verify shared Login routing and all four role dashboards in mocked Chromium at desktop width, including Teacher assignments, Student profile, Parent linked children/fees, and wrong-role isolation (run `51381160872`).
 - [ ] Verify mandatory password-change and logout flows in browser tests for all four roles.
-- [ ] Complete tablet/mobile, accessibility, reduced-motion, keyboard and touch-device review across Teacher, Student and Parent portals.
+- [x] Check Teacher, Student and Parent dashboards for horizontal overflow at desktop, tablet (768px), mobile (390px) and narrow mobile (360px), and confirm reduced-motion preference propagation in Chromium; run `51388613130` passed.
+- [ ] Complete detailed accessibility, reduced-motion behavior, keyboard navigation and touch-device review across Teacher, Student and Parent portals.
 - [ ] Complete the wider cross-role permissions review for every portal API.
 
 
@@ -161,7 +162,9 @@ Working branch: `website-premium-upgrade`
 - [x] Verify fee creation, duplicate prevention, partial/full payments, receipt IDs and parent privacy in Worker + local D1 CI: 92 source tests and 24 Worker + local D1 integration tests passed in run `51381160872`.
 - [x] Verify Admin Fees workspace in mocked Chromium, including bulk charge creation and manual receipt entry in the browser suite (run `51376563584`).
 - [x] Verify Parent fee overview in mocked Chromium at desktop width as part of the role portal browser suite (run `51381160872`).
-- [ ] Verify Admin Fees and Parent fee overview at tablet/mobile widths and exercise the actual print dialog.
+- [x] Verify Parent dashboard and fee overview layouts without page-level horizontal overflow at tablet/mobile/narrow-mobile widths as part of role browser checks in run `51388613130`.
+- [x] Verify Admin payment-history dialog at mobile width as part of Admin browser checks in run `51388613130`.
+- [ ] Verify the full Admin Fees register at tablet/mobile widths and exercise the actual print dialog.
 - [x] Add an Admin-only receipt lookup API, payment-to-receipt link and printable school-branded fee receipt page.
 - [x] Add Admin-only per-charge payment history with receipt links and scoped history lookup.
 - [ ] Verify payment history dialog at desktop/tablet/mobile widths.
@@ -175,8 +178,8 @@ Working branch: `website-premium-upgrade`
 - [x] Record and verify audit events for bootstrap, account create/update, student create/update, class-section create/update, teacher assignment create/deactivate, import preview/commit, fee charge creation, and manual fee payment.
 - [x] Add a paginated Admin-only read API for audit events with optional action/entity filters; it returns safe event metadata and excludes credential/session hashes. Dashboard viewer and retention policy remain pending.
 - [x] Add `school-portal/BACKUP_AND_RECOVERY.md` with approval-gated D1 export, checksum, isolated restore-drill and recovery steps. No production export or restore drill has been run.
-- [ ] Verify the new atomic D1 login-failure counter update, including concurrent failures, under the full CI suite.
-- [x] Automated source regression and Worker + local D1 integration tests passed in run `51383749472`; new atomic-counter regression is awaiting CI.
+- [x] Make D1 login-failure counting atomic under concurrent requests; sequential and concurrent lockout tests passed in run `51388613130`.
+- [x] Automated source regression, Worker + local D1 integration tests, mocked Admin browser checks, and shared Login/role portal browser checks passed in run `51388613130`.
 - [ ] Cross-device, accessibility, and performance review.
 
 ## Phase 7 — Preview & Final Verification
