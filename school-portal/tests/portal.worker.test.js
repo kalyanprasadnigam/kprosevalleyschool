@@ -78,6 +78,26 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     authCookie = `__Host-kprv_session=${sessionMatch[1]}; __Host-kprv_csrf=${csrfToken}`;
   });
 
+  it("exposes audit events only to an authenticated Admin", async () => {
+    const anonymous = await call("/api/admin/audit-logs");
+    expect(anonymous.status).toBe(401);
+
+    const response = await call("/api/admin/audit-logs?limit=20", {
+      headers: { Cookie: authCookie },
+    });
+    expect(response.status).toBe(200);
+    const payload = await response.json();
+    expect(payload.logs).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        action: "admin.bootstrap",
+        actorUsername: "System",
+        details: expect.objectContaining({ username: ADMIN_USERNAME }),
+      }),
+    ]));
+    expect(payload.logs.length).toBeLessThanOrEqual(20);
+    expect(payload.logs[0]).not.toHaveProperty("detailsJson");
+  });
+
   it("rate-limits repeated failed login attempts for the same username and IP", async () => {
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const response = await call("/api/auth/login", {
