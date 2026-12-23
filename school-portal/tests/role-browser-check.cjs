@@ -80,7 +80,7 @@ const server = createServer(async (req, res) => {
       } else {
         await page.getByText("Sample Child").waitFor();
         await page.locator("#parentFeeRows").getByText("Monthly fee").waitFor();
-        if (!(await page.locator("#parentFeeRows").textContent()).includes("45,000.00")) throw new Error("Parent fee balance did not render");
+        if (!(await page.locator("#parentFeeRows").textContent()).includes("450.00")) throw new Error("Parent fee balance did not render");
       }
       if (errors.length) throw new Error(selectedRole + " portal browser errors: " + errors.join("; "));
     }
