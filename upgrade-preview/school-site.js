@@ -92,7 +92,10 @@
     searchPanel.setAttribute("aria-hidden", "true");
     document.body.classList.remove("search-open");
     if (searchToggle) searchToggle.setAttribute("aria-expanded", "false");
-    if (restoreFocus && searchToggle) searchToggle.focus();
+    if (restoreFocus) {
+      if (searchToggle && searchToggle.getClientRects().length) searchToggle.focus();
+      else if (menuToggle) menuToggle.focus();
+    }
   };
 
   if (searchToggle && searchPanel && searchForm && searchInput && searchClose) {
