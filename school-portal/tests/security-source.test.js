@@ -48,8 +48,9 @@ test("student updates validate ISO admission dates", () => {
 
 test("login failure counter uses one atomic D1 upsert to avoid lost concurrent increments", () => {
   const limiter = source.slice(source.indexOf("async function recordLoginFailure"), source.indexOf("async function handleLogin"));
-  assert.match(limiter, /INSERT INTO login_attempts[\\s\\S]*?ON CONFLICT\\(identifier_hash\\) DO UPDATE SET/);
-  assert.match(limiter, /login_attempts\\.failed_count \\+ 1/);
+  assert.ok(limiter.includes("INSERT INTO login_attempts"));
+  assert.ok(limiter.includes("ON CONFLICT(identifier_hash) DO UPDATE SET"));
+  assert.ok(limiter.includes("login_attempts.failed_count + 1"));
   assert.doesNotMatch(limiter, /SELECT failed_count/);
 });
 
