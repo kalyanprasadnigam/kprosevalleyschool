@@ -41,6 +41,7 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - GET /api/auth/me
 - POST /api/auth/logout
 - POST /api/auth/change-password
+- GET /api/teacher/assignments (teacher session required; returns only the signed-in teacher’s active assigned class/sections and active student counts)
 - GET /api/admin/class-sections (admin session required)
 - POST /api/admin/class-sections (admin session + CSRF token required)
 - GET /api/admin/students (admin session required; supports q, classSectionId, limit and offset)
@@ -60,7 +61,7 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 
 ## Admin dashboard frontend
 
-The first admin interface is available at `admin.html`. It includes administrator sign-in, forced password change, student search/filter, student creation/editing/archive-reactivation, and class/section creation.
+The first admin interface is available at `admin.html`. The Teacher interface is available at `teacher.html` and uses the teacher-scoped `/api/teacher/assignments` endpoint. It includes administrator sign-in, forced password change, student search/filter, student creation/editing/archive-reactivation, and class/section creation.
 
 The page calls the API at the same origin under `/api`. Before publishing the frontend, configure the hosting layer to route `/api/*` to this Worker on the **same HTTPS origin**. The session cookie uses the `__Host-` prefix and the browser dashboard reads only the non-HttpOnly CSRF cookie to send the required CSRF header. Do not place the Worker on a separate origin without designing and reviewing a secure same-site cookie and CORS arrangement.
 

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43"><title>Teacher Portal | K.P. Rose Valley School">
+<link rel="icon" type="image/png" href="../logo.png"><link rel="apple-touch-icon" href="../logo.png">
+<style>
+:root{color-scheme:light;--navy:#102a43;--blue:#2869b1;--ink:#172d46;--muted:#687d94;--line:#dce6f0;--aqua:#82e7df;--paper:#eef4fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 5% 0%,#a5e8e522,transparent 34%),radial-gradient(ellipse at 95% 8%,#9a8cff25,transparent 32%),linear-gradient(145deg,#edf3fa,#f7f9fc 55%,#e9eff8)}
+button,input{font:inherit}button{border:0;border-radius:12px;padding:11px 16px;color:white;background:linear-gradient(120deg,#245a9d,#397bd0);font-weight:700;cursor:pointer;box-shadow:0 8px 20px #2869b126;transition:transform .2s,box-shadow .2s}button:hover{transform:translateY(-2px);box-shadow:0 12px 25px #2869b133}button:active{transform:translateY(1px) scale(.99)}button:focus-visible,input:focus-visible{outline:3px solid #82e7df;outline-offset:3px}
+input{width:100%;min-height:46px;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:#fff;color:var(--ink)}input:focus{border-color:#76a9d8;box-shadow:0 0 0 4px #4f91cd20}
+header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:17px max(18px,calc((100% - 1160px)/2));color:white;background:linear-gradient(112deg,#091a31,#12375e 65%,#263e70);box-shadow:0 14px 40px #0b27431f}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand img{width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 4px 9px #0004)}.brand strong{display:block;font-size:17px;letter-spacing:-.02em}.brand small{display:block;color:#c4d5e3;font-size:12px}
+main{width:min(1160px,calc(100% - 36px));margin:30px auto 60px}.card{border:1px solid #ffffffd9;border-radius:22px;background:#ffffffd4;backdrop-filter:blur(18px) saturate(1.12);box-shadow:0 18px 48px #17304f12,inset 0 1px #fff;padding:clamp(19px,3vw,30px)}
+.login{max-width:430px;margin:7vh auto}.login-logo{width:76px;height:76px;object-fit:contain;display:block;margin-bottom:12px;filter:drop-shadow(0 7px 14px #1b47751f);animation:float 5s ease-in-out infinite}
+h1,h2{margin:0 0 7px;letter-spacing:-.04em;color:var(--navy)}h1{font-size:clamp(25px,4vw,35px)}h2{font-size:22px}p{margin:4px 0;color:var(--muted)}label{display:block;font-weight:700;font-size:13px;margin:17px 0 6px}.hidden{display:none!important}
+.notice{margin:15px 0;padding:12px 14px;border-radius:12px;background:#edf5ff;color:#285074;border:1px solid #d9e9f8}.notice.error{background:#fff0f0;color:#9b2c38;border-color:#f7d6d9}.notice.success{background:#eaf8f1;color:#176b4a;border-color:#d4efe1}
+.topline{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#4d7cab}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}.metric{padding:18px;border-radius:17px;background:linear-gradient(135deg,#fff,#eff6ff);border:1px solid #dfeaf5}.metric strong{display:block;font-size:30px;line-height:1.1;color:#173e69}.metric span{display:block;color:var(--muted);font-size:13px;margin-top:6px}
+.classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.class-card{position:relative;overflow:hidden;padding:19px;border-radius:17px;border:1px solid #dce8f3;background:linear-gradient(145deg,#fff,#f2f7fd);box-shadow:0 9px 25px #183b6109;transition:transform .25s,box-shadow .25s}.class-card:hover{transform:translateY(-3px);box-shadow:0 16px 30px #183b6116}.class-card:before{content:"";position:absolute;right:-45px;top:-70px;width:160px;height:150px;border-radius:50%;background:radial-gradient(circle,#82e7df42,transparent 68%)}.class-card>*{position:relative}.class-name{font-size:21px;font-weight:800;color:#173b63}.chip{display:inline-flex;margin-top:10px;padding:5px 10px;border-radius:99px;background:#e8f3ff;color:#285d91;font-size:12px;font-weight:700}.class-meta{display:flex;justify-content:space-between;gap:10px;margin-top:19px;padding-top:13px;border-top:1px solid #e1eaf3;color:var(--muted);font-size:13px}
+.empty{text-align:center;padding:34px 18px;border:1px dashed #bdcfe0;border-radius:16px;background:#f8fbff}.empty strong{display:block;color:#244a72;font-size:17px;margin-bottom:5px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.secondary{background:#e8eff7;color:#173b63;box-shadow:none;border:1px solid #d8e3ee}.secondary:hover{box-shadow:0 8px 18px #173b6310}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(max-width:650px){header{padding:13px 17px}.brand img{width:40px;height:40px}.brand strong{font-size:14px}.brand small{font-size:11px}header>.actions button{padding:9px 10px;font-size:12px}main{width:calc(100% - 26px);margin:18px auto 40px}.classes{grid-template-columns:1fr}.metrics{gap:9px}.metric{padding:14px}.metric strong{font-size:26px}.topline{align-items:flex-start}.login{margin:5vh auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}button:hover,.class-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="../logo.png" alt="K.P. Rose Valley School logo"><div><strong>K.P. Rose Valley School</strong><small>Teacher Workspace</small></div></div><div class="actions hidden" id="headerActions"><button class="secondary" id="refreshBtn" type="button">Refresh</button><button id="logoutBtn" type="button">Logout</button></div></header>
+<main>
+<section class="card login" id="loginView"><img class="login-logo" src="../logo.png" alt=""><div class="eyebrow">Secure school access</div><h1>Teacher Login</h1><p>Sign in to view your assigned classes and sections.</p><form id="loginForm"><label for="username">Username</label><input id="username" name="username" autocomplete="username" required maxlength="40"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required><div id="loginMessage" class="notice hidden" role="status" aria-live="polite"></div><button type="submit" style="width:100%;margin-top:18px">Sign in securely</button></form></section>
+<section class="card login hidden" id="passwordView"><div class="eyebrow">Account security</div><h1>Update your password</h1><p>For your protection, change the temporary password before opening your workspace.</p><form id="passwordForm"><label for="currentPassword">Temporary / current password</label><input id="currentPassword" type="password" autocomplete="current-password" required><label for="newPassword">New password (minimum 12 characters)</label><input id="newPassword" type="password" autocomplete="new-password" minlength="12" required><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required><div id="passwordMessage" class="notice hidden" role="status" aria-live="polite"></div><button type="submit" style="width:100%;margin-top:18px">Save new password</button></form></section>
+<section id="dashboard" class="hidden"><div class="topline"><div><div class="eyebrow">Your teaching overview</div><h1 id="welcome">Welcome</h1><p id="staffCode">Your assigned teaching sections</p></div><span class="chip">Teacher account</span></div><div class="metrics"><div class="metric"><strong id="sectionCount">0</strong><span>Assigned sections</span></div><div class="metric"><strong id="studentCount">0</strong><span>Active students in your sections</span></div></div><section class="card"><div class="topline"><div><h2>My Classes</h2><p>Only classes assigned to your teacher account are shown here.</p></div></div><div id="classList" class="classes"></div><div id="dashboardMessage" class="notice hidden" role="status" aria-live="polite"></div></section></section>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  let user = null;
+  const cookie = (name) => document.cookie.split(";").map((part) => part.trim()).find((part) => part.startsWith(name + "="))?.slice(name.length + 1) || "";
+  const csrf = () => decodeURIComponent(cookie("__Host-kprv_csrf"));
+  async function api(path, options = {}) {
+    const method = options.method || "GET";
+    const headers = new Headers(options.headers || {});
+    if (options.body !== undefined) headers.set("Content-Type", "application/json");
+    if (method !== "GET") { const token = csrf(); if (token) headers.set("X-CSRF-Token", token); }
+    const response = await fetch(path, { ...options, method, headers, credentials: "same-origin" });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Request failed. Please try again.");
+    return data;
+  }
+  function message(id, text, kind = "") {
+    const el = $(id); el.textContent = text; el.className = "notice" + (kind ? " " + kind : "");
+    el.classList.remove("hidden");
+  }
+  function show(view) {
+    ["loginView","passwordView","dashboard"].forEach((id) => $(id).classList.toggle("hidden", id !== view));
+    $("headerActions").classList.toggle("hidden", view !== "dashboard" && view !== "passwordView");
+  }
+  function render(payload) {
+    $("welcome").textContent = "Welcome, " + payload.teacher.fullName;
+    $("staffCode").textContent = payload.teacher.staffCode ? "Staff code · " + payload.teacher.staffCode : "Your assigned teaching sections";
+    $("sectionCount").textContent = String(payload.summary.assignedSections);
+    $("studentCount").textContent = String(payload.summary.studentsAcrossAssignedSections);
+    const list = $("classList"); list.replaceChildren();
+    if (!payload.assignments.length) {
+      const empty = document.createElement("div"); empty.className = "empty"; empty.innerHTML = "<strong>No classes assigned yet</strong><span>Your school administrator has not assigned a class or section to this account.</span>"; list.append(empty); return;
+    }
+    for (const item of payload.assignments) {
+      const card = document.createElement("article"); card.className = "class-card";
+      const name = document.createElement("div"); name.className = "class-name"; name.textContent = item.className + " · " + item.sectionName;
+      const year = document.createElement("span"); year.className = "chip"; year.textContent = item.academicYear;
+      const meta = document.createElement("div"); meta.className = "class-meta";
+      const count = document.createElement("span"); count.textContent = "Active students";
+      const total = document.createElement("strong"); total.textContent = String(item.studentCount);
+      meta.append(count,total); card.append(name,year,meta); list.append(card);
+    }
+  }
+  async function loadDashboard() {
+    $("dashboardMessage").classList.add("hidden");
+    $("refreshBtn").disabled = true; $("refreshBtn").textContent = "Loading…";
+    try { const data = await api("/api/teacher/assignments"); render(data); show("dashboard"); }
+    catch (error) { message("dashboardMessage", error.message, "error"); }
+    finally { $("refreshBtn").disabled = false; $("refreshBtn").textContent = "Refresh"; }
+  }
+  async function restoreSession() {
+    try {
+      const data = await api("/api/auth/me");
+      if (!data.user) return show("loginView");
+      if (data.user.role !== "teacher") { await api("/api/auth/logout", { method: "POST" }).catch(() => {}); return show("loginView"); }
+      user = data.user;
+      if (user.mustChangePassword) return show("passwordView");
+      await loadDashboard();
+    } catch { show("loginView"); }
+  }
+  $("loginForm").addEventListener("submit", async (event) => {
+    event.preventDefault(); const button = event.submitter; button.disabled = true;
+    try {
+      const data = await api("/api/auth/login", { method: "POST", body: JSON.stringify({ username: $("username").value.trim(), password: $("password").value }) });
+      if (data.user?.role !== "teacher") {
+        await api("/api/auth/logout", { method: "POST" }).catch(() => {});
+        throw new Error("This sign-in is for Teacher accounts. Please use the correct portal.");
+      }
+      user = data.user;
+      if (user.mustChangePassword) show("passwordView"); else await loadDashboard();
+    } catch (error) { message("loginMessage", error.message, "error"); }
+    finally { button.disabled = false; }
+  });
+  $("passwordForm").addEventListener("submit", async (event) => {
+    event.preventDefault(); const button = event.submitter; button.disabled = true;
+    try {
+      if ($("newPassword").value !== $("confirmPassword").value) throw new Error("New password and confirmation do not match.");
+      await api("/api/auth/change-password", { method: "POST", body: JSON.stringify({ currentPassword: $("currentPassword").value, newPassword: $("newPassword").value }) });
+      user.mustChangePassword = false; message("passwordMessage", "Password updated. Loading your workspace…", "success"); await loadDashboard();
+    } catch (error) { message("passwordMessage", error.message, "error"); }
+    finally { button.disabled = false; }
+  });
+  $("refreshBtn").addEventListener("click", loadDashboard);
+  $("logoutBtn").addEventListener("click", async () => {
+    $("logoutBtn").disabled = true;
+    try { await api("/api/auth/logout", { method: "POST" }); user = null; show("loginView"); $("loginForm").reset(); }
+    catch (error) { message("dashboardMessage", error.message, "error"); }
+    finally { $("logoutBtn").disabled = false; }
+  });
+  restoreSession();
+})();
+</script>
+</body></html>

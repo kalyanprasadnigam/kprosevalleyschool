@@ -113,7 +113,10 @@ Working branch: `website-premium-upgrade`
 - [x] Add an Admin Student Register status filter for All / Active / Archived, validated and applied server-side alongside search, class filtering, and pagination; add source regression checks for the API contract and accessible UI (code committed on `9d602f7`; source regression and Worker + local D1 integration CI passed in run `51120623502`).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
-**Status: Pending**
+**Status: In progress — Teacher portal foundation**
+- [x] Add a teacher-only API for the authenticated teacher profile, active assigned class/sections, academic year, and active student counts; enforce role, active profile, and forced-password-change restrictions.
+- [x] Add Worker + local D1 integration coverage for first-login password-change gating, assigned-class data isolation, and Admin denial.
+- [ ] Build the premium responsive Teacher sign-in and dashboard frontend, including session restore, logout, and forced password change.
 - [ ] Teacher dashboard and assigned classes.
 - [ ] Student dashboard with view-only profile.
 - [ ] Parent dashboard with linked child/children.

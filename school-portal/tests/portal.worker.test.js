@@ -587,7 +587,8 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       },
     });
     expect(createdTeacher.status).toBe(201);
-    const teacherAccount = (await createdTeacher.json()).account;
+    const teacherCreation = await createdTeacher.json();
+    const teacherAccount = teacherCreation.account;
     const teacherProfile = await env.DB.prepare(
       "SELECT id FROM teacher_profiles WHERE user_id = ?",
     ).bind(teacherAccount.id).first();
@@ -631,6 +632,40 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       classSectionId: section.id,
       isActive: true,
     });
+    const teacherLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username: teacherAccount.username, password: teacherCreation.temporaryPassword },
+    });
+    expect(teacherLogin.status).toBe(200);
+    const teacherLoginPayload = await teacherLogin.json();
+    expect(teacherLoginPayload.user).toMatchObject({ role: "teacher", mustChangePassword: true });
+    const teacherSessionMatch = (teacherLogin.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(teacherSessionMatch).not.toBeNull();
+    const teacherCookie = \`__Host-kprv_session=\${teacherSessionMatch[1]}; __Host-kprv_csrf=\${teacherLoginPayload.csrfToken}\`;
+
+    const forcedChangeBlocked = await call("/api/teacher/assignments", { headers: { Cookie: teacherCookie } });
+    expect(forcedChangeBlocked.status).toBe(403);
+
+    const passwordChanged = await call("/api/auth/change-password", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: teacherCookie, "X-CSRF-Token": teacherLoginPayload.csrfToken },
+      body: { currentPassword: teacherCreation.temporaryPassword, newPassword: "Teacher-Changed-Password-123!" },
+    });
+    expect(passwordChanged.status).toBe(200);
+
+    const teacherAssignments = await call("/api/teacher/assignments", { headers: { Cookie: teacherCookie } });
+    expect(teacherAssignments.status).toBe(200);
+    const teacherPayload = await teacherAssignments.json();
+    expect(teacherPayload.teacher).toMatchObject({ fullName: "Assignment Test Teacher", staffCode: "T-ASSIGN-001" });
+    expect(teacherPayload.assignments).toEqual([
+      expect.objectContaining({ classSectionId: section.id, className: "Class 7", sectionName: "A", academicYear: "2026-2027" }),
+    ]);
+    expect(teacherPayload.summary).toMatchObject({ assignedSections: 1 });
+
+    const adminBlocked = await call("/api/teacher/assignments", { headers: { Cookie: authCookie } });
+    expect(adminBlocked.status).toBe(403);
+
 
     const creationAudit = await env.DB.prepare(
       "SELECT COUNT(*) AS total FROM audit_logs WHERE entity_id = ? AND action = ?",
