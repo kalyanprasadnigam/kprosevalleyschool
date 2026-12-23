@@ -39,3 +39,9 @@ jobs:
         run: npm test
       - name: Run Worker + local D1 integration tests
         run: npm run test:worker
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run mocked Admin browser smoke checks
+        run: node tests/admin-browser-check.cjs
