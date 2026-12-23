@@ -520,8 +520,8 @@ $("commitImport").addEventListener("click",async()=>{
   finally{button.textContent="Confirm import"}
 });
 async function restore(){csrf=cookie("__Host-kprv_csrf");try{const d=await api("/auth/me");if(d.user&&d.user.role==="admin")await enter(d.user);else loginScreen()}catch(x){loginScreen()}}restore();
-</script>
-<script>
+
+
 /* Progressive motion only: no network calls, no changes to authentication or API flows. */
 (function(){
   const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -560,5 +560,7 @@ async function restore(){csrf=cookie("__Host-kprv_csrf");try{const d=await api("
     window.setTimeout(()=>button.classList.remove("kprv-ripple"),700);
   },{passive:true});
 })();
+
 </script>
+
 </body></html>
