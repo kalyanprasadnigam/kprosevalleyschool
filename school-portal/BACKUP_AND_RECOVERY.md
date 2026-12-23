@@ -20,16 +20,13 @@ The repository currently contains a development Worker configuration template on
 Run from `school-portal/` after configuring the correct, verified Wrangler account and database:
 
 ```sh
-npx wrangler d1 export kprv-school-portal-db --remote --output ./private-backup/kprv-school-portal-YYYYMMDD-HHMMSS.sql
+APPROVED_BACKUP_DIR="/absolute/path/to/approved/encrypted/storage"
+BACKUP_FILE="$APPROVED_BACKUP_DIR/kprv-school-portal-YYYYMMDD-HHMMSS.sql"
+npx wrangler d1 export kprv-school-portal-db --remote --output "$BACKUP_FILE"
+sha256sum "$BACKUP_FILE"
 ```
 
-The output directory must be outside the Git repository and protected by the approved storage controls. Replace the timestamp in the filename with the actual UTC time. Never commit or upload the SQL dump to GitHub.
-
-Immediately calculate a SHA-256 checksum and store it separately in the approved backup record:
-
-```sh
-sha256sum ./private-backup/kprv-school-portal-YYYYMMDD-HHMMSS.sql
-```
+Replace the directory with the approved encrypted storage mount outside the Git repository, and replace the timestamp with the actual UTC time. Do not use a folder inside the repository or an unencrypted personal folder. Never commit or upload the SQL dump to GitHub. Store the checksum separately in the approved backup record.
 
 Record the export command result, file size, checksum, database identity, and operator. A successful command alone is not a verified backup; confirm the file exists, is non-empty, and its checksum can be recalculated.
 
@@ -48,7 +45,9 @@ Example command shape (set this only after independently verifying the staging d
 
 ```sh
 STAGING_DATABASE_NAME="verified-staging-database"
-npx wrangler d1 execute "$STAGING_DATABASE_NAME" --remote --file ./private-backup/kprv-school-portal-YYYYMMDD-HHMMSS.sql
+APPROVED_BACKUP_DIR="/absolute/path/to/approved/encrypted/storage"
+BACKUP_FILE="$APPROVED_BACKUP_DIR/kprv-school-portal-YYYYMMDD-HHMMSS.sql"
+npx wrangler d1 execute "$STAGING_DATABASE_NAME" --remote --file "$BACKUP_FILE"
 ```
 
 Do not copy/paste this command until the staging database has been confirmed. Never use the production database name for a restore drill.
