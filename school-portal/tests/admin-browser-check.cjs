@@ -69,6 +69,34 @@ async function mockApi(page, admin = true) {
     await nonAdmin.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
     await nonAdmin.locator("#loginPanel").waitFor({ state: "visible" });
     if (await nonAdmin.locator("#dashboard").isVisible()) throw new Error("Non-admin session was allowed to see the dashboard");
+
+    const loginMotion = await nonAdmin.evaluate(() => ({
+      logo: getComputedStyle(document.querySelector("#loginPanel"), "::before").backgroundImage,
+      spotlight: document.querySelector("#loginPanel").classList.contains("kprv-spotlight"),
+      orbit: getComputedStyle(document.querySelector("#loginPanel"), "::after").animationName,
+      aurora: getComputedStyle(document.body, "::before").animationName
+    }));
+    if (!loginMotion.logo.includes("logo.png")) throw new Error("Admin sign-in does not display the approved school logo");
+    if (!loginMotion.spotlight || loginMotion.orbit !== "kprv-orbit" || loginMotion.aurora !== "kprv-aurora") throw new Error("Premium spotlight / ambient motion layer did not initialize");
+    const interaction = await nonAdmin.evaluate(() => {
+      const button = document.createElement("button");
+      button.type = "button"; button.textContent = "Motion test";
+      document.querySelector("#loginPanel").append(button);
+      const r = button.getBoundingClientRect();
+      button.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.left + r.width * .7, clientY: r.top + r.height * .6 }));
+      button.click();
+      return { magnetic: button.style.getPropertyValue("--mag-x"), ripple: button.classList.contains("kprv-ripple") };
+    });
+    if (!interaction.magnetic || !interaction.ripple) throw new Error("Magnetic button / tap ripple interaction did not initialize");
+
+    const reduced = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await reduced.emulateMedia({ reducedMotion: "reduce" });
+    await mockApi(reduced, false);
+    await reduced.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
+    await reduced.locator("#loginPanel").waitFor({ state: "visible" });
+    const reducedMotionName = await reduced.evaluate(() => getComputedStyle(document.body, "::before").animationName);
+    if (reducedMotionName !== "none") throw new Error("Ambient animation ignored prefers-reduced-motion");
+    await reduced.close();
     console.log("Admin browser smoke checks passed: session restore, student data, keyboard tabs, mobile overflow, and non-admin UI gate.");
     await nonAdmin.close();
   } catch (error) {
