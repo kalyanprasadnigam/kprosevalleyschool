@@ -610,10 +610,15 @@ test("all five public pages keep the same accessible navigation and school ident
   }
 });
 
-test("public enquiry actions are real links and do not expose a nonfunctional form", () => {
+test("public enquiry actions are real links and the only public form is the working local search", () => {
   for (const [index, page] of publicPages.entries()) {
-    assert.equal((page.match(/<form\b/gi) || []).length, 0, `${publicPageNames[index]} must not show a form without a submission endpoint`);
+    const forms = [...page.matchAll(/<form\b([^>]*)>/gi)];
+    assert.equal(forms.length, 1, \`${publicPageNames[index]} should expose only the site-search form\`);
+    assert.match(forms[0][1], /id="siteSearchForm"/);
+    assert.match(forms[0][1], /role="search"/);
   }
+  assert.match(siteScript, /searchForm\.addEventListener\("submit", \(event\) => \{/);
+  assert.match(siteScript, /event\.preventDefault\(\);\s*renderSearchResults\(searchInput\.value\)/);
   const admission = publicPages[2];
   const contact = publicPages[4];
   assert.match(admission, /href="\.\.\/admission-form\.pdf"/);
