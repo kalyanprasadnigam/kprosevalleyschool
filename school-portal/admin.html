@@ -132,6 +132,68 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  button.kprv-ripple::after{display:none}
 }
 
+
+/* Admin workspace redesign — sidebar navigation, command header and clearer content hierarchy */
+#dashboard:not(.hidden){display:grid;grid-template-columns:244px minmax(0,1fr);column-gap:22px;row-gap:16px;align-items:start}
+#dashboard>.row{grid-column:1/-1;min-height:112px;padding:22px 26px;border:1px solid rgba(255,255,255,.78);border-radius:22px;background:linear-gradient(112deg,rgba(255,255,255,.92),rgba(239,247,255,.78));box-shadow:0 16px 38px rgba(24,55,91,.07);position:relative;overflow:hidden}
+#dashboard>.row::after{content:"";position:absolute;right:-42px;top:-110px;width:280px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(105,207,216,.23),rgba(130,140,238,.09) 48%,transparent 70%);pointer-events:none}
+#dashboard>.row>div,#dashboard>.row>.pill{position:relative;z-index:1}
+#dashboard>.row h1{font-size:clamp(27px,3vw,36px);line-height:1.1;margin:0 0 8px}
+#dashboard>.row p{font-size:14px}
+#dashboard>.row .pill{background:linear-gradient(110deg,#e5f8f3,#edf5ff);color:#176b58;border-color:rgba(48,147,128,.16)}
+#dashboard>.tabs{grid-column:1;grid-row:2;position:sticky;top:18px;width:100%;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:11px;border:1px solid rgba(255,255,255,.9);border-radius:20px;background:linear-gradient(155deg,rgba(255,255,255,.88),rgba(238,245,253,.78));box-shadow:0 15px 36px rgba(24,55,91,.075);backdrop-filter:blur(18px)}
+#dashboard>.tabs button{display:flex;align-items:center;gap:12px;justify-content:flex-start;width:100%;min-height:49px;padding:11px 13px;text-align:left;border:1px solid transparent;border-radius:13px;color:#49617e;font-size:13px;font-weight:700;letter-spacing:.005em;box-shadow:none;background:transparent}
+#dashboard>.tabs button::before{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:9px;background:rgba(81,131,190,.09);color:#3f75ad;font-size:16px}
+#dashboard>.tabs button:nth-child(1)::before{content:"◈"}
+#dashboard>.tabs button:nth-child(2)::before{content:"▦"}
+#dashboard>.tabs button:nth-child(3)::before{content:"⇧"}
+#dashboard>.tabs button:nth-child(4)::before{content:"♙"}
+#dashboard>.tabs button:hover{background:rgba(231,241,251,.85);color:#173d69;transform:translateX(2px)}
+#dashboard>.tabs button[aria-selected=true]{background:linear-gradient(112deg,#102e53,#23578c);color:white;border-color:rgba(255,255,255,.2);box-shadow:0 9px 22px rgba(16,48,84,.2),inset 0 1px rgba(255,255,255,.13)}
+#dashboard>.tabs button[aria-selected=true]::before{background:rgba(255,255,255,.14);color:#a7eee8}
+#dashboard>.tabs button[aria-selected=true]::after{left:9px;right:auto;top:14px;bottom:14px;width:3px;height:auto;border-radius:4px;background:linear-gradient(#a5eee7,#8eb9ff);animation:none}
+#dashboard>section[role=tabpanel]{grid-column:2;grid-row:2;min-width:0;min-height:490px;padding:clamp(20px,2.5vw,30px);border-radius:22px}
+#dashboard>section[role=tabpanel]> .row{padding-bottom:15px;border-bottom:1px solid rgba(117,151,190,.15);margin-bottom:16px}
+#dashboard>section[role=tabpanel] h2{font-size:clamp(20px,2.2vw,24px)}
+#dashboard>section[role=tabpanel] .toolbar{grid-template-columns:minmax(180px,1.6fr) minmax(120px,.8fr) minmax(120px,.8fr) auto auto;align-items:center}
+#dashboard>section[role=tabpanel] .table-wrap{border-radius:15px;box-shadow:0 10px 28px rgba(22,52,86,.045)}
+#dashboard>section[role=tabpanel] .table-wrap table{min-width:650px}
+#dashboard>section[role=tabpanel] .section{margin-top:19px}
+#dashboard>section[role=tabpanel] .notice{padding:12px 15px}
+#dashboard>section[role=tabpanel] form.grid{gap:15px}
+#dashboard>section[role=tabpanel] .form-actions{gap:10px}
+#dashboard>section[role=tabpanel] .row>button{white-space:nowrap}
+@media(max-width:900px){
+ #dashboard:not(.hidden){grid-template-columns:190px minmax(0,1fr);column-gap:14px}
+ #dashboard>.tabs{padding:8px}
+ #dashboard>.tabs button{padding:10px 9px;font-size:12px;gap:8px}
+ #dashboard>section[role=tabpanel]{padding:19px}
+ #dashboard>section[role=tabpanel] .toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dashboard>section[role=tabpanel] .toolbar input{grid-column:1/-1}
+}
+@media(max-width:620px){
+ #dashboard:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr);row-gap:12px}
+ #dashboard>.row{grid-column:1;grid-row:1;min-height:0;padding:19px;border-radius:18px}
+ #dashboard>.row h1{font-size:26px}
+ #dashboard>.row .pill{font-size:11px;padding:6px 10px}
+ #dashboard>.tabs{grid-column:1;grid-row:2;position:relative;top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px;border-radius:16px}
+ #dashboard>.tabs button{min-width:0;min-height:46px;padding:8px 9px;font-size:11px;gap:7px;justify-content:flex-start}
+ #dashboard>.tabs button::before{flex-basis:25px;width:25px;height:25px;font-size:14px}
+ #dashboard>.tabs button[aria-selected=true]::after{left:7px;right:auto;top:11px;bottom:11px;width:2px;height:auto}
+ #dashboard>section[role=tabpanel]{grid-column:1;grid-row:3;min-height:0;padding:17px;border-radius:18px}
+ #dashboard>section[role=tabpanel]>.row{align-items:flex-start}
+ #dashboard>section[role=tabpanel]>.row>button{width:auto}
+ #dashboard>section[role=tabpanel] .toolbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #dashboard>section[role=tabpanel] .toolbar input{grid-column:1/-1}
+ #dashboard>section[role=tabpanel] .toolbar button{width:100%;padding:9px 8px;font-size:12px}
+ #dashboard>section[role=tabpanel] .form-actions button{min-width:0}
+}
+@media(max-width:370px){
+ #dashboard>.tabs button{font-size:10px;padding:7px 6px;gap:5px}
+ #dashboard>.tabs button::before{flex-basis:22px;width:22px;height:22px}
+ #dashboard>section[role=tabpanel]{padding:14px}
+}
+
 </style>
 <style>
 /* Device-tier dashboard layout: compact touch controls, balanced tablet, full desktop. */
