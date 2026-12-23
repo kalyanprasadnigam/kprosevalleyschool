@@ -170,11 +170,12 @@ Working branch: `website-premium-upgrade`
 
 ## Phase 6 — Security, Reliability & Quality
 **Status: In progress**
-- [x] Role-based access controls, PBKDF2 password hashing, Secure/HttpOnly session cookies, session expiry/revocation, and persistent D1 login lockout (5 failed attempts per username/IP within 15 minutes; 15-minute lock). Source and Worker + local D1 regression checks passed in run `51383749472`; browser checks are still running.
+- [x] Role-based access controls, PBKDF2 password hashing, Secure/HttpOnly session cookies, session expiry/revocation, and persistent D1 login lockout (5 failed attempts per username/IP within 15 minutes; 15-minute lock). Baseline tests passed in run `51383749472`.
 - [x] Same-origin CSRF validation for protected writes and baseline security headers (CSP, frame/content-type protections, referrer policy, and no-store API responses).
-- [ ] Review audit-log coverage and retention; key account, class, fee, and bootstrap actions already write audit events.
-- [ ] Backup and recovery checks.
-- [x] Automated source regression and Worker + local D1 integration tests; the current CI run's browser smoke checks are still pending.
+- [x] Record and verify audit events for bootstrap, account create/update, student create/update, class-section create/update, teacher assignment create/deactivate, import preview/commit, fee charge creation, and manual fee payment. No Admin audit-log viewer or retention policy exists yet.
+- [x] Add `school-portal/BACKUP_AND_RECOVERY.md` with approval-gated D1 export, checksum, isolated restore-drill and recovery steps. No production export or restore drill has been run.
+- [ ] Verify the new atomic D1 login-failure counter update under the full CI suite.
+- [x] Automated source regression and Worker + local D1 integration tests passed in run `51383749472`; new atomic-counter regression is awaiting CI.
 - [ ] Cross-device, accessibility, and performance review.
 
 ## Phase 7 — Preview & Final Verification
