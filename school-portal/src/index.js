@@ -483,6 +483,22 @@ async function handleAdminFees(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
   const paymentMatch = new URL(request.url).pathname.match(/^\/api\/admin\/fees\/charges\/([A-Za-z0-9-]{36})\/payments$/);
+  if (request.method === "GET" && paymentMatch) {
+    const charge = await env.DB.prepare(
+      "SELECT c.id, c.title, s.full_name AS studentName, s.admission_number AS admissionNumber " +
+      "FROM fee_charges c JOIN students s ON s.id = c.student_id WHERE c.id = ? LIMIT 1",
+    ).bind(paymentMatch[1]).first();
+    if (!charge) return json({ error: "Fee charge not found." }, 404);
+    const result = await env.DB.prepare(
+      "SELECT id AS paymentId, provider, amount_paise AS amountPaise, status, receipt_number AS receiptNumber, " +
+      "verified_at AS verifiedAt, created_at AS createdAt FROM fee_payments WHERE charge_id = ? " +
+      "ORDER BY created_at DESC, id DESC LIMIT 100",
+    ).bind(paymentMatch[1]).all();
+    return json({ charge, payments: (result.results || []).map((row) => ({
+      ...row, amountPaise: Number(row.amountPaise),
+    })) });
+  }
+
   if (request.method === "POST" && paymentMatch) {
     let body;
     try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
