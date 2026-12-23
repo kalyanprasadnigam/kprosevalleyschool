@@ -61,7 +61,7 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 
 ## Admin dashboard frontend
 
-The first admin interface is available at `admin.html`. The Teacher interface is available at `teacher.html` and uses the teacher-scoped `/api/teacher/assignments` endpoint. It includes administrator sign-in, forced password change, student search/filter, student creation/editing/archive-reactivation, and class/section creation.
+The first admin interface is available at `admin.html`. The Teacher interface is available at `teacher.html` and uses the teacher-scoped `/api/teacher/assignments` endpoint. The Student interface is available at `student.html` and exposes only the signed-in student's own profile. The Parent interface is available at `parent.html` and exposes only active children linked to the signed-in guardian account. It includes administrator sign-in, forced password change, student search/filter, student creation/editing/archive-reactivation, and class/section creation.
 
 The page calls the API at the same origin under `/api`. Before publishing the frontend, configure the hosting layer to route `/api/*` to this Worker on the **same HTTPS origin**. The session cookie uses the `__Host-` prefix and the browser dashboard reads only the non-HttpOnly CSRF cookie to send the required CSRF header. Do not place the Worker on a separate origin without designing and reviewing a secure same-site cookie and CORS arrangement.
 
