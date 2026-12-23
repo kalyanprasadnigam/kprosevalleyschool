@@ -103,7 +103,7 @@ async function mockApi(page, admin = true) {
       toolbar: getComputedStyle(document.querySelector(".student-toolbar")).gridTemplateColumns.split(" ").length,
       searchSpan: getComputedStyle(document.querySelector(".student-search-wrap")).gridColumnStart
     }));
-    if (studentMobile.metrics !== 3 || studentMobile.toolbar !== 2 || studentMobile.searchSpan !== "1") throw new Error("Student directory metrics and filters did not adapt to mobile layout");
+    if (studentMobile.metrics !== 3 || studentMobile.toolbar !== 2 || studentMobile.searchSpan !== "1") throw new Error("Student directory metrics and filters did not adapt to mobile layout: "+JSON.stringify(studentMobile));
     const mobileWorkspace = await page.evaluate(() => ({
       columns: getComputedStyle(document.querySelector("#dashboard")).gridTemplateColumns.split(" ").length,
       tabsDisplay: getComputedStyle(document.querySelector("#dashboard .tabs")).display,
