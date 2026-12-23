@@ -374,6 +374,36 @@ async function handleParentChildren(request, env) {
   return json({ parent: { fullName: guardian.fullName }, children: result.results || [] });
 }
 
+async function handleParentFees(request, env) {
+  const auth = await requireParent(request, env);
+  if (auth.error) return auth.error;
+  const guardian = await env.DB.prepare(
+    "SELECT gp.id FROM guardian_profiles gp JOIN users u ON u.id = gp.user_id " +
+    "WHERE gp.user_id = ? AND u.is_active = 1 AND u.role = 'parent' LIMIT 1",
+  ).bind(auth.session.user_id).first();
+  if (!guardian) return json({ error: "Parent profile is inactive or unavailable." }, 403);
+  const result = await env.DB.prepare(
+    "SELECT c.id, s.full_name AS childName, s.admission_number AS admissionNumber, " +
+    "c.title, c.academic_year AS academicYear, c.period_label AS periodLabel, " +
+    "c.amount_paise AS amountPaise, c.due_date AS dueDate, ft.label AS feeTypeLabel, " +
+    "COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) AS paidPaise, " +
+    "CASE WHEN c.status = 'waived' THEN 'waived' " +
+    "WHEN COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) >= c.amount_paise THEN 'paid' " +
+    "WHEN COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) > 0 THEN 'part_paid' ELSE 'pending' END AS status " +
+    "FROM student_guardians sg JOIN students s ON s.id = sg.student_id AND s.is_active = 1 " +
+    "JOIN fee_charges c ON c.student_id = s.id JOIN fee_types ft ON ft.id = c.fee_type_id " +
+    "LEFT JOIN fee_payments p ON p.charge_id = c.id WHERE sg.guardian_id = ? " +
+    "GROUP BY c.id ORDER BY c.created_at DESC, s.full_name COLLATE NOCASE LIMIT 200",
+  ).bind(guardian.id).all();
+  const feeCharges = (result.results || []).map((row) => ({
+    ...row,
+    amountPaise: Number(row.amountPaise),
+    paidPaise: Number(row.paidPaise),
+    balancePaise: Math.max(0, Number(row.amountPaise) - Number(row.paidPaise)),
+  }));
+  return json({ feeCharges });
+}
+
 async function requireAdmin(request, env) {
   const session = await getSession(request, env.DB);
   if (!session) return { error: json({ error: "Authentication required." }, 401) };
@@ -1425,6 +1455,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/teacher/assignments") return await handleTeacherAssignments(request, env);
       if (request.method === "GET" && url.pathname === "/api/student/profile") return await handleStudentProfile(request, env);
       if (request.method === "GET" && url.pathname === "/api/parent/children") return await handleParentChildren(request, env);
+      if (request.method === "GET" && url.pathname === "/api/parent/fees") return await handleParentFees(request, env);
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
