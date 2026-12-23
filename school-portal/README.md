@@ -1,11 +1,15 @@
 # K.P. Rose Valley School Portal API
 
-This folder contains the first backend foundation for the school portal. It is a separate Cloudflare Worker API using Cloudflare D1 (SQLite).
+This folder contains the in-progress school portal: a Cloudflare Worker API using Cloudflare D1 (SQLite), an Admin dashboard, and separate Teacher, Student, Parent and shared Login pages.
 
 ## Current scope
 
 - Password verification using PBKDF2-SHA-256.
-- Role-aware login identity (admin, teacher, student, parent).
+- Shared role-aware Login entry for Admin, Teacher, Student and Parent.
+- Separate Admin, Teacher, Student and Parent dashboard entry pages.
+- Teacher-scoped assigned class/section overview.
+- Student-scoped, view-only admission profile.
+- Parent-scoped view of active children linked to the authenticated guardian.
 - Secure, HttpOnly session cookie and a separate CSRF token cookie.
 - Same-origin checks on state-changing requests.
 - Session expiry and logout/revocation.
@@ -17,7 +21,7 @@ Attendance is intentionally not part of this schema.
 
 ## Not ready for production
 
-This is an initial development foundation, not a complete school portal. Student/parent/admin management routes, Excel parsing and preview/commit, fee workflows, payment gateway integration, account bootstrap, backups, automated tests and deployment configuration still need to be completed and reviewed.
+This remains a development build, not a production-ready school portal. Excel import, complete fee workflows, payment gateway integration, operational backups, full cross-role browser testing, security review and deployment configuration remain incomplete. Do not enter real student or parent data.
 
 Do not upload real student records or use real parent credentials during development. No default admin account or password is created by the migration. The first administrator must be created once through `/api/setup/bootstrap-admin` after setting a high-entropy `ADMIN_BOOTSTRAP_TOKEN` as a Cloudflare Worker secret. The endpoint refuses to create another admin once one exists. Remove the secret after successful setup.
 
@@ -52,12 +56,12 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 
 ## Important next steps
 
-- Add a one-time, secret-based admin bootstrap workflow (no hard-coded credentials).
-- Extend the initial admin class/section and student list/create endpoints with edit, archive and profile workflows; then add role-checked teacher/student/parent endpoints.
-- Add parent-to-student authorization checks on every parent data request.
-- Implement .xlsx parsing, validation, duplicate detection, preview and atomic import.
-- Implement fee creation, bulk class billing, receipts and verified payment webhooks.
-- Add automated unit/integration tests, backup/restore drills and security review.
+- Verify the shared Login and all four role dashboards in mocked Chromium across desktop, tablet and mobile widths.
+- Complete cross-role API authorization tests and accessibility/performance review.
+- Complete the Admin-only .xlsx import workflow: parsing, validation, duplicate detection, preview, safe commit and reports.
+- Implement fee types, bulk class billing, paid/pending history and printable receipts.
+- Research and integrate a payment provider only after fees workflows and settlement requirements are approved.
+- Add backup/restore drills, security review and deployment configuration.
 
 ## Admin dashboard frontend
 
