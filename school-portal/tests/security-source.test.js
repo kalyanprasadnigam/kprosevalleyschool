@@ -726,3 +726,12 @@ test("Manual fee payments are audited and cannot exceed the remaining charge bal
   assert.ok(adminPage.includes('id="saveFeePayment"'));
   assert.ok(adminPage.includes('Save payment & receipt'));
 });
+
+test("Printable fee receipt page reads only the Admin-authorized receipt endpoint", () => {
+  assert.match(source, /async function handleAdminFeeReceipt\(request, env, paymentId\)[\s\S]*?requireAdmin\(request, env\)/);
+  assert.match(source, /feeReceiptPath[\s\S]*?handleAdminFeeReceipt/);
+  assert.ok(source.includes("p.provider = 'manual'"));
+  assert.ok(source.includes("receiptNumber"));
+  assert.ok(adminPage.includes('id="feeReceiptLink"'));
+  assert.ok(adminPage.includes('receipt.html?id='));
+});
