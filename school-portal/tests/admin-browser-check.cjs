@@ -79,13 +79,14 @@ async function mockApi(page, admin = true) {
     if (!loginMotion.logo.includes("logo.png")) throw new Error("Admin sign-in does not display the approved school logo");
     if (!loginMotion.spotlight || loginMotion.orbit !== "kprv-orbit" || loginMotion.aurora !== "kprv-aurora") throw new Error("Premium spotlight / ambient motion layer did not initialize");
     const interaction = await nonAdmin.evaluate(() => {
-      const button = document.createElement("button");
-      button.type = "button"; button.textContent = "Motion test";
-      document.querySelector("#loginPanel").append(button);
-      const r = button.getBoundingClientRect();
-      button.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.left + r.width * .7, clientY: r.top + r.height * .6 }));
-      button.click();
-      return { magnetic: button.style.getPropertyValue("--mag-x"), ripple: button.classList.contains("kprv-ripple") };
+      const magneticButton = document.querySelector("#loginForm button");
+      const r = magneticButton.getBoundingClientRect();
+      magneticButton.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.left + r.width * .7, clientY: r.top + r.height * .6 }));
+      const rippleButton = document.createElement("button");
+      rippleButton.type = "button"; rippleButton.textContent = "Motion test";
+      document.body.append(rippleButton);
+      rippleButton.click();
+      return { magnetic: magneticButton.style.getPropertyValue("--mag-x"), ripple: rippleButton.classList.contains("kprv-ripple") };
     });
     if (!interaction.magnetic || !interaction.ripple) throw new Error("Magnetic button / tap ripple interaction did not initialize");
 
