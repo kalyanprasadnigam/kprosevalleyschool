@@ -94,6 +94,7 @@ async function mockApi(page, admin = true) {
     await page.keyboard.press("End");
     if (await page.locator('[data-tab="accounts"]').getAttribute("aria-selected") !== "true") throw new Error("End did not activate Accounts tab");
     await page.locator("#accountListSummary").waitFor();
+    await page.locator('[data-tab="students"]').click();
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
     if (overflow) throw new Error("Admin dashboard has horizontal page overflow at 390px");
