@@ -430,6 +430,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="full actions"><button id="createFeeCharges" type="submit">Create charges for active class students</button></div>
   </form>
   <div id="feeCreateMsg" class="notice hidden" role="status" aria-live="polite"></div>
+  <a id="feeReceiptLink" class="hidden" href="#" target="_blank" rel="noopener noreferrer">View / print latest receipt ↗</a>
   <div class="student-filter-heading section"><span>Fee register</span><small>Filter by class, payment status or student</small></div>
   <div class="toolbar student-toolbar"><input id="feeSearch" type="search" placeholder="Search student or admission number" aria-label="Search fees by student"><select id="feeClassFilter" aria-label="Filter fees by class"><option value="">All classes</option></select><select id="feeStatusFilter" aria-label="Filter fee status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="part_paid">Part paid</option><option value="paid">Paid</option><option value="waived">Waived</option></select><input id="feeYearFilter" placeholder="Academic year" aria-label="Filter by academic year"><button id="applyFeeFilters" class="secondary" type="button">Apply filters</button></div>
   <div id="feeListMsg" class="notice" role="status" aria-live="polite">Fee records will appear here.</div>
@@ -578,7 +579,7 @@ $("feeRows").addEventListener("click",event=>{
   $("feePaymentBalance").textContent="Outstanding balance: "+money(button.dataset.feeBalance);
   $("feePaymentAmount").max=(Number(button.dataset.feeBalance)/100).toFixed(2);
   $("feePaymentAmount").value=(Number(button.dataset.feeBalance)/100).toFixed(2);
-  hide("feePaymentMsg");$("feePaymentDialog").showModal();
+  hide("feePaymentMsg");hide("feeReceiptLink");$("feePaymentDialog").showModal();
 });
 $("cancelFeePayment").addEventListener("click",()=>$("feePaymentDialog").close());
 $("feePaymentForm").addEventListener("submit",async event=>{
@@ -588,7 +589,7 @@ $("feePaymentForm").addEventListener("submit",async event=>{
   button.disabled=true;button.textContent="Saving…";
   try{
     const data=await api("/admin/fees/charges/"+encodeURIComponent(chargeId)+"/payments",{method:"POST",body:JSON.stringify({amountPaise:Math.round(amount*100)})});
-    $("feePaymentDialog").close();msg("feeCreateMsg","Payment saved. Receipt number: "+data.receiptNumber,"success");await loadFees();
+    $("feePaymentDialog").close();msg("feeCreateMsg","Payment saved. Receipt number: "+data.receiptNumber,"success");$("feeReceiptLink").href="receipt.html?id="+encodeURIComponent(data.paymentId);$("feeReceiptLink").classList.remove("hidden");await loadFees();
   }catch(error){msg("feePaymentMsg",error.message,"error")}
   finally{button.disabled=false;button.textContent="Save payment & receipt"}
 });
