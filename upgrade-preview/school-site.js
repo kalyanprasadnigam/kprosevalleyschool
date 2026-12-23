@@ -108,6 +108,19 @@
       renderSearchResults("");
       searchInput.focus();
     });
+
+    searchPanel.addEventListener("keydown", (event) => {
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(searchPanel.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href]'))
+        .filter((element) => element.getClientRects().length > 0);
+      if (!focusable.length) { event.preventDefault(); return; }
+      const first = focusable[0], last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
+    });
     searchClose.addEventListener("click", () => closeSearch(true));
     searchPanel.addEventListener("click", (event) => {
       if (event.target === searchPanel) closeSearch(true);
