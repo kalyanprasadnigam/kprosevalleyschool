@@ -771,7 +771,45 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       },
     });
     expect(created.status).toBe(201);
-    const parent = (await created.json()).account;
+
+    const parentCreation = await created.json();
+    const parent = parentCreation.account;
+    const parentLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username: parent.username, password: parentCreation.temporaryPassword },
+    });
+    expect(parentLogin.status).toBe(200);
+    const parentLoginPayload = await parentLogin.json();
+    expect(parentLoginPayload.user).toMatchObject({ role: "parent", mustChangePassword: true });
+    const parentSessionMatch = (parentLogin.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(parentSessionMatch).not.toBeNull();
+    const parentCookie = "__Host-kprv_session=" + parentSessionMatch[1] + "; __Host-kprv_csrf=" + parentLoginPayload.csrfToken;
+
+    const parentForcedChange = await call("/api/parent/children", { headers: { Cookie: parentCookie } });
+    expect(parentForcedChange.status).toBe(403);
+    const parentPasswordChange = await call("/api/auth/change-password", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: parentCookie, "X-CSRF-Token": parentLoginPayload.csrfToken },
+      body: { currentPassword: parentCreation.temporaryPassword, newPassword: "Parent-Changed-Password-123!" },
+    });
+    expect(parentPasswordChange.status).toBe(200);
+    const ownChildren = await call("/api/parent/children", { headers: { Cookie: parentCookie } });
+    expect(ownChildren.status).toBe(200);
+    const ownChildrenPayload = await ownChildren.json();
+    expect(ownChildrenPayload.parent.fullName).toBe("Parent Link Integration");
+    expect(ownChildrenPayload.children).toHaveLength(1);
+    expect(ownChildrenPayload.children[0]).toMatchObject({
+      fullName: "Integration Test Student",
+      admissionNumber: "KPRV-TEST-001",
+      className: "Class 7",
+      sectionName: "A",
+      academicYear: "2026-2027",
+    });
+    expect(ownChildrenPayload.children[0]).not.toHaveProperty("userId");
+    const adminCannotReadParentChildren = await call("/api/parent/children", { headers: { Cookie: authCookie } });
+    expect(adminCannotReadParentChildren.status).toBe(403);
+
 
     const updated = await call("/api/admin/accounts/" + parent.id, {
       method: "PATCH",
