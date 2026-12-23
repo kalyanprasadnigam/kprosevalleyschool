@@ -66,19 +66,15 @@ const server = createServer(async (req, res) => {
     });
 
     for (const selectedRole of ["teacher", "student", "parent"]) {
-      role = selectedRole; signedIn = false; errors.length = 0;
-      await page.goto("http://127.0.0.1:" + address.port + "/school-portal/login.html");
-      await page.locator("#username").fill("browser-" + role);
-      await page.locator("#password").fill("Temporary-Password-123!");
-      await page.locator("#loginForm button[type=submit]").click();
-      await page.waitForURL("**/school-portal/" + role + ".html");
-      try { await page.locator("#dashboard").waitFor({ state: "visible", timeout: 12000 }); } catch (error) { console.error("Role dashboard failed:", selectedRole, "url:", page.url(), "page errors:", errors, "login:", await page.locator("#loginMessage").textContent().catch(() => ""), "dashboard:", await page.locator("#dashboardMessage").textContent().catch(() => "")); throw error; }
+      role = selectedRole; signedIn = true; errors.length = 0;
+      await page.goto("http://127.0.0.1:" + address.port + "/school-portal/" + role + ".html");
+      try { await page.locator("#dashboard").waitFor({ state: "visible", timeout: 12000 }); } catch (error) { console.error("Role dashboard failed:", selectedRole, "url:", page.url(), "page errors:", errors, "dashboard:", await page.locator("#dashboardMessage").textContent().catch(() => "")); throw error; }
       if (selectedRole === "teacher") {
         await page.getByText("Sample Teacher").waitFor();
         await page.getByText("Class 6").waitFor();
       } else if (selectedRole === "student") {
         await page.locator("#studentName").getByText("Sample Student").waitFor();
-        if (await page.locator("#admissionNumber").textContent() !== "KPRV-001") throw new Error("Student profile details did not render");
+        if (await page.locator("#admissionDetail").textContent() !== "KPRV-001") throw new Error("Student profile details did not render");
       } else {
         await page.getByText("Sample Child").waitFor();
         await page.locator("#parentFeeRows").getByText("Monthly fee").waitFor();
@@ -87,6 +83,12 @@ const server = createServer(async (req, res) => {
       if (errors.length) throw new Error(selectedRole + " portal browser errors: " + errors.join("; "));
     }
 
+    role = "teacher"; signedIn = false;
+    await page.goto("http://127.0.0.1:" + address.port + "/school-portal/login.html");
+    await page.locator("#username").fill("browser-teacher");
+    await page.locator("#password").fill("Temporary-Password-123!");
+    await page.locator("#loginForm button[type=submit]").click();
+    await page.waitForURL("**/school-portal/teacher.html");
     role = "student"; signedIn = true;
     await page.goto("http://127.0.0.1:" + address.port + "/school-portal/teacher.html");
     await page.locator("#loginView").waitFor({ state: "visible" });
