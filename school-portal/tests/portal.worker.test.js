@@ -235,7 +235,37 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       body: { username: payload.account.username, password: payload.temporaryPassword },
     });
     expect(login.status).toBe(200);
-    expect((await login.json()).user.mustChangePassword).toBe(true);
+    const loginPayload = await login.json();
+    expect(loginPayload.user.mustChangePassword).toBe(true);
+    const studentSessionMatch = (login.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(studentSessionMatch).not.toBeNull();
+    const studentCookie = "__Host-kprv_session=" + studentSessionMatch[1] + "; __Host-kprv_csrf=" + loginPayload.csrfToken;
+
+    const forcedChangeBlocked = await call("/api/student/profile", { headers: { Cookie: studentCookie } });
+    expect(forcedChangeBlocked.status).toBe(403);
+
+    const passwordChanged = await call("/api/auth/change-password", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: studentCookie, "X-CSRF-Token": loginPayload.csrfToken },
+      body: { currentPassword: payload.temporaryPassword, newPassword: "Student-Changed-Password-123!" },
+    });
+    expect(passwordChanged.status).toBe(200);
+
+    const ownProfile = await call("/api/student/profile", { headers: { Cookie: studentCookie } });
+    expect(ownProfile.status).toBe(200);
+    expect(await ownProfile.json()).toMatchObject({
+      student: {
+        fullName: "Integration Test Student",
+        admissionNumber: "KPRV-TEST-001",
+        className: "Class 7",
+        sectionName: "A",
+        academicYear: "2026-2027",
+        status: "Active",
+      },
+    });
+    const adminDenied = await call("/api/student/profile", { headers: { Cookie: authCookie } });
+    expect(adminDenied.status).toBe(403);
+
 
     const duplicate = await call("/api/admin/accounts", {
       method: "POST",

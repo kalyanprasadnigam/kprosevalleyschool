@@ -327,6 +327,32 @@ async function handleTeacherAssignments(request, env) {
   return json({ teacher: { fullName: teacher.fullName, staffCode: teacher.staffCode }, assignments, summary: { assignedSections: assignments.length, studentsAcrossAssignedSections: assignments.reduce((total, item) => total + Number(item.studentCount || 0), 0) } });
 }
 
+async function requireStudent(request, env) {
+  const session = await getSession(request, env.DB);
+  if (!session) return { error: json({ error: "Authentication required." }, 401) };
+  if (session.role !== "student") return { error: json({ error: "Student access required." }, 403) };
+  if (session.must_change_password) return { error: json({ error: "Change your password before using student features." }, 403) };
+  return { session };
+}
+
+async function handleStudentProfile(request, env) {
+  const auth = await requireStudent(request, env);
+  if (auth.error) return auth.error;
+  const student = await env.DB.prepare(
+    "SELECT s.id, s.full_name AS fullName, s.admission_number AS admissionNumber, s.admission_date AS admissionDate, s.is_active AS isActive, cs.class_name AS className, cs.section_name AS sectionName, cs.academic_year AS academicYear FROM students s LEFT JOIN class_sections cs ON cs.id = s.class_section_id AND cs.is_active = 1 JOIN users u ON u.id = s.user_id WHERE s.user_id = ? AND s.is_active = 1 AND u.is_active = 1 AND u.role = 'student' LIMIT 1",
+  ).bind(auth.session.user_id).first();
+  if (!student) return json({ error: "Student profile is inactive or unavailable." }, 403);
+  return json({ student: {
+    fullName: student.fullName,
+    admissionNumber: student.admissionNumber,
+    admissionDate: student.admissionDate,
+    className: student.className,
+    sectionName: student.sectionName,
+    academicYear: student.academicYear,
+    status: "Active",
+  } });
+}
+
 async function requireAdmin(request, env) {
   const session = await getSession(request, env.DB);
   if (!session) return { error: json({ error: "Authentication required." }, 401) };
@@ -1240,6 +1266,7 @@ export default {
       if (url.pathname === "/api/setup/bootstrap-admin") return await handleBootstrapAdmin(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/login") return await handleLogin(request, env);
       if (request.method === "GET" && url.pathname === "/api/teacher/assignments") return await handleTeacherAssignments(request, env);
+      if (request.method === "GET" && url.pathname === "/api/student/profile") return await handleStudentProfile(request, env);
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/change-password") return await handleChangePassword(request, env);
