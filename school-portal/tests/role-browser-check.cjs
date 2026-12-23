@@ -29,6 +29,7 @@ const server = createServer(async (req, res) => {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 1280, height: 850 } });
     page.on("pageerror", error => errors.push(error.message));
+    page.on("requestfailed", request => console.error("Request failed:", request.url(), request.failure()?.errorText));
     let role = "teacher";
     let signedIn = false;
     await page.route("**/api/**", async route => {
@@ -60,6 +61,7 @@ const server = createServer(async (req, res) => {
           { childName: "Sample Child", title: "Monthly fee", periodLabel: "December 2026", amountPaise: 90000, paidPaise: 45000, balancePaise: 45000, status: "part_paid", dueDate: "2026-12-31" }
         ] };
       }
+      console.log("API mock:", request.method(), pathname, "=>", status, "role:", role, "signedIn:", signedIn);
       await route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
     });
 
