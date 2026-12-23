@@ -682,3 +682,11 @@ test("Parent workspace script parses and exposes only the linked-child view", ()
   assert.match(script, /name\.textContent=child\.fullName/);
   assert.doesNotMatch(parentPage, /attendance/i);
 });
+
+test("Admin fee charge API requires Admin authorization and exposes scoped list/create handlers", () => {
+  assert.match(source, /async function handleAdminFees\(request, env\)[\s\S]*?requireAdmin\(request, env\)/);
+  assert.match(source, /url\.pathname === "\/api\/admin\/fees\/charges"[\s\S]*?handleAdminFees/);
+  assert.match(source, /studentIds\.length > 500/);
+  assert.match(source, /feeType.*monthly.*registration.*trip.*manual_extra/);
+  assert.match(source, /fee\.charge\.create/);
+});
