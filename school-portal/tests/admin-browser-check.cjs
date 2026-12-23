@@ -52,7 +52,7 @@ async function mockApi(page, admin = true) {
     page.on("pageerror", error => failures.push(error.message));
     await mockApi(page, true);
     await page.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
-    await page.locator("#dashboard").waitFor({ state: "visible" });
+    try { await page.locator("#dashboard").waitFor({ state: "visible", timeout: 12000 }); } catch (error) { console.error("Admin page errors:", failures); console.error("Login message:", await page.locator("#loginMsg").textContent().catch(() => "unavailable")); throw error; }
     await page.getByText("Sample Student").waitFor();
     await page.getByText("Archived Student").waitFor();
     const studentSummary = await page.evaluate(() => ({
