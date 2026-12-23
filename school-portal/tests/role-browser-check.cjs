@@ -77,7 +77,7 @@ const server = createServer(async (req, res) => {
         await page.locator("#studentName").getByText("Sample Student").waitFor();
         if (await page.locator("#admissionDetail").textContent() !== "KPRV-001") throw new Error("Student profile details did not render");
       } else {
-        await page.getByText("Sample Child").waitFor();
+        await page.getByText("Sample Child").first().waitFor();
         await page.locator("#parentFeeRows").getByText("Monthly fee").waitFor();
         if (!(await page.locator("#parentFeeRows").textContent()).includes("450.00")) throw new Error("Parent fee balance did not render");
       }
