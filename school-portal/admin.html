@@ -433,7 +433,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div class="student-filter-heading section"><span>Fee register</span><small>Filter by class, payment status or student</small></div>
   <div class="toolbar student-toolbar"><input id="feeSearch" type="search" placeholder="Search student or admission number" aria-label="Search fees by student"><select id="feeClassFilter" aria-label="Filter fees by class"><option value="">All classes</option></select><select id="feeStatusFilter" aria-label="Filter fee status"><option value="all">All statuses</option><option value="pending">Pending</option><option value="part_paid">Part paid</option><option value="paid">Paid</option><option value="waived">Waived</option></select><input id="feeYearFilter" placeholder="Academic year" aria-label="Filter by academic year"><button id="applyFeeFilters" class="secondary" type="button">Apply filters</button></div>
   <div id="feeListMsg" class="notice" role="status" aria-live="polite">Fee records will appear here.</div>
-  <div class="table-wrap student-table-wrap"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Fee / Period</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Due date</th></tr></thead><tbody id="feeRows"><tr><td colspan="9">Open Fees to load records.</td></tr></tbody></table></div>
+  <div class="table-wrap student-table-wrap"><table><thead><tr><th>Student</th><th>Admission No.</th><th>Class</th><th>Fee / Period</th><th>Amount</th><th>Paid</th><th>Balance</th><th>Status</th><th>Due date</th><th>Action</th></tr></thead><tbody id="feeRows"><tr><td colspan="10">Open Fees to load records.</td></tr></tbody></table></div>
 </section>
 <section id="accountsTab" class="panel hidden" role="tabpanel" aria-labelledby="accountsTabButton" tabindex="0">
   <div class="row"><div><h2>Login Accounts</h2><p>Create and manage Teacher, Student and Parent access.</p></div><button id="refreshAccounts" class="secondary" type="button">Refresh</button></div>
@@ -541,7 +541,7 @@ $("feeClassSection").addEventListener("change",()=>{
 function money(paise){return "₹"+(Number(paise||0)/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
 async function loadFees(){
   $("feeListMsg").textContent="Loading fee register…";$("feeListMsg").className="notice";
-  $("feeRows").innerHTML='<tr><td colspan="9">Loading…</td></tr>';
+  $("feeRows").innerHTML='<tr><td colspan="10">Loading…</td></tr>';
   try{
     const params=new URLSearchParams();
     if($("feeClassFilter").value)params.set("classSectionId",$("feeClassFilter").value);
@@ -554,11 +554,33 @@ async function loadFees(){
     $("feeCount").textContent=String(rows.length);
     $("feeCollected").textContent=money(rows.reduce((sum,row)=>sum+Number(row.paidPaise||0),0));
     $("feeOutstanding").textContent=money(rows.reduce((sum,row)=>sum+Number(row.balancePaise||0),0));
-    $("feeRows").innerHTML=rows.length?rows.map(row=>'<tr><td>'+esc(row.studentName)+'</td><td>'+esc(row.admissionNumber)+'</td><td>'+esc(row.className||"—")+' / '+esc(row.sectionName||"—")+'</td><td><strong>'+esc(row.title)+'</strong><small class="muted">'+esc(row.feeTypeLabel)+' · '+esc(row.periodLabel||row.academicYear)+'</small></td><td>'+money(row.amountPaise)+'</td><td>'+money(row.paidPaise)+'</td><td><strong>'+money(row.balancePaise)+'</strong></td><td><span class="pill '+(row.status==="paid"?"":"off")+'">'+esc(row.status.replace("_"," "))+'</span></td><td>'+esc(row.dueDate||"—")+'</td></tr>').join(""):'<tr><td colspan="9">No fee records match these filters.</td></tr>';
+    $("feeRows").innerHTML=rows.length?rows.map(row=>'<tr><td>'+esc(row.studentName)+'</td><td>'+esc(row.admissionNumber)+'</td><td>'+esc(row.className||"—")+' / '+esc(row.sectionName||"—")+'</td><td><strong>'+esc(row.title)+'</strong><small class="muted">'+esc(row.feeTypeLabel)+' · '+esc(row.periodLabel||row.academicYear)+'</small></td><td>'+money(row.amountPaise)+'</td><td>'+money(row.paidPaise)+'</td><td><strong>'+money(row.balancePaise)+'</strong></td><td><span class="pill '+(row.status==="paid"?"":"off")+'">'+esc(row.status.replace("_"," "))+'</span></td><td>'+esc(row.dueDate||"—")+'</td><td>'+(Number(row.balancePaise)>0?'<button class="secondary" type="button" data-fee-payment="'+esc(row.id)+'" data-fee-balance="'+esc(row.balancePaise)+'" data-fee-student="'+esc(row.studentName)+'">Record payment</button>':"—")+'</td></tr>').join(""):'<tr><td colspan="10">No fee records match these filters.</td></tr>';
     $("feeListMsg").textContent="Showing "+rows.length+" fee charge"+(rows.length===1?"":"s")+".";
     $("feeListMsg").className="notice success";
-  }catch(error){$("feeListMsg").textContent=error.message+" Refresh to retry.";$("feeListMsg").className="notice error";$("feeRows").innerHTML='<tr><td colspan="9">Fee records could not be loaded.</td></tr>'}
+  }catch(error){$("feeListMsg").textContent=error.message+" Refresh to retry.";$("feeListMsg").className="notice error";$("feeRows").innerHTML='<tr><td colspan="10">Fee records could not be loaded.</td></tr>'}
 }
+
+$("feeRows").addEventListener("click",event=>{
+  const button=event.target.closest("[data-fee-payment]");if(!button)return;
+  $("feePaymentChargeId").value=button.dataset.feePayment;
+  $("feePaymentStudent").textContent="Student: "+button.dataset.feeStudent;
+  $("feePaymentBalance").textContent="Outstanding balance: "+money(button.dataset.feeBalance);
+  $("feePaymentAmount").max=(Number(button.dataset.feeBalance)/100).toFixed(2);
+  $("feePaymentAmount").value=(Number(button.dataset.feeBalance)/100).toFixed(2);
+  hide("feePaymentMsg");$("feePaymentDialog").showModal();
+});
+$("cancelFeePayment").addEventListener("click",()=>$("feePaymentDialog").close());
+$("feePaymentForm").addEventListener("submit",async event=>{
+  event.preventDefault();const button=$("saveFeePayment");if(button.disabled)return;
+  const amount=Number($("feePaymentAmount").value),chargeId=$("feePaymentChargeId").value;
+  if(!Number.isFinite(amount)||amount<1||Math.round(amount*100)>1000000000){msg("feePaymentMsg","Enter a valid amount of at least ₹1.","error");return}
+  button.disabled=true;button.textContent="Saving…";
+  try{
+    const data=await api("/admin/fees/charges/"+encodeURIComponent(chargeId)+"/payments",{method:"POST",body:JSON.stringify({amountPaise:Math.round(amount*100)})});
+    $("feePaymentDialog").close();msg("feeCreateMsg","Payment saved. Receipt number: "+data.receiptNumber,"success");await loadFees();
+  }catch(error){msg("feePaymentMsg",error.message,"error")}
+  finally{button.disabled=false;button.textContent="Save payment & receipt"}
+});
 $("refreshFees").addEventListener("click",loadFees);
 $("applyFeeFilters").addEventListener("click",loadFees);
 $("feeCreateForm").addEventListener("submit",async event=>{
@@ -891,4 +913,15 @@ async function restore(){csrf=cookie("__Host-kprv_csrf");try{const d=await api("
 
 </script>
 
+<dialog id="feePaymentDialog" aria-labelledby="feePaymentTitle" aria-describedby="feePaymentDescription">
+  <form id="feePaymentForm" class="panel" method="dialog" style="min-width:min(420px,calc(100vw - 32px));border:0;box-shadow:none">
+    <h2 id="feePaymentTitle">Record a manual payment</h2>
+    <p id="feePaymentDescription">Record a payment received by the school office. This creates an audited receipt entry.</p>
+    <input id="feePaymentChargeId" type="hidden">
+    <p id="feePaymentStudent" class="notice"></p><p id="feePaymentBalance" class="muted"></p>
+    <div class="field"><label for="feePaymentAmount">Amount received (₹)</label><input id="feePaymentAmount" type="number" min="1" step="0.01" inputmode="decimal" required></div>
+    <div id="feePaymentMsg" class="notice hidden" role="status" aria-live="polite"></div>
+    <div class="form-actions"><button id="cancelFeePayment" class="secondary" type="button">Cancel</button><button id="saveFeePayment" type="submit">Save payment & receipt</button></div>
+  </form>
+</dialog>
 </body></html>
