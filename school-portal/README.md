@@ -21,7 +21,7 @@ Attendance is intentionally not part of this schema.
 
 ## Not ready for production
 
-This remains a development build, not a production-ready school portal. Excel import, complete fee workflows, payment gateway integration, operational backups, full cross-role browser testing, security review and deployment configuration remain incomplete. Do not enter real student or parent data.
+This remains a development build, not a production-ready school portal. Bulk student login creation after Excel import, results/document reports, complete fee workflows, payment gateway integration, operational backups, full cross-role browser testing, security review and deployment configuration remain incomplete. Do not enter real student or parent data.
 
 Do not upload real student records or use real parent credentials during development. No default admin account or password is created by the migration. The first administrator must be created once through `/api/setup/bootstrap-admin` after setting a high-entropy `ADMIN_BOOTSTRAP_TOKEN` as a Cloudflare Worker secret. The endpoint refuses to create another admin once one exists. Remove the secret after successful setup.
 
@@ -54,6 +54,7 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - GET /api/admin/profile and PATCH /api/admin/profile (Admin session required; username changes require current-password confirmation, same-origin CSRF protection and an audit record)
 - GET /api/admin/class-sections (admin session required)
 - POST /api/admin/class-sections (admin session + CSRF token required)
+- POST /api/admin/students/import/preview, GET /api/admin/students/import/history, GET /api/admin/students/import/:id/errors.csv and POST /api/admin/students/import/commit (Admin session required; validated preview, row-level errors and one-time safe commit)
 - GET /api/admin/students (admin session required; supports q, classSectionId, limit and offset)
 - POST /api/admin/students (admin session + CSRF token required)
 - PATCH /api/admin/students/:id (admin session + CSRF token required; edit details or archive/reactivate)
@@ -64,7 +65,8 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 
 - Verify the shared Login and all four role dashboards in mocked Chromium across desktop, tablet and mobile widths.
 - Complete cross-role API authorization tests and accessibility/performance review.
-- Complete the Admin-only .xlsx import workflow: parsing, validation, duplicate detection, preview, safe commit and reports.
+- Add optional student login account creation after a successful Admin-only .xlsx import, with one-time credentials and a per-row report.
+- Define academic results/report and student document-generation requirements before implementation.
 - Implement fee types, bulk class billing, paid/pending history and printable receipts.
 - Research and integrate a payment provider only after fees workflows and settlement requirements are approved.
 - Add backup/restore drills, security review and deployment configuration.
