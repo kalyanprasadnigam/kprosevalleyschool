@@ -55,6 +55,8 @@ Working branch: `website-premium-upgrade`
 ## Phase 2 — Admin Dashboard & Account Management
 **Visual upgrade track: In progress — first motion layer browser-verified; full screen-by-screen premium redesign remains pending.**
 - [ ] Create a cohesive KPRV blue/indigo + aqua premium design system for the Admin portal while preserving the school logo and identity.
+- [ ] **Student Register visual pass (10 items):** page-level summary metrics; student initial avatars; styled admission-number tokens; class/section chips; clear Active/Archived status pills; dedicated Edit action; redesigned search/filter toolbar; live active-filter summary; shimmer loading rows; empty/error states plus polished Add/Edit dialog.
+- [ ] Verify Student Register on desktop and mobile, including active/archived metrics, filter changes, dialog open/close, no horizontal page overflow, and existing API/security behavior.
 - [ ] Redesign Admin sign-in and forced-password-change screens with school-logo treatment, animated ambient lighting, polished form controls, password visibility control, and accessible motion.
 - [ ] Redesign the Admin dashboard shell, navigation, responsive cards, data tables, filters, dialogs, empty/loading/error states, and mobile layouts.
 - [ ] Curate motion effects where they improve usability: animated aurora ambience, glass/spotlight surfaces, subtle 3D card tilt, magnetic primary actions on fine pointers, spring press, tap ripple, shimmer/loading states, and smooth reveal/transition.
