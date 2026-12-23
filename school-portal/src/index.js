@@ -142,8 +142,10 @@ async function requireCsrf(request, session) {
 }
 
 async function recordLoginFailure(db, identifierHash) {
-  const now = new Date().toISOString();
-  const lockedUntil = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+  const nowMs = Date.now();
+  const now = new Date(nowMs).toISOString();
+  const windowCutoff = new Date(nowMs - 15 * 60 * 1000).toISOString();
+  const lockedUntil = new Date(nowMs + 15 * 60 * 1000).toISOString();
   // Keep the counter update atomic so simultaneous failed requests cannot overwrite one another.
   await db.prepare(
     `INSERT INTO login_attempts (identifier_hash, failed_count, window_started_at, locked_until)
@@ -162,7 +164,7 @@ async function recordLoginFailure(db, identifierHash) {
                     THEN login_attempts.failed_count + 1 ELSE 1 END) >= 5
          THEN ? ELSE NULL
        END`,
-  ).bind(identifierHash, now, now, now, now, lockedUntil).run();
+  ).bind(identifierHash, now, windowCutoff, windowCutoff, windowCutoff, lockedUntil).run();
 }
 
 async function handleLogin(request, env) {
