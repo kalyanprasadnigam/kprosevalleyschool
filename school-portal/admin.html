@@ -410,7 +410,7 @@ async function loadStudents(reset=false){
     $("studentFilterSummary").innerHTML=activeFilters.length?"Filters applied: <strong>"+activeFilters.map(esc).join(" · ")+"</strong>":"Showing all student records";
     if(students.length){
       $("studentRows").innerHTML=students.map(s=>{
-        const active=Number(s.isActive)===1,name=String(s.fullName||"Student"),initials=name.trim().split(/\\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"ST";
+        const active=Number(s.isActive)===1,name=String(s.fullName||"Student"),initials=name.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"ST";
         const classLabel=[s.className,s.sectionName].filter(Boolean).join(" · ")||"Not assigned";
         return '<tr><td><span class="student-id-code">'+esc(s.admissionNumber||"—")+'</span></td><td><div class="student-identity"><span class="student-avatar" aria-hidden="true">'+esc(initials)+'</span><span class="student-name">'+esc(name)+'</span></div></td><td><span class="student-class-chip">'+esc(classLabel)+'</span></td><td>'+esc(s.academicYear||"—")+'</td><td><span class="student-status '+(active?"is-active":"is-archived")+'">'+(active?"Active":"Archived")+'</span></td><td><button class="student-edit-button" type="button" data-edit="'+esc(s.id)+'" aria-label="Edit '+esc(name)+'">Edit ↗</button></td></tr>';
       }).join("");
