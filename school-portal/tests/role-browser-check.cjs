@@ -81,6 +81,24 @@ const server = createServer(async (req, res) => {
         await page.locator("#parentFeeRows").getByText("Monthly fee").waitFor();
         if (!(await page.locator("#parentFeeRows").textContent()).includes("450.00")) throw new Error("Parent fee balance did not render");
       }
+      for (const width of [768, 390, 360]) {
+        await page.setViewportSize({ width, height: 844 });
+        await page.waitForTimeout(50);
+        const layout = await page.evaluate(() => ({
+          viewport: document.documentElement.clientWidth,
+          page: document.documentElement.scrollWidth,
+          body: document.body.scrollWidth
+        }));
+        if (layout.page > layout.viewport + 1 || layout.body > layout.viewport + 1) {
+          throw new Error(selectedRole + " portal overflows at " + width + "px: " + JSON.stringify(layout));
+        }
+      }
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      if (!(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches))) {
+        throw new Error(selectedRole + " portal did not receive reduced-motion preference");
+      }
+      await page.setViewportSize({ width: 1280, height: 850 });
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       if (errors.length) throw new Error(selectedRole + " portal browser errors: " + errors.join("; "));
     }
 
