@@ -50,8 +50,10 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - GET /api/admin/fees/charges (Admin session required; searchable fee register and calculated paid/outstanding balances)
 - POST /api/admin/fees/charges (Admin session + CSRF; create a fee charge for one or more active students or an entire class/section, up to 500 students)
 - POST /api/admin/fees/charges/:id/payments (Admin session + CSRF; record a manual payment against the outstanding balance and issue a unique receipt number)
+- GET /api/admin/fees/charges/:id/payments (Admin session required; returns the latest payment history for that charge)
 - GET /api/admin/fees/payments/:id/receipt (Admin session required; returns receipt details for the printable `receipt.html` page)
 - GET /api/admin/profile and PATCH /api/admin/profile (Admin session required; username changes require current-password confirmation, same-origin CSRF protection and an audit record)
+- GET /api/admin/audit-logs (Admin session required; paginated, optional action/entity filters; excludes credential and session hashes)
 - GET /api/admin/class-sections (admin session required)
 - POST /api/admin/class-sections (admin session + CSRF token required)
 - POST /api/admin/students/import/preview, GET /api/admin/students/import/history, GET /api/admin/students/import/:id/errors.csv and POST /api/admin/students/import/commit (Admin session required; validated preview, row-level errors and one-time safe commit)
@@ -65,7 +67,7 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 
 - Verify mandatory password-change and logout flows in browser tests for all four roles; complete Teacher, Student and Parent tablet/mobile, accessibility, keyboard and reduced-motion review.
 - Complete Admin Fees and Parent fee overview tablet/mobile checks, payment-history dialog checks, and the actual print-dialog review.
-- Review audit event coverage and retention; add a safe Admin-only audit-log viewer before school operations depend on it.
+- Review audit event coverage and retention; the Admin-only paginated audit API is now present, but the dashboard viewer and retention policy still need implementation.
 - Verify the atomic D1 login lockout counter change in CI and complete the broader security/performance review.
 - Run an approved D1 backup export and restore drill only after a production database exists and the school owner approves it; follow [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md).
 - Add optional student login creation after a successful Admin-only .xlsx import, with one-time credential handoff and per-row reporting.
