@@ -711,3 +711,13 @@ test("Parent fee overview is limited to active children linked to the signed-in 
   assert.ok(script.includes("renderFees(fees)"));
   assert.ok(parentPage.includes('id="parentFeeRows"'));
 });
+
+test("Manual fee payments are audited and cannot exceed the remaining charge balance", () => {
+  assert.ok(source.includes("fee_payments") && source.includes("payments$"));
+  assert.ok(source.includes("fee.payment.manual"));
+  assert.ok(source.includes("receiptNumber"));
+  assert.match(source, /amount_paise - COALESCE\(\(SELECT SUM\(p\.amount_paise\)/);
+  assert.ok(adminPage.includes('id="feePaymentDialog"'));
+  assert.ok(adminPage.includes('id="saveFeePayment"'));
+  assert.ok(adminPage.includes('Save payment & receipt'));
+});
