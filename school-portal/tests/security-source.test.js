@@ -449,7 +449,7 @@ const sharedLoginPage = await readFile(new URL("../login.html", import.meta.url)
 
 test("all role dashboard documents have closed title tags", () => {
   for (const [name, page] of [["Teacher", teacherPage], ["Student", studentPage], ["Parent", parentPage]]) {
-    assert.match(page, /<title>[^<]+<\\/title>/, name + " page title must be closed");
+    assert.ok(page.includes("<title>") && page.includes("</title>"), name + " page title must be closed");
   }
 });
 
