@@ -113,18 +113,22 @@ Working branch: `website-premium-upgrade`
 - [x] Add an Admin Student Register status filter for All / Active / Archived, validated and applied server-side alongside search, class filtering, and pagination; add source regression checks for the API contract and accessible UI (code committed on `9d602f7`; source regression and Worker + local D1 integration CI passed in run `51120623502`).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
-**Status: In progress — Teacher and Student portal foundations; Parent portal first implementation added**
+**Status: In progress — all four role entry points and first dashboard versions are implemented; browser-level verification remains**
 - [x] Add a teacher-only API for the authenticated teacher profile, active assigned class/sections, academic year, and active student counts; enforce role, active profile, and forced-password-change restrictions.
 - [x] Add Worker + local D1 integration coverage for first-login password-change gating, assigned-class data isolation, and Admin denial.
-- [ ] Build the premium responsive Teacher sign-in and dashboard frontend, including session restore, logout, and forced password change.
-- [ ] Teacher dashboard and assigned classes.
-- [x] Add a student-only profile API returning only the authenticated student’s own active admission, class, section, and academic-year details; enforce role, active account, and forced-password-change restrictions.
+- [x] Build the responsive Teacher sign-in and assigned-classes dashboard with session restore, forced password change, refresh, and logout.
+- [x] Add a student-only profile API returning only the authenticated student's own active admission, class, section, and academic-year details; enforce role, active account, and forced-password-change restrictions.
 - [x] Add Worker + local D1 integration coverage for first-login password-change gating, own-profile access, and Admin denial.
-- [ ] Build the premium responsive Student sign-in and view-only dashboard frontend, including session restore, logout, and forced password change.
-- [ ] Student dashboard with view-only profile.
-- [x] Add parent-only `GET /api/parent/children` endpoint with active parent-profile checks, forced-password-change gate, and child data scoped strictly through that parent's guardian links.\n- [x] Build responsive Parent sign-in/workspace with session restore, mandatory password change, linked-child cards, empty state, refresh, and logout.\n- [x] Add Worker + local D1 integration coverage for parent first-login password-change gate, linked-child scope, expected child details, and cross-role denial.\n- [ ] Verify Parent workspace in mocked Chromium at desktop/tablet/mobile widths.
-- [ ] Role-specific navigation and permissions.
-- [ ] Responsive feature layout: simpler mobile, expanded desktop, adaptive tablet.
+- [x] Build the responsive Student sign-in and view-only profile dashboard with session restore, forced password change, refresh, and logout.
+- [x] Add parent-only `GET /api/parent/children` endpoint with active parent-profile checks, forced-password-change gate, and child data scoped strictly through that parent's guardian links.
+- [x] Build responsive Parent sign-in/workspace with session restore, mandatory password change, linked-child cards, empty state, refresh, and logout.
+- [x] Add Worker + local D1 integration coverage for parent first-login password-change gate, linked-child scope, expected child details, and cross-role denial.
+- [x] Add a shared role-aware Login page for Admin, Teacher, Student, and Parent; restore valid sessions and route each role to its matching dashboard.
+- [x] Point all five public website Login links to the shared role-aware sign-in.
+- [ ] Verify shared Login and all four dashboards in mocked Chromium at desktop/tablet/mobile widths, including password-change and logout flows.
+- [ ] Complete end-to-end role navigation and permissions review across every portal API.
+- [ ] Complete responsive, accessibility, reduced-motion, keyboard and touch-device review.
+
 
 ## Phase 4 — Academic & Student Administration
 **Status: Pending**
