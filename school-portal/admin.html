@@ -372,7 +372,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <main>
 <section id="loginPanel" class="panel login"><h1>Admin login</h1><p>Sign in with your school administrator account.</p><form id="loginForm" class="section"><label for="username">Username</label><input id="username" autocomplete="username" required maxlength="80"><div class="section"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required maxlength="256"></div><div class="actions section"><button>Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
 <section id="passwordPanel" class="panel login hidden"><h1>Change password</h1><p>A password update is required before continuing.</p><form id="passwordForm" class="section"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" required><div class="section"><label for="newPassword">New password (minimum 12 characters)</label><input id="newPassword" type="password" minlength="12" required></div><div class="actions section"><button>Update password</button></div></form><div id="passwordMsg" class="notice hidden" role="status"></div></section>
-<section id="dashboard" class="hidden"><div class="row"><div><h1>Admin Dashboard</h1><p id="welcome"></p></div><span class="pill">Administrator</span></div><div class="tabs" role="tablist" aria-label="Admin dashboard sections"><button id="studentsTabButton" type="button" role="tab" aria-controls="studentsTab" tabindex="0" data-tab="students" aria-selected="true">Students</button><button id="classesTabButton" type="button" role="tab" aria-controls="classesTab" tabindex="-1" data-tab="classes" aria-selected="false">Classes & Sections</button><button id="importTabButton" type="button" role="tab" aria-controls="importTab" tabindex="-1" data-tab="import" aria-selected="false">Excel Import</button><button id="accountsTabButton" type="button" role="tab" aria-controls="accountsTab" tabindex="-1" data-tab="accounts" aria-selected="false">Accounts & Teachers</button><button id="feesTabButton" type="button" role="tab" aria-controls="feesTab" tabindex="-1" data-tab="fees" aria-selected="false">Fees</button></div>
+<section id="dashboard" class="hidden"><div class="row"><div><h1>Admin Dashboard</h1><p id="welcome"></p></div><span class="pill">Administrator</span></div><div class="tabs" role="tablist" aria-label="Admin dashboard sections"><button id="studentsTabButton" type="button" role="tab" aria-controls="studentsTab" tabindex="0" data-tab="students" aria-selected="true">Students</button><button id="classesTabButton" type="button" role="tab" aria-controls="classesTab" tabindex="-1" data-tab="classes" aria-selected="false">Classes & Sections</button><button id="importTabButton" type="button" role="tab" aria-controls="importTab" tabindex="-1" data-tab="import" aria-selected="false">Excel Import</button><button id="accountsTabButton" type="button" role="tab" aria-controls="accountsTab" tabindex="-1" data-tab="accounts" aria-selected="false">Accounts & Teachers</button><button id="feesTabButton" type="button" role="tab" aria-controls="feesTab" tabindex="-1" data-tab="fees" aria-selected="false">Fees</button><button id="profileTabButton" type="button" role="tab" aria-controls="profileTab" tabindex="-1" data-tab="profile" aria-selected="false">Profile Settings</button></div>
 <section id="studentsTab" class="panel" role="tabpanel" aria-labelledby="studentsTabButton" tabindex="0"><div class="row"><div><h2>Student Management</h2><p>Search, add, edit and archive records.</p></div><button id="addStudent" type="button">+ Add student</button></div><div class="student-overview" aria-label="Current student page summary">
   <article class="student-metric"><span class="metric-icon">▤</span><div><small>Records on this page</small><strong id="studentPageCount" aria-live="polite">—</strong></div></article>
   <article class="student-metric"><span class="metric-icon active-icon">✓</span><div><small>Active on this page</small><strong id="studentActiveCount">—</strong></div></article>
@@ -408,6 +408,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   <div id="importHistoryMsg" class="notice hidden" role="status"></div>
   <div class="table-wrap section"><table><thead><tr><th>File</th><th>Date</th><th>Status</th><th>Rows</th><th>Valid / Errors</th><th>Imported</th><th>Report</th></tr></thead><tbody id="importHistoryRows"><tr><td colspan="7">Open this tab to load history.</td></tr></tbody></table></div>
   <div class="form-actions section" aria-label="Import history pages"><button id="importHistoryPrev" class="secondary" type="button" disabled>Previous</button><span id="importHistoryPage" aria-live="polite">Page 1</span><button id="importHistoryNext" class="secondary" type="button" disabled>Next</button></div>
+</section>
+<section id="profileTab" class="panel hidden" role="tabpanel" aria-labelledby="profileTabButton" tabindex="0">
+  <div class="row"><div><h2>Administrator Profile</h2><p>Change the username used to sign in to the Admin dashboard.</p></div><span class="pill">Administrator only</span></div>
+  <div class="student-metric section"><div><small>Current login username</small><strong id="adminCurrentUsername">Loading…</strong></div></div>
+  <form id="adminProfileForm" class="grid section">
+    <div><label for="adminNewUsername">New username</label><input id="adminNewUsername" name="username" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]{3,40}" autocomplete="username" required></div>
+    <div><label for="adminCurrentPassword">Confirm current password</label><input id="adminCurrentPassword" name="currentPassword" type="password" autocomplete="current-password" maxlength="256" required></div>
+    <div class="full"><p class="muted">For security, your current password is required. The new username is saved permanently and will be used at your next sign-in.</p></div>
+    <div class="full"><button id="saveAdminProfile" type="submit">Save new username</button></div>
+  </form>
+  <div id="adminProfileMsg" class="notice hidden" role="status" aria-live="polite"></div>
 </section>
 <section id="feesTab" class="panel hidden" role="tabpanel" aria-labelledby="feesTabButton" tabindex="0">
   <div class="row"><div><h2>Fees Management</h2><p>Create regular, registration, trip and manual extra charges for a class or section.</p></div><button id="refreshFees" class="secondary" type="button">Refresh fees</button></div>
@@ -614,9 +625,27 @@ $("feeCreateForm").addEventListener("submit",async event=>{
   finally{button.disabled=false;button.textContent="Create charges for active class students"}
 });
 
+
+async function loadAdminProfile(){
+  $("adminCurrentUsername").textContent="Loading…";
+  try{const data=await api("/admin/profile");$("adminCurrentUsername").textContent=data.profile.username;$("adminNewUsername").value=data.profile.username}
+  catch(error){$("adminCurrentUsername").textContent="Unavailable";msg("adminProfileMsg",error.message,"error")}
+}
+$("adminProfileForm").addEventListener("submit",async event=>{
+  event.preventDefault();const button=$("saveAdminProfile");if(button.disabled)return;
+  button.disabled=true;button.textContent="Saving…";
+  try{
+    const data=await api("/admin/profile",{method:"PATCH",body:JSON.stringify({
+      username:$("adminNewUsername").value.trim(),currentPassword:$("adminCurrentPassword").value
+    })});
+    $("adminCurrentUsername").textContent=data.profile.username;$("adminNewUsername").value=data.profile.username;
+    $("adminCurrentPassword").value="";msg("adminProfileMsg",data.message,"success");
+  }catch(error){msg("adminProfileMsg",error.message,"error")}
+  finally{button.disabled=false;button.textContent="Save new username"}
+});
 const adminTabs=Array.from(document.querySelectorAll("[data-tab]"));
 document.querySelector(".tabs").addEventListener("keydown",e=>{if(!["ArrowRight","ArrowLeft","Home","End"].includes(e.key))return;const current=adminTabs.indexOf(document.activeElement);if(current<0)return;e.preventDefault();const next=e.key==="Home"?0:e.key==="End"?adminTabs.length-1:(current+(e.key==="ArrowRight"?1:-1)+adminTabs.length)%adminTabs.length;adminTabs[next].focus();adminTabs[next].click()});
-adminTabs.forEach(b=>b.addEventListener("click",()=>{adminTabs.forEach(t=>{t.setAttribute("aria-selected",String(t===b));t.setAttribute("tabindex",t===b?"0":"-1")});$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");$("accountsTab").classList.toggle("hidden",b.dataset.tab!=="accounts");$("feesTab").classList.toggle("hidden",b.dataset.tab!=="fees");if(b.dataset.tab==="fees"){populateFeeClassOptions();loadFees()}if(b.dataset.tab==="import")loadImportHistory(true);if(b.dataset.tab==="accounts"){loadAccounts();loadTeacherAssignments()}}));
+adminTabs.forEach(b=>b.addEventListener("click",()=>{adminTabs.forEach(t=>{t.setAttribute("aria-selected",String(t===b));t.setAttribute("tabindex",t===b?"0":"-1")});$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");$("accountsTab").classList.toggle("hidden",b.dataset.tab!=="accounts");$("feesTab").classList.toggle("hidden",b.dataset.tab!=="fees");if(b.dataset.tab==="fees"){populateFeeClassOptions();loadFees()}$("profileTab").classList.toggle("hidden",b.dataset.tab!=="profile");if(b.dataset.tab==="profile")loadAdminProfile();if(b.dataset.tab==="import")loadImportHistory(true);if(b.dataset.tab==="accounts"){loadAccounts();loadTeacherAssignments()}}));
 
 let accountSearchTimer=null,accountStudentResults=[],accountStudentRequest=0;
 function updateAccountRole(){
