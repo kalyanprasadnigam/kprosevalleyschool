@@ -96,7 +96,19 @@ const viewports = [
             const toggle = page.locator("#menuToggle");
             await toggle.click();
             assert.equal(await toggle.getAttribute("aria-expanded"), "true", file + " mobile navigation should open");
-            assert.equal(await loginLink.isVisible(), true, file + " Login link should be visible in the open mobile menu");
+            const loginVisible = await loginLink.isVisible();
+            if (!loginVisible) {
+              const menuState = await page.locator("#mainNav").evaluate(nav => {
+                const link = nav.querySelector(".nav-login");
+                const navStyle = getComputedStyle(nav), linkStyle = getComputedStyle(link);
+                const rect = link.getBoundingClientRect();
+                return { navClass: nav.className, navVisibility: navStyle.visibility, navDisplay: navStyle.display,
+                  linkVisibility: linkStyle.visibility, linkDisplay: linkStyle.display, linkOpacity: linkStyle.opacity,
+                  rect: { x: rect.x, y: rect.y, width: rect.width, height: rect.height } };
+              });
+              console.error("Mobile Login visibility diagnostic:", file, viewport.name, menuState);
+            }
+            assert.equal(loginVisible, true, file + " Login link should be visible in the open mobile menu");
             await page.keyboard.press("Escape");
             assert.equal(await toggle.getAttribute("aria-expanded"), "false", file + " mobile navigation should close on Escape");
             assert.equal(await toggle.evaluate(el => document.activeElement === el), true,
