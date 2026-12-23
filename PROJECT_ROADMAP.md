@@ -13,6 +13,8 @@ Working branch: `website-premium-upgrade`
 ## Phase 1 — Public Website Design & UI
 **Status: Browser verification complete; hosted preview URL blocked**
 - [x] Add a clearly visible, consistently styled **Login** button to the public header/navigation on all five upgrade-preview pages; it is available in the mobile menu and links to the shared role-aware sign-in page. Added browser regression assertions for the label, target and mobile-menu visibility. The first CI attempt exposed a test-only issue: `innerText` is empty while the responsive nav is collapsed; switched the label assertion to `textContent`.
+- [x] Re-verify all five public pages and shared Login destination across desktop, tablet, 390px and 360px mobile in Chromium; 20/20 page-viewport checks passed in run `51381765005`.
+- [ ] Verify the new site-wide accessible Search overlay and cross-page results across all five pages and responsive viewports (latest run pending).
 - [x] Static-structure audit of all five public pages; repaired malformed Home-page doctype/script fragment and rechecked page boundaries, duplicate IDs, loader/Back-to-Top counts, and referenced local assets (real-browser visual review completed on Chromium).
 - [x] Complete code-level audit and premium design pass for Home, About, Admission, Gallery, and Contact pages (Chromium viewport review completed; physical-device review remains pending).
 - [x] Standardize premium Back-to-Top control and smooth-scroll behavior across all five public pages (code updated; Chromium browser verification completed).
