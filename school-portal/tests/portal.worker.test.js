@@ -909,8 +909,25 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       academicYear: "2026-2027",
     });
     expect(ownChildrenPayload.children[0]).not.toHaveProperty("userId");
+    const ownFees = await call("/api/parent/fees", { headers: { Cookie: parentCookie } });
+    expect(ownFees.status).toBe(200);
+    const ownFeesPayload = await ownFees.json();
+    expect(ownFeesPayload.feeCharges).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        childName: "Integration Test Student",
+        admissionNumber: "KPRV-TEST-001",
+        title: "December Monthly Fee",
+        amountPaise: 90000,
+        paidPaise: 90000,
+        balancePaise: 0,
+        status: "paid",
+      }),
+    ]));
+
     const adminCannotReadParentChildren = await call("/api/parent/children", { headers: { Cookie: authCookie } });
     expect(adminCannotReadParentChildren.status).toBe(403);
+    const adminCannotReadParentFees = await call("/api/parent/fees", { headers: { Cookie: authCookie } });
+    expect(adminCannotReadParentFees.status).toBe(403);
 
 
     const updated = await call("/api/admin/accounts/" + parent.id, {
