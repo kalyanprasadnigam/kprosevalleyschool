@@ -443,14 +443,13 @@ const publicPages = await Promise.all(publicPageNames.map((name) => readFile(new
 const sharedLoginPage = await readFile(new URL("../login.html", import.meta.url), "utf8");
 
 test("shared login maps all four roles to their matching dashboard", () => {
-  assert.match(sharedLoginPage, /admin:\\s*"admin\\.html"/);
-  assert.match(sharedLoginPage, /teacher:\\s*"teacher\\.html"/);
-  assert.match(sharedLoginPage, /student:\\s*"student\\.html"/);
-  assert.match(sharedLoginPage, /parent:\\s*"parent\\.html"/);
-  assert.match(sharedLoginPage, /window\\.location\\.replace\\(target\\)/);
+  for (const route of ['admin: "admin.html"', 'teacher: "teacher.html"', 'student: "student.html"', 'parent: "parent.html"']) {
+    assert.ok(sharedLoginPage.includes(route), "Missing role route: " + route);
+  }
+  assert.ok(sharedLoginPage.includes("window.location.replace(target)"));
   assert.ok(sharedLoginPage.includes("/api/auth/login"));
   assert.ok(sharedLoginPage.includes("/api/auth/me"));
-  assert.match(sharedLoginPage, /prefers-reduced-motion:\\s*reduce/);
+  assert.ok(sharedLoginPage.includes("prefers-reduced-motion:reduce"));
 });
 
 test("all five public pages load the shared motion assets and accessible page shell", () => {
