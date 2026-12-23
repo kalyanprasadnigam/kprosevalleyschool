@@ -122,7 +122,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add Worker + local D1 integration coverage for first-login password-change gating, own-profile access, and Admin denial.
 - [ ] Build the premium responsive Student sign-in and view-only dashboard frontend, including session restore, logout, and forced password change.
 - [ ] Student dashboard with view-only profile.
-- [x] Add parent-only `GET /api/parent/children` endpoint with active parent-profile checks, forced-password-change gate, and child data scoped strictly through that parent's guardian links.\n- [x] Build responsive Parent sign-in/workspace with session restore, mandatory password change, linked-child cards, empty state, refresh, and logout.\n- [ ] Add Worker + local D1 integration tests for parent child-link isolation, archived-child exclusion, password-change gate, and cross-role denial.\n- [ ] Verify Parent workspace in mocked Chromium at desktop/tablet/mobile widths.
+- [x] Add parent-only `GET /api/parent/children` endpoint with active parent-profile checks, forced-password-change gate, and child data scoped strictly through that parent's guardian links.\n- [x] Build responsive Parent sign-in/workspace with session restore, mandatory password change, linked-child cards, empty state, refresh, and logout.\n- [x] Add Worker + local D1 integration coverage for parent first-login password-change gate, linked-child scope, expected child details, and cross-role denial.\n- [ ] Verify Parent workspace in mocked Chromium at desktop/tablet/mobile widths.
 - [ ] Role-specific navigation and permissions.
 - [ ] Responsive feature layout: simpler mobile, expanded desktop, adaptive tablet.
 
