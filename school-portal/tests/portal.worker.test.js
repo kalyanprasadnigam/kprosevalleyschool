@@ -642,7 +642,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(teacherLoginPayload.user).toMatchObject({ role: "teacher", mustChangePassword: true });
     const teacherSessionMatch = (teacherLogin.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
     expect(teacherSessionMatch).not.toBeNull();
-    const teacherCookie = \`__Host-kprv_session=\${teacherSessionMatch[1]}; __Host-kprv_csrf=\${teacherLoginPayload.csrfToken}\`;
+    const teacherCookie = "__Host-kprv_session=" + teacherSessionMatch[1] + "; __Host-kprv_csrf=" + teacherLoginPayload.csrfToken;
 
     const forcedChangeBlocked = await call("/api/teacher/assignments", { headers: { Cookie: teacherCookie } });
     expect(forcedChangeBlocked.status).toBe(403);
