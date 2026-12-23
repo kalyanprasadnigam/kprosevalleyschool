@@ -396,7 +396,7 @@ async function loadStudents(reset=false){
   $("studentRows").innerHTML=Array.from({length:4},()=>'<tr class="student-skeleton"><td colspan="6"><span></span></td></tr>').join("");
   const q=new URLSearchParams();
   const searchTerm=$("search").value.trim(),classId=$("filterClass").value,status=$("filterStatus").value;
-  if(searchTerm)q.set("q",searchTerm);if(classId)q.set("classSectionId",classId);q.set("status",status);q.set("limit",String(PAGE_SIZE));q.set("offset",String(requestedPage*PAGE_SIZE));
+  if(searchTerm)q.set("q",searchTerm);if(classId)q.set("classSectionId",classId);q.set("status",$("filterStatus").value);q.set("limit",String(PAGE_SIZE));q.set("offset",String(requestedPage*PAGE_SIZE));
   try{
     const d=await api("/admin/students?"+q.toString());if(requestId!==studentRequestId)return;
     students=d.students||[];
@@ -412,7 +412,7 @@ async function loadStudents(reset=false){
       $("studentRows").innerHTML=students.map(s=>{
         const active=Number(s.isActive)===1,name=String(s.fullName||"Student"),initials=name.trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join("").toUpperCase()||"ST";
         const classLabel=[s.className,s.sectionName].filter(Boolean).join(" · ")||"Not assigned";
-        return '<tr><td><span class="student-id-code">'+esc(s.admissionNumber||"—")+'</span></td><td><div class="student-identity"><span class="student-avatar" aria-hidden="true">'+esc(initials)+'</span><span class="student-name">'+esc(name)+'</span></div></td><td><span class="student-class-chip">'+esc(classLabel)+'</span></td><td>'+esc(s.academicYear||"—")+'</td><td><span class="student-status '+(active?"is-active":"is-archived")+'">'+(active?"Active":"Archived")+'</span></td><td><button class="student-edit-button" type="button" data-edit="'+esc(s.id)+'" aria-label="Edit '+esc(name)+'">Edit ↗</button></td></tr>';
+        return '<tr><td><span class="student-id-code">'+esc(s.admissionNumber||"—")+'</span></td><td><div class="student-identity"><span class="student-avatar" aria-hidden="true">'+esc(initials)+'</span><span class="student-name">'+esc(s.fullName||"Student")+'</span></div></td><td><span class="student-class-chip">'+esc(classLabel)+'</span></td><td>'+esc(s.academicYear||"—")+'</td><td><span class="student-status '+(active?"is-active":"is-archived")+'">'+(active?"Active":"Archived")+'</span></td><td><button class="student-edit-button" type="button" data-edit="'+esc(s.id)+'" aria-label="Edit '+esc(name)+'">Edit ↗</button></td></tr>';
       }).join("");
     }else{
       $("studentRows").innerHTML='<tr><td colspan="6"><div class="student-empty"><span>⌕</span><strong>No students found</strong><small>Try another search or clear the filters to see the full register.</small></div></td></tr>';
