@@ -139,19 +139,12 @@ Working branch: `website-premium-upgrade`
 - [ ] Results/report features and student document generation, after requirements review.
 
 ## Phase 5 — Fees Management
-**Status: In progress — Admin fee register and parent read-only fee overview implemented; end-to-end verification remains**
-- [x] Use the existing fee type schema for regular/monthly, registration, trip and manual extra charges.
-- [x] Add Admin fee register API with class/year/status/search filters and paid/outstanding balance calculation.
-- [x] Add class/section-wide bulk charge creation for up to 500 active students, with amount/date validation and audit logging.
-- [x] Prevent duplicate fee charges for the same student, fee type, title, academic year and period.
-- [x] Add audited manual payment recording, outstanding-balance enforcement and unique receipt numbers.
-- [x] Add Admin Fees workspace for bulk charge creation, fee register, filters and manual receipt entry.
-- [x] Add Parent read-only fee overview restricted to active children linked to the authenticated guardian.
-- [ ] Verify fee creation, duplicate prevention, partial/full payments, receipt IDs and parent privacy in Worker + local D1 CI.
-- [ ] Verify Admin Fees and Parent fee overview in mocked Chromium at desktop/tablet/mobile widths.
-- [ ] Add printable fee receipts and payment history detail view.
-- [ ] Research payment provider costs and settlement requirements before any online payment integration.
-
+**Status: Pending**
+- [ ] Regular, registration, trip, and manual extra fee types.
+- [ ] Class-wise monthly fee entry and bulk operations.
+- [ ] Paid/pending status, fee history, and receipts.
+- [ ] Parent-linked fee views and reports.
+- [ ] Research payment gateway fees and integration requirements before selection.
 
 ## Phase 6 — Security, Reliability & Quality
 **Status: Pending**
