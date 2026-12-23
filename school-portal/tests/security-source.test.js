@@ -448,8 +448,8 @@ test("shared login maps all four roles to their matching dashboard", () => {
   assert.match(sharedLoginPage, /student:\\s*"student\\.html"/);
   assert.match(sharedLoginPage, /parent:\\s*"parent\\.html"/);
   assert.match(sharedLoginPage, /window\\.location\\.replace\\(target\\)/);
-  assert.match(sharedLoginPage, /\\/api\\/auth\\/login/);
-  assert.match(sharedLoginPage, /\\/api\\/auth\\/me/);
+  assert.ok(sharedLoginPage.includes("/api/auth/login"));
+  assert.ok(sharedLoginPage.includes("/api/auth/me"));
   assert.match(sharedLoginPage, /prefers-reduced-motion:\\s*reduce/);
 });
 
