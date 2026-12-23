@@ -208,6 +208,58 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(searchPayload.students.length).toBeLessThanOrEqual(100);
   });
 
+
+  it("creates and lists Admin fee charges with class-wide scope and validates inputs", async () => {
+    const anonymous = await call("/api/admin/fees/charges");
+    expect(anonymous.status).toBe(401);
+    const noCsrf = await call("/api/admin/fees/charges", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie },
+      body: { feeType: "monthly", title: "December Fee", academicYear: "2026-2027", amountPaise: 90000, classSectionId: "00000000-0000-4000-8000-000000000000" },
+    });
+    expect(noCsrf.status).toBe(403);
+
+    const section = await env.DB.prepare(
+      "SELECT id FROM class_sections WHERE class_name = 'Class 7' AND section_name = 'A' AND academic_year = '2026-2027' AND is_active = 1",
+    ).first();
+    expect(section).not.toBeNull();
+    const invalid = await call("/api/admin/fees/charges", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { feeType: "monthly", title: "December Fee", academicYear: "2026-2027", amountPaise: 0, classSectionId: section.id },
+    });
+    expect(invalid.status).toBe(400);
+
+    const created = await call("/api/admin/fees/charges", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        feeType: "monthly", title: "December Monthly Fee", academicYear: "2026-2027",
+        periodLabel: "December 2026", amountPaise: 90000, dueDate: "2026-12-31",
+        classSectionId: section.id,
+      },
+    });
+    expect(created.status).toBe(201);
+    expect(await created.json()).toMatchObject({ success: true, createdCount: 1 });
+
+    const listed = await call("/api/admin/fees/charges?status=pending&academicYear=2026-2027", {
+      headers: { Cookie: authCookie },
+    });
+    expect(listed.status).toBe(200);
+    const payload = await listed.json();
+    expect(payload.feeCharges).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        studentName: "Integration Test Student",
+        admissionNumber: "KPRV-TEST-001",
+        feeType: "monthly",
+        amountPaise: 90000,
+        paidPaise: 0,
+        balancePaise: 90000,
+        status: "pending",
+      }),
+    ]));
+  });
+
   it("creates a Student login once, returns a temporary password and requires first-login change", async () => {
     const student = await env.DB.prepare(
       "SELECT id FROM students WHERE admission_number = ? COLLATE NOCASE AND is_active = 1",
