@@ -435,16 +435,19 @@ async function handleAdminFees(request, env) {
     const paymentId = crypto.randomUUID();
     const receiptNumber = "KPRV-" + new Date().getFullYear() + "-" + crypto.randomUUID().slice(0, 8).toUpperCase();
     const verifiedAt = new Date().toISOString();
-    const saved = await env.DB.prepare(
-      "INSERT INTO fee_payments (id, charge_id, provider, amount_paise, status, receipt_number, initiated_by, verified_at) " +
-      "SELECT ?, c.id, 'manual', ?, 'success', ?, ?, ? FROM fee_charges c WHERE c.id = ? AND c.status <> 'waived' " +
-      "AND ? <= c.amount_paise - COALESCE((SELECT SUM(p.amount_paise) FROM fee_payments p WHERE p.charge_id = c.id AND p.status = 'success'), 0)",
-    ).bind(paymentId, amountPaise, receiptNumber, auth.session.user_id, verifiedAt, chargeId, amountPaise).run();
-    if (Number(saved.meta?.changes || 0) !== 1) return json({ error: "Payment exceeds the outstanding balance or this fee has changed. Refresh the fee register." }, 409);
-    await env.DB.prepare(
-      "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'fee.payment.manual', 'fee_payment', ?, ?)",
-    ).bind(crypto.randomUUID(), auth.session.user_id, paymentId,
-      JSON.stringify({ chargeId, amountPaise, receiptNumber })).run();
+    const paymentBatch = await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO fee_payments (id, charge_id, provider, amount_paise, status, receipt_number, initiated_by, verified_at) " +
+        "SELECT ?, c.id, 'manual', ?, 'success', ?, ?, ? FROM fee_charges c WHERE c.id = ? AND c.status <> 'waived' " +
+        "AND ? <= c.amount_paise - COALESCE((SELECT SUM(p.amount_paise) FROM fee_payments p WHERE p.charge_id = c.id AND p.status = 'success'), 0)",
+      ).bind(paymentId, amountPaise, receiptNumber, auth.session.user_id, verifiedAt, chargeId, amountPaise),
+      env.DB.prepare(
+        "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) " +
+        "SELECT ?, ?, 'fee.payment.manual', 'fee_payment', ?, ? WHERE EXISTS (SELECT 1 FROM fee_payments WHERE id = ?)",
+      ).bind(crypto.randomUUID(), auth.session.user_id, paymentId,
+        JSON.stringify({ chargeId, amountPaise, receiptNumber }), paymentId),
+    ]);
+    if (Number(paymentBatch[0]?.meta?.changes || 0) !== 1) return json({ error: "Payment exceeds the outstanding balance or this fee has changed. Refresh the fee register." }, 409);
     return json({ success: true, paymentId, receiptNumber, amountPaise, verifiedAt }, 201);
   }
 
