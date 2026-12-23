@@ -613,7 +613,7 @@ test("all five public pages keep the same accessible navigation and school ident
 test("public enquiry actions are real links and the only public form is the working local search", () => {
   for (const [index, page] of publicPages.entries()) {
     const forms = [...page.matchAll(/<form\b([^>]*)>/gi)];
-    assert.equal(forms.length, 1, \`${publicPageNames[index]} should expose only the site-search form\`);
+    assert.equal(forms.length, 1, `${publicPageNames[index]} should expose only the site-search form`);
     assert.match(forms[0][1], /id="siteSearchForm"/);
     assert.match(forms[0][1], /role="search"/);
   }
