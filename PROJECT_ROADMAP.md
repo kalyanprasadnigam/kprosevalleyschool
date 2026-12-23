@@ -112,6 +112,9 @@ Working branch: `website-premium-upgrade`
 
 - [x] Add an Admin Student Register status filter for All / Active / Archived, validated and applied server-side alongside search, class filtering, and pagination; add source regression checks for the API contract and accessible UI (code committed on `9d602f7`; source regression and Worker + local D1 integration CI passed in run `51120623502`).
 
+- [x] Add persistent Admin username settings: current-password confirmation, case-insensitive uniqueness validation, atomic audit logging, and updated username reflected by existing sessions; verify with Worker + local D1 tests.
+- [x] Add the responsive Profile Settings tab and mocked Chromium coverage for loading and saving the Admin username (GitHub Actions run `51381160872`).
+
 ## Phase 3 — Teacher, Student & Parent Dashboards
 **Status: In progress — all four role entry points and first dashboard versions are implemented; browser-level verification remains**
 - [x] Add a teacher-only API for the authenticated teacher profile, active assigned class/sections, academic year, and active student counts; enforce role, active profile, and forced-password-change restrictions.
@@ -125,7 +128,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add Worker + local D1 integration coverage for parent first-login password-change gate, linked-child scope, expected child details, and cross-role denial.
 - [x] Add a shared role-aware Login page for Admin, Teacher, Student, and Parent; restore valid sessions and route each role to its matching dashboard.
 - [x] Point all five public website Login links to the shared role-aware sign-in.
-- [x] Verify shared Login routing and all four role dashboards in mocked Chromium at desktop width, including Teacher assignments, Student profile, Parent linked children/fees, and wrong-role isolation (run `51379759439`).
+- [x] Verify shared Login routing and all four role dashboards in mocked Chromium at desktop width, including Teacher assignments, Student profile, Parent linked children/fees, and wrong-role isolation (run `51381160872`).
 - [ ] Verify mandatory password-change and logout flows in browser tests for all four roles.
 - [ ] Complete tablet/mobile, accessibility, reduced-motion, keyboard and touch-device review across Teacher, Student and Parent portals.
 - [ ] Complete the wider cross-role permissions review for every portal API.
