@@ -54,8 +54,8 @@ test("login failure counter uses one atomic D1 upsert to avoid lost concurrent i
 });
 
 test("audit log read API is Admin-only, paginated and excludes credential/session fields", () => {
-  assert.match(source, /async function handleAdminAuditLogs\\(request, env\\)[\\s\\S]*?requireAdmin\\(request, env\\)[\\s\\S]*?LIMIT \\? OFFSET \\?/);
-  assert.match(source, /url\\.pathname === "\\/api\\/admin\\/audit-logs"[\\s\\S]*?handleAdminAuditLogs/);
+  assert.match(source, /async function handleAdminAuditLogs\(request, env\)[\s\S]*?requireAdmin\(request, env\)[\s\S]*?LIMIT \? OFFSET \?/);
+  assert.match(source, /url\.pathname === "\/api\/admin\/audit-logs"[\s\S]*?handleAdminAuditLogs/);
   const handler = source.slice(source.indexOf("async function handleAdminAuditLogs"), source.indexOf("async function handleAdminFees"));
   assert.doesNotMatch(handler, /password_hash|token_hash|csrf_token|CF-Connecting-IP/i);
 });
