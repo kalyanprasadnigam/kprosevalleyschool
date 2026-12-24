@@ -428,6 +428,10 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     });
     const adminDenied = await call("/api/student/profile", { headers: { Cookie: authCookie } });
     expect(adminDenied.status).toBe(403);
+    const studentCannotReadTeacherAssignments = await call("/api/teacher/assignments", { headers: { Cookie: studentCookie } });
+    expect(studentCannotReadTeacherAssignments.status).toBe(403);
+    const studentCannotReadParentChildren = await call("/api/parent/children", { headers: { Cookie: studentCookie } });
+    expect(studentCannotReadParentChildren.status).toBe(403);
 
 
     const duplicate = await call("/api/admin/accounts", {
@@ -856,6 +860,11 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     ]);
     expect(teacherPayload.summary).toMatchObject({ assignedSections: 1 });
 
+    const teacherCannotReadStudentProfile = await call("/api/student/profile", { headers: { Cookie: teacherCookie } });
+    expect(teacherCannotReadStudentProfile.status).toBe(403);
+    const teacherCannotReadParentChildren = await call("/api/parent/children", { headers: { Cookie: teacherCookie } });
+    expect(teacherCannotReadParentChildren.status).toBe(403);
+
     const adminBlocked = await call("/api/teacher/assignments", { headers: { Cookie: authCookie } });
     expect(adminBlocked.status).toBe(403);
 
@@ -989,6 +998,10 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(adminCannotReadParentChildren.status).toBe(403);
     const adminCannotReadParentFees = await call("/api/parent/fees", { headers: { Cookie: authCookie } });
     expect(adminCannotReadParentFees.status).toBe(403);
+    const parentCannotReadTeacherAssignments = await call("/api/teacher/assignments", { headers: { Cookie: parentCookie } });
+    expect(parentCannotReadTeacherAssignments.status).toBe(403);
+    const parentCannotReadStudentProfile = await call("/api/student/profile", { headers: { Cookie: parentCookie } });
+    expect(parentCannotReadStudentProfile.status).toBe(403);
 
 
     const updated = await call("/api/admin/accounts/" + parent.id, {
