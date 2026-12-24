@@ -810,7 +810,7 @@ test("Cashfree parent checkout is parent-scoped, CSRF protected and never trusts
   assert.ok(source.includes('payment_session_id'));
   assert.ok(source.includes('order.order_status !== "PAID"'));
   assert.ok(source.includes('x-webhook-signature'));
-  assert.ok(source.includes('x-webhook-timestamp'));
+  assert.ok(source.includes('x-webhook-timestamp') && source.includes('hmacSha256Base64(env.CASHFREE_SECRET_KEY'));
   assert.ok(source.includes('PAYMENT_SUCCESS_WEBHOOK'));
   assert.ok(source.includes('/api/webhooks/cashfree'));
   assert.ok(source.includes('requireCsrf(request, auth.session)'));
