@@ -440,11 +440,36 @@ async function handleParentFeeCheckout(request, env, chargeId) {
     return json({ error: "There is no outstanding balance for this fee." }, 409);
   }
 
+  const existingPending = await env.DB.prepare(
+    "SELECT id AS paymentId, provider_order_id AS orderId, amount_paise AS amountPaise " +
+    "FROM fee_payments WHERE charge_id = ? AND provider = 'razorpay' AND status = 'created' " +
+    "AND provider_order_id IS NOT NULL ORDER BY created_at DESC LIMIT 1",
+  ).bind(chargeId).first();
+  if (existingPending) {
+    return json({
+      paymentId: existingPending.paymentId, orderId: existingPending.orderId,
+      amountPaise: Number(existingPending.amountPaise), currency: "INR",
+      keyId: env.RAZORPAY_KEY_ID, schoolName: "K.P. Rose Valley School", description: charge.title,
+    }, 200);
+  }
+
   const paymentId = crypto.randomUUID();
-  await env.DB.prepare(
+  const created = await env.DB.prepare(
     "INSERT INTO fee_payments (id, charge_id, provider, amount_paise, status, initiated_by) " +
-    "VALUES (?, ?, 'razorpay', ?, 'created', ?)",
-  ).bind(paymentId, chargeId, amountPaise, auth.session.user_id).run();
+    "SELECT ?, ?, 'razorpay', ?, 'created', ? WHERE NOT EXISTS (" +
+    "SELECT 1 FROM fee_payments WHERE charge_id = ? AND provider = 'razorpay' AND status = 'created')",
+  ).bind(paymentId, chargeId, amountPaise, auth.session.user_id, chargeId).run();
+  if (Number(created.meta?.changes || 0) !== 1) {
+    const pending = await env.DB.prepare(
+      "SELECT id AS paymentId, provider_order_id AS orderId, amount_paise AS amountPaise " +
+      "FROM fee_payments WHERE charge_id = ? AND provider = 'razorpay' AND status = 'created' LIMIT 1",
+    ).bind(chargeId).first();
+    if (pending?.orderId) return json({
+      paymentId: pending.paymentId, orderId: pending.orderId, amountPaise: Number(pending.amountPaise),
+      currency: "INR", keyId: env.RAZORPAY_KEY_ID, schoolName: "K.P. Rose Valley School", description: charge.title,
+    }, 200);
+    return json({ error: "A payment attempt is already being prepared. Please refresh in a moment." }, 409);
+  }
 
   let orderResponse;
   try {
