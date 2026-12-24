@@ -32,19 +32,21 @@ const server = createServer(async (req, res) => {
     page.on("requestfailed", request => console.error("Request failed:", request.url(), request.failure()?.errorText));
     let role = "teacher";
     let signedIn = false;
+    let forcePasswordChange = false;
     await page.route("**/api/**", async route => {
       const request = route.request();
       const pathname = new URL(request.url()).pathname;
       let status = 200, body = {};
       if (pathname === "/api/auth/me") {
         if (!signedIn) { status = 401; body = { error: "Authentication required." }; }
-        else body = { user: { username: "browser-" + role, role, mustChangePassword: false } };
+        else body = { user: { username: "browser-" + role, role, mustChangePassword: forcePasswordChange } };
       } else if (pathname === "/api/auth/login" && request.method() === "POST") {
         signedIn = true;
-        body = { user: { username: "browser-" + role, role, mustChangePassword: false }, csrfToken: "mock-csrf" };
+        body = { user: { username: "browser-" + role, role, mustChangePassword: forcePasswordChange }, csrfToken: "mock-csrf" };
       } else if (pathname === "/api/auth/logout") {
         signedIn = false; body = { success: true };
       } else if (pathname === "/api/auth/change-password") {
+        forcePasswordChange = false;
         body = { success: true };
       } else if (pathname === "/api/teacher/assignments") {
         body = { teacher: { fullName: "Sample Teacher", staffCode: "T-01" }, assignments: [
@@ -110,6 +112,26 @@ const server = createServer(async (req, res) => {
       if (errors.length) throw new Error(selectedRole + " portal browser errors: " + errors.join("; "));
     }
 
+    // Exercise mandatory first-login password change and logout on every role dashboard.
+    for (const selectedRole of ["teacher", "student", "parent"]) {
+      role = selectedRole; signedIn = false; forcePasswordChange = true;
+      await page.goto("http://127.0.0.1:" + address.port + "/school-portal/" + role + ".html");
+      await page.locator("#loginView").waitFor({ state: "visible" });
+      await page.locator("#username").fill("browser-" + role);
+      await page.locator("#password").fill("Temporary-Password-123!");
+      await page.locator("#loginForm button[type=submit]").click();
+      await page.locator("#passwordView").waitFor({ state: "visible" });
+      await page.locator("#currentPassword").fill("Temporary-Password-123!");
+      await page.locator("#newPassword").fill("Updated-Password-123!");
+      await page.locator("#confirmPassword").fill("Updated-Password-123!");
+      await page.locator("#passwordForm button[type=submit]").click();
+      await page.locator("#dashboard").waitFor({ state: "visible" });
+      if (forcePasswordChange) throw new Error(selectedRole + " mandatory password change was not cleared");
+      await page.locator("#logoutBtn").click();
+      await page.locator("#loginView").waitFor({ state: "visible" });
+      if (signedIn) throw new Error(selectedRole + " logout did not clear the mocked session");
+    }
+
     role = "teacher"; signedIn = false;
     await page.goto("http://127.0.0.1:" + address.port + "/school-portal/login.html");
     await page.locator("#username").fill("browser-teacher");
@@ -120,7 +142,7 @@ const server = createServer(async (req, res) => {
     await page.goto("http://127.0.0.1:" + address.port + "/school-portal/teacher.html");
     await page.locator("#loginView").waitFor({ state: "visible" });
     if (errors.length) throw new Error("Role isolation browser errors: " + errors.join("; "));
-    console.log("Role portal browser smoke checks passed: shared Login routing, Teacher, Student, Parent and wrong-role isolation.");
+    console.log("Role portal browser smoke checks passed: shared Login routing, Teacher, Student, Parent, parent receipt, mandatory password change, logout and wrong-role isolation.");
   } catch (error) {
     console.error(error);
     process.exitCode = 1;
