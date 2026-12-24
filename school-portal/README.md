@@ -49,6 +49,7 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - GET /api/teacher/assignments (teacher session required; returns only the signed-in teacher’s active assigned class/sections and active student counts)
 - GET /api/parent/children and GET /api/parent/fees (parent session required; both are scoped to active children linked to the authenticated guardian)
 - POST /api/parent/fees/:chargeId/checkout and POST /api/parent/fees/verify (parent session + same-origin CSRF; Razorpay order creation and server-side payment verification)
+- GET /api/parent/fees/payments/:id/receipt (parent session required; receipt restricted to an active child linked to that guardian)
 - POST /api/webhooks/razorpay (Razorpay HMAC-verified webhook; configure this exact path in the provider dashboard)
 - GET /api/admin/fees/charges (Admin session required; searchable fee register and calculated paid/outstanding balances)
 - POST /api/admin/fees/charges (Admin session + CSRF; create a fee charge for one or more active students or an entire class/section, up to 500 students)
