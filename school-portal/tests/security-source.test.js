@@ -864,3 +864,34 @@ test("Teacher, Student and Parent portal documents have clean title markup", () 
     assert.doesNotMatch(page, /<\/title>>/i, name + " portal must not contain a stray character after its title");
   }
 });
+
+
+test("Cashfree Sandbox configuration cannot select a live provider endpoint", () => {
+  const config = source.match(/async function cashfreeConfig\(env\)[\s\S]*?\n}/)?.[0] || "";
+  assert.ok(config, "Cashfree config helper must exist");
+  assert.match(config, /env\.CASHFREE_MODE !== "sandbox"/);
+  assert.match(config, /https:\/\/sandbox\.cashfree\.com\/pg/);
+  assert.doesNotMatch(config, /https:\/\/api\.cashfree\.com/);
+  assert.match(config, /!env\.CASHFREE_APP_ID \|\| !env\.CASHFREE_SECRET_KEY/);
+});
+
+test("Cashfree verification enforces linked-parent ownership and exact INR amount", () => {
+  const verify = source.match(/async function handleParentFeeVerify\(request, env\)[\s\S]*?\n}\n\nasync function handleCashfreeWebhook/)?.[0] || "";
+  assert.ok(verify, "Cashfree verification handler must exist");
+  assert.match(verify, /JOIN student_guardians sg[\s\S]*?sg\.guardian_id = \?/);
+  assert.match(verify, /order\.order_currency !== "INR"/);
+  assert.match(verify, /order\.order_amount[\s\S]*?pending\.amountPaise/);
+  assert.match(verify, /paid\.payment_amount[\s\S]*?pending\.amountPaise/);
+  assert.match(verify, /status = 'created' AND amount_paise = \?/);
+});
+
+test("Cashfree webhook validates signature metadata, INR currency, amount and pending state", () => {
+  const webhook = source.match(/async function handleCashfreeWebhook\(request, env\)[\s\S]*?\n}\n\nasync function handleParentFeeReceipt/)?.[0] || "";
+  assert.ok(webhook, "Cashfree webhook handler must exist");
+  assert.match(webhook, /!timestamp \|\| !\/\^\\d\{10,16\}\$\/\.test\(timestamp\)/);
+  assert.match(webhook, /constantTimeEqual\(expected, signature\)/);
+  assert.match(webhook, /event\.data\?\.order\?\.order_currency === "INR"/);
+  assert.match(webhook, /orderAmountPaise !== amountPaise/);
+  assert.match(webhook, /amount_paise = \? AND status = 'created'/);
+  assert.match(webhook, /processed_at = \?/);
+});
