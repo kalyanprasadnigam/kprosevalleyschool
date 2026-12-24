@@ -856,3 +856,11 @@ test("Cashfree webhook records success only after a signed provider event", () =
   assert.match(source, /x-webhook-timestamp/);
   assert.doesNotMatch(source, /UPDATE fee_payments SET status = 'failed' WHERE provider = 'cashfree' AND provider_order_id/);
 });
+
+
+test("Teacher, Student and Parent portal documents have clean title markup", () => {
+  for (const [name, page] of [["Teacher", teacherPage], ["Student", studentPage], ["Parent", parentPage]]) {
+    assert.match(page, /<title>[^<]+<\\/title>/i, name + " portal must have a document title");
+    assert.doesNotMatch(page, /<\\/title>>/i, name + " portal must not contain a stray character after its title");
+  }
+});
