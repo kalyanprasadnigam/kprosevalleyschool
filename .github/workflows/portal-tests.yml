@@ -47,3 +47,11 @@ jobs:
         run: node tests/admin-browser-check.cjs
       - name: Run shared Login and role portal browser checks
         run: node tests/role-browser-check.cjs
+      - name: Upload Admin visual regression screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: admin-portal-visual-regression
+          path: school-portal/test-artifacts/admin/
+          if-no-files-found: warn
+          retention-days: 14
