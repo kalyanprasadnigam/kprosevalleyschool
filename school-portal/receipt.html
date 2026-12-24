@@ -15,7 +15,7 @@
 <div class="actions"><a class="back" href="admin.html">← Back to Admin</a><button id="printReceipt" class="print" type="button" disabled>Print receipt</button></div>
 <main id="receiptCard" class="receipt hidden">
   <header class="brand"><img src="../logo.png" alt="K.P. Rose Valley School logo"><div><h1>K.P. Rose Valley School</h1><p>Official fee payment receipt</p></div></header>
-  <div class="heading"><div><h2>Payment Receipt</h2><p>Thank you. This receipt confirms a payment recorded by the school office.</p></div><div id="receiptNumber" class="receipt-number">Receipt —</div></div>
+  <div class="heading"><div><h2>Payment Receipt</h2><p>Thank you. This receipt confirms a payment verified and recorded in the school fee register.</p></div><div id="receiptNumber" class="receipt-number">Receipt —</div></div>
   <section class="grid" aria-label="Payment and student details">
     <div class="field"><span>Student name</span><strong id="studentName">—</strong></div>
     <div class="field"><span>Admission number</span><strong id="admissionNumber">—</strong></div>
@@ -26,7 +26,7 @@
     <div class="field"><span>Academic year</span><strong id="academicYear">—</strong></div>
     <div class="field"><span>Period / reference</span><strong id="periodLabel">—</strong></div>
     <div class="field"><span>Total charge</span><strong id="chargeAmount">—</strong></div>
-    <div class="field"><span>Payment mode</span><strong>Manual / School office</strong></div>
+    <div class="field"><span>Payment mode</span><strong id="paymentMode">—</strong></div><div class="field"><span>Payment reference</span><strong id="paymentReference">—</strong></div>
   </section>
   <div class="amount"><span>AMOUNT RECEIVED</span><strong id="amountReceived">—</strong></div>
   <p class="note">This receipt was generated from the school's fee register. Please keep it for your records. For any correction, contact the school office.</p>
@@ -51,6 +51,7 @@
   put("paymentDate",r.issuedAt?new Date(r.issuedAt).toLocaleString("en-IN"):"—");
   put("feeTitle",r.feeTitle);put("feeType",r.feeTypeLabel);put("academicYear",r.academicYear);
   put("periodLabel",r.periodLabel);put("chargeAmount",money(r.chargeAmountPaise));put("amountReceived",money(r.amountPaise));
+  put("paymentMode",r.paymentProvider==="razorpay"?"Online · Razorpay":"Manual / School office");put("paymentReference",r.providerPaymentId||r.paymentId);
   $("receiptCard").classList.remove("hidden");$("printReceipt").disabled=false;
  }
  $("printReceipt").addEventListener("click",()=>window.print());
