@@ -8,6 +8,7 @@ const adminPage = await readFile(new URL("../admin.html", import.meta.url), "utf
 const teacherPage = await readFile(new URL("../teacher.html", import.meta.url), "utf8");
 const studentPage = await readFile(new URL("../student.html", import.meta.url), "utf8");
 const parentPage = await readFile(new URL("../parent.html", import.meta.url), "utf8");
+const receiptPage = await readFile(new URL("../receipt.html", import.meta.url), "utf8");
 const teacherScript = teacherPage.slice(teacherPage.indexOf("<script>") + 8, teacherPage.indexOf("</script>"));
 
 test("Admin dashboard rejects non-Admin credentials before showing its workspace", () => {
