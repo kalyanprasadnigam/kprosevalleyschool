@@ -74,6 +74,12 @@ async function mockApi(page, admin = true) {
     await page.screenshot({ path: path.join(artifactDir, "admin-login-desktop.png"), fullPage: true });
     await page.evaluate(() => { document.querySelector("#loginPanel").classList.add("hidden"); document.querySelector("#passwordPanel").classList.remove("hidden"); });
     await page.screenshot({ path: path.join(artifactDir, "admin-password-change-desktop.png"), fullPage: true });
+    await page.locator("#passwordPanel .password-control button").first().click();
+    if (await page.locator("#currentPassword").getAttribute("type") !== "text") throw new Error("Forced password-change current-password visibility toggle failed");
+    await page.locator("#passwordPanel .password-control button").first().click();
+    await page.locator("#passwordPanel .password-control button").nth(1).click();
+    if (await page.locator("#newPassword").getAttribute("type") !== "text") throw new Error("Forced password-change new-password visibility toggle failed");
+    await page.locator("#passwordPanel .password-control button").nth(1).click();
     await page.evaluate(() => document.querySelector("#passwordPanel").classList.add("hidden"));
     try { await page.locator("#dashboard").waitFor({ state: "visible", timeout: 12000 }); } catch (error) { console.error("Admin page errors:", failures); console.error("Login message:", await page.locator("#loginMsg").textContent().catch(() => "unavailable")); throw error; }
     await page.getByText("Sample Student").waitFor();
