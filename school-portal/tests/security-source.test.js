@@ -886,7 +886,7 @@ test("Cashfree verification enforces linked-parent ownership and exact INR amoun
 });
 
 test("Cashfree webhook validates signature metadata, INR currency, amount and pending state", () => {
-  const webhook = source.match(/async function handleCashfreeWebhook\(request, env\)[\s\S]*?\n}\n\nasync function handleParentFeeReceipt/)?.[0] || "";
+  const webhook = source.match(/async function handleCashfreeWebhook\(request, env\)[\s\S]*?(?=\nasync function handleParentFeeReceipt)/)?.[0] || "";
   assert.ok(webhook, "Cashfree webhook handler must exist");
   assert.match(webhook, /!timestamp \|\| !\/\^\\d\{10,16\}\$\/\.test\(timestamp\)/);
   assert.match(webhook, /constantTimeEqual\(expected, signature\)/);
