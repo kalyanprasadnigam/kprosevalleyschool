@@ -180,7 +180,8 @@ Working branch: `website-premium-upgrade`
 - [x] Add `school-portal/BACKUP_AND_RECOVERY.md` with approval-gated D1 export, checksum, isolated restore-drill and recovery steps. No production export or restore drill has been run.
 - [x] Make D1 login-failure counting atomic under concurrent requests; sequential and concurrent lockout tests passed in run `51389071987`.
 - [x] Existing source regression, Worker + local D1 integration tests, mocked Admin browser checks, shared Login/role portal browser checks, new audit API tests, and added 768/390/360px plus reduced-motion role-browser assertions passed in run `51484739062`.
-- [x] Add a read-only Admin dashboard Audit Log viewer with action/entity filters, safe escaped metadata rendering, pagination, loading/error states and refresh (source regression and CI verified in run `51484739062`).\n- [ ] Agree a school-approved audit-log retention policy; no automatic deletion is enabled.
+- [x] Build a read-only Admin dashboard Audit Log viewer with action/entity filters for recorded event types, safe escaped metadata rendering, pagination, loading/error states and refresh.
+- [ ] Verify the new Audit Log viewer and pagination in the mocked Admin browser suite; the updated browser and source regression checks are queued in GitHub Actions.\n- [ ] Agree a school-approved audit-log retention policy; no automatic deletion is enabled.
 - [ ] Cross-device, accessibility, and performance review on actual devices.
 
 ## Phase 7 — Preview & Final Verification
