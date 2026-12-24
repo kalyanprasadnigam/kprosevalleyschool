@@ -495,7 +495,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       method: "POST",
       headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
       body: {
-        admissionNumber: "KPRV-TEST-002",
+        admissionNumber: "KPRV-STUDENT-ISOLATION-002",
         fullName: "Second Isolation Student",
         classSectionId: section.id,
         admissionDate: "2026-12-22",
@@ -540,7 +540,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const payload = await profile.json();
     expect(payload.student).toMatchObject({
       fullName: "Second Isolation Student",
-      admissionNumber: "KPRV-TEST-002",
+      admissionNumber: "KPRV-STUDENT-ISOLATION-002",
       className: "Class 7",
       sectionName: "A",
     });
