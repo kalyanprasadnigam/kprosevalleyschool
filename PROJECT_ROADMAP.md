@@ -151,7 +151,7 @@ Working branch: `website-premium-upgrade`
 
 
 ## Phase 5 — Fees Management
-**Status: In progress — Admin fee register and parent read-only fee overview implemented; end-to-end verification remains**
+**Status: In progress — Admin fee register and Razorpay checkout scaffold implemented; authorized Test Mode verification and school approvals remain**
 - [x] Use the existing fee type schema for regular/monthly, registration, trip and manual extra charges.
 - [x] Add Admin fee register API with class/year/status/search filters and paid/outstanding balance calculation.
 - [x] Add class/section-wide bulk charge creation for up to 500 active students, with amount/date validation and audit logging.
@@ -168,7 +168,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add an Admin-only receipt lookup API, payment-to-receipt link and printable school-branded fee receipt page.
 - [x] Add Admin-only per-charge payment history with receipt links and scoped history lookup.
 - [ ] Verify payment history dialog at desktop/tablet/mobile widths.
-- [ ] Research payment provider costs and settlement requirements before any online payment integration.
+- [x] Select Razorpay Standard Checkout as the initial provider integration target and verify the official order → checkout → server signature → captured-status/webhook flow; school account/fee approval remains required.\n- [x] Add Parent Pay now UI, server-calculated outstanding-balance order creation, parent/guardian ownership checks, same-origin CSRF, server-side HMAC verification plus provider-side captured/amount/order validation, payment audit record, signed webhook handling and event-ID deduplication.\n- [x] Add development migration indexes and document required Worker secrets/webhook setup; no credentials are stored in the repository.\n- [ ] Run Razorpay Test Mode end-to-end with school-authorized Test Mode keys; verify successful, failed, dismissed, duplicate webhook and interrupted-payment paths. (Blocked until authorized Test Mode credentials are supplied.)\n- [ ] Verify online payment receipt and history in Admin/Parent browser views; current printable receipt endpoint is Admin-only and manual-payment-specific.\n- [ ] Add Admin refund initiation/status workflow and verify provider refund webhooks.\n- [ ] Research and approve actual gateway fees, taxes, settlement schedule and final parent-facing fee treatment with the school before Live Mode.
 
 
 ## Phase 6 — Security, Reliability & Quality
