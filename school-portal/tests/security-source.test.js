@@ -764,10 +764,13 @@ test("Admin fee payment history is role-protected and scoped to one charge", () 
 test("Printable fee receipt page reads only the Admin-authorized receipt endpoint", () => {
   assert.match(source, /async function handleAdminFeeReceipt\(request, env, paymentId\)[\s\S]*?requireAdmin\(request, env\)/);
   assert.match(source, /feeReceiptPath[\s\S]*?handleAdminFeeReceipt/);
-  assert.ok(source.includes("p.provider = 'manual'"));
+  assert.ok(source.includes("p.provider AS paymentProvider"));
+  assert.ok(source.includes("WHERE p.id = ? AND p.status = 'success' LIMIT 1"));
   assert.ok(source.includes("receiptNumber"));
   assert.ok(adminPage.includes('id="feeReceiptLink"'));
   assert.ok(adminPage.includes('receipt.html?id='));
+  assert.ok(receiptPage.includes('id="paymentMode"'));
+  assert.ok(receiptPage.includes('r.paymentProvider==="razorpay"'));
 });
 
 test("Admin profile username change requires re-authentication and is audit logged", () => {
