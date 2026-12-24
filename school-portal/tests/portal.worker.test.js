@@ -855,6 +855,32 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     });
     expect(invalidTeacher.status).toBe(400);
 
+    const secondSectionResponse = await call("/api/admin/class-sections", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { className: "Class 8", sectionName: "B", academicYear: "2026-2027" },
+    });
+    expect(secondSectionResponse.status).toBe(201);
+    const secondSection = (await secondSectionResponse.json()).classSection;
+    const secondTeacherResponse = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { role: "teacher", username: "assignment-teacher-second", fullName: "Second Assignment Teacher", staffCode: "T-ASSIGN-002" },
+    });
+    expect(secondTeacherResponse.status).toBe(201);
+    const secondTeacherAccount = (await secondTeacherResponse.json()).account;
+    const secondTeacherProfile = await env.DB.prepare(
+      "SELECT id FROM teacher_profiles WHERE user_id = ?",
+    ).bind(secondTeacherAccount.id).first();
+    expect(secondTeacherProfile).not.toBeNull();
+    const secondAssignmentResponse = await call("/api/admin/teacher-assignments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { teacherId: secondTeacherProfile.id, classSectionId: secondSection.id },
+    });
+    expect(secondAssignmentResponse.status).toBe(201);
+    const secondAssignment = (await secondAssignmentResponse.json()).assignment;
+
     const created = await call("/api/admin/teacher-assignments", {
       method: "POST",
       headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
@@ -897,6 +923,16 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       expect.objectContaining({ classSectionId: section.id, className: "Class 7", sectionName: "A", academicYear: "2026-2027" }),
     ]);
     expect(teacherPayload.summary).toMatchObject({ assignedSections: 1 });
+    expect(teacherPayload.assignments).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ classSectionId: secondSection.id })]),
+    );
+    const otherTeacherAssignment = await env.DB.prepare(
+      "SELECT teacher_id, class_section_id FROM teacher_class_sections WHERE id = ?",
+    ).bind(secondAssignment.id).first();
+    expect(otherTeacherAssignment).toMatchObject({
+      teacher_id: secondTeacherProfile.id,
+      class_section_id: secondSection.id,
+    });
 
     const teacherCannotReadStudentProfile = await call("/api/student/profile", { headers: { Cookie: teacherCookie } });
     expect(teacherCannotReadStudentProfile.status).toBe(403);
