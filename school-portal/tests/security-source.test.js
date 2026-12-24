@@ -795,3 +795,20 @@ test("Admin Audit Log viewer uses the protected paginated API and safely renders
   assert.match(script, /auditOffset\+=50/);
   assert.match(source, /async function handleAdminAuditLogs\(request, env\)[\s\S]*?requireAdmin\(request, env\)/);
 });
+
+
+test("Razorpay parent checkout is parent-scoped, CSRF protected and never trusts browser success alone", () => {
+  assert.match(source, /async function handleParentFeeCheckout\(request, env, chargeId\)[\s\S]*?requireParent\(request, env\)[\s\S]*?requireCsrf\(request, auth\.session\)[\s\S]*?student_guardians sg[\s\S]*?api\.razorpay\.com\/v1\/orders/);
+  assert.match(source, /async function handleParentFeeVerify\(request, env\)[\s\S]*?hmacSha256Hex\(env\.RAZORPAY_KEY_SECRET[\s\S]*?api\.razorpay\.com\/v1\/payments\/[\s\S]*?providerPayment\.status !== "captured"/);
+  assert.match(source, /async function handleRazorpayWebhook\(request, env\)[\s\S]*?X-Razorpay-Signature[\s\S]*?payment_webhook_events[\s\S]*?payment\.captured/);
+  assert.match(source, /url\.pathname === "\/api\/webhooks\/razorpay"/);
+  assert.match(source, /parentCheckoutPath[\s\S]*?handleParentFeeCheckout/);
+});
+
+test("Parent fee table offers Pay now only for an outstanding non-waived balance", () => {
+  assert.match(parentPage, /<th>Action<\/th>/);
+  assert.match(parentPage, /async function payFee\(fee, button\)/);
+  assert.match(parentPage, /fee\.balancePaise>0&&fee\.status!=="waived"/);
+  assert.match(parentPage, /razorpay_payment_id/);
+  assert.match(parentPage, /If money was debited, do not pay again/);
+});
