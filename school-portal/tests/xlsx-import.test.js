@@ -37,3 +37,21 @@ test("rejects invalid shared string indexes without crashing", () => {
   const bytes = workbook('<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>99</v></c></row></sheetData></worksheet>', '<sst><si><t>Only one</t></si></sst>');
   assert.deepEqual(parseStudentXlsx(bytes), []);
 });
+
+test("caps imports at 500 non-empty student rows", () => {
+  const rows = Array.from({ length: 501 }, (_, index) =>
+    `<row r="${index + 1}"><c r="A${index + 1}" t="inlineStr"><is><t>ADM-${index + 1}</t></is></c></row>`,
+  ).join("");
+  const bytes = workbook(`<worksheet><sheetData>${rows}</sheetData></worksheet>`);
+  assert.throws(() => parseStudentXlsx(bytes), /maximum of 500 non-empty rows/i);
+});
+
+test("ignores columns beyond the supported 64-column import range", () => {
+  const bytes = workbook(
+    '<worksheet><sheetData><row r="1"><c r="BM1" t="inlineStr"><is><t>Ignored</t></is></c><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c></row></sheetData></worksheet>',
+  );
+  const parsed = parseStudentXlsx(bytes);
+  assert.equal(parsed.length, 1);
+  assert.equal(parsed[0].cells[0], "Admission No");
+  assert.equal(parsed[0].cells[64], undefined);
+});
