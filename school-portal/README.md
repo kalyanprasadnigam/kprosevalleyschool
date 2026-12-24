@@ -68,7 +68,7 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 - Login failures are tracked in D1 with an atomic upsert to avoid lost increments during concurrent attempts. Five failures in a rolling 15-minute window trigger a 15-minute lockout.
 - The Admin-only `GET /api/admin/audit-logs` endpoint returns a bounded, paginated event list. It does not expose password hashes, session tokens or CSRF tokens.
 - See [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md) for the approval-gated D1 backup and isolated restore-drill runbook. No production backup or restore has been performed.
-- The Admin audit endpoint, concurrent lockout path, source regression checks, Worker + local D1 integration tests, and responsive/reduced-motion browser checks passed GitHub Actions run `51484739062`.
+- The Admin audit endpoint, concurrent lockout path, source regression checks, Worker + local D1 integration tests, responsive/reduced-motion browser checks, and the Admin Audit Log viewer/pagination mocked browser checks passed in runs `51484739062` and `51487898571`.
 
 ## Important next steps
 
