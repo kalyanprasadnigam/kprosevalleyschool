@@ -889,6 +889,8 @@ test("Cashfree webhook validates signature metadata, INR currency, amount and pe
   const webhook = source.match(/async function handleCashfreeWebhook\(request, env\)[\s\S]*?(?=\nasync function handleParentFeeReceipt)/)?.[0] || "";
   assert.ok(webhook, "Cashfree webhook handler must exist");
   assert.match(webhook, /!timestamp \|\| !\/\^\\d\{10,16\}\$\/\.test\(timestamp\)/);
+  assert.match(webhook, /request\.headers\.get\("x-webhook-version"\)/);
+  assert.match(webhook, /test\(webhookVersion\)/);
   assert.match(webhook, /constantTimeEqual\(expected, signature\)/);
   assert.match(webhook, /event\.data\?\.order\?\.order_currency === "INR"/);
   assert.match(webhook, /orderAmountPaise !== amountPaise/);
