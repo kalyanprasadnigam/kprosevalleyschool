@@ -257,7 +257,7 @@ async function mockApi(page, admin = true) {
     }));
     if (!motionMedia.fine || motionMedia.reduced) throw new Error("Motion test environment did not enable fine-pointer, full-motion mode: " + JSON.stringify(motionMedia));
     const magnetic = await nonAdmin.evaluate(() => {
-      const button = document.querySelector("#loginForm button[type=submit]");
+      const button = document.querySelector("#loginForm button");
       if (!button) return "";
       const rect = button.getBoundingClientRect();
       button.dispatchEvent(new PointerEvent("pointermove", {
@@ -266,7 +266,7 @@ async function mockApi(page, admin = true) {
       }));
       return button.style.getPropertyValue("--mag-x");
     });
-    const rippleLocator = nonAdmin.locator("#loginForm button[type=submit]");
+    const rippleLocator = nonAdmin.locator("#loginForm button");
     await rippleLocator.click();
     const ripple = await rippleLocator.evaluate(node => node.classList.contains("kprv-ripple"));
     if (!magnetic) throw new Error("Magnetic pointer response did not set its offset on a fine-pointer device");
