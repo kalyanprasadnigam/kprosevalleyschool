@@ -238,7 +238,7 @@ async function mockApi(page, admin = true) {
     if (mobileWorkspace.columns !== 1 || mobileWorkspace.tabsDisplay !== "grid" || mobileWorkspace.tabsColumns !== 2) throw new Error("Mobile Admin workspace did not switch to the compact two-column tab navigation");
     if (failures.length) throw new Error("Browser page errors: " + failures.join("; "));
 
-    const nonAdmin = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    const nonAdmin = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     await mockApi(nonAdmin, false);
     await nonAdmin.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
     await nonAdmin.locator("#loginPanel").waitFor({ state: "visible" });
