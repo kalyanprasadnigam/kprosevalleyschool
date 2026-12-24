@@ -55,7 +55,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add source regression coverage for public navigation keyboard/focus behavior, link-selection close, Escape dismissal, outside-pointer dismissal, tablet-breakpoint reset, and synchronized ARIA/visual state; CI passed in run `51120623502`.
 
 ## Phase 2 — Admin Dashboard & Account Management
-**Visual upgrade track: In progress — first motion layer browser-verified; full screen-by-screen premium redesign remains pending.**
+**Visual upgrade track: In progress — premium UI and current Admin browser suite verified; real-device review remains pending.**
 - [x] Create a cohesive KPRV blue/indigo + aqua premium design system for the Admin portal while preserving the approved school logo and identity (shared tokens, glass surfaces, responsive workspace styling).
 - [x] **Student Register visual pass — all 10 items complete:** page-level summary metrics; student initial avatars; styled admission-number tokens; class/section chips; clear Active/Archived status pills; dedicated Edit action; redesigned search/filter toolbar; live active-filter summary; shimmer loading rows; empty/error states plus polished Add/Edit dialog.
 - [x] Verify Student Register on desktop and mobile, including active/archived metrics, filter changes, dialog open/close, no horizontal page overflow, and existing API/security behavior. GitHub Actions run `51229745453` passed source regression, Worker + local D1 integration, and mocked Chromium browser checks.
@@ -67,8 +67,8 @@ Working branch: `website-premium-upgrade`
 - [x] Apply the premium Admin workspace shell and consistent responsive visual system to navigation, cards, data tables, filters, dialogs, and existing empty/loading/error states across all seven Admin tabs.
 - [x] Curate lightweight usability motion: aurora ambience, glass/spotlight surfaces, subtle 3D card tilt, fine-pointer magnetic actions, spring press, tap ripple, shimmer/loading states, and dialog/tab transitions.
 - [x] Respect prefers-reduced-motion, keyboard/focus behavior, touch layouts, and progressive enhancement; no simulated hardware haptics or heavy animation runtime added.
-- [x] Add Chromium browser regression coverage and CI screenshot artifacts for Admin Login, forced password change, all seven tabs, class/student/fee dialogs, logout, desktop/tablet/mobile layouts, and reduced-motion mode. Final run verification is pending.
-- [ ] Only after Admin visual verification, carry the shared design system into Teacher, Student, and Parent portals in Phase 3.
+- [x] Add Chromium browser regression coverage and CI screenshot artifacts for Admin Login, forced password change, all seven tabs, class/student/fee dialogs, logout, desktop/tablet/mobile layouts, and reduced-motion mode. Latest full Admin browser suite passed in run `51498853849`; visual artifact `admin-portal-visual-regression` uploaded.
+- [x] Carry the shared design system into Teacher, Student, and Parent portals in Phase 3; their current browser suite passed in run `51498853849`.
 - [x] Review particle dissolve/sand crumble, liquid/gooey morph, shockwave and text-flip effects; defer them because they add decorative weight without improving school administration workflows.
 - [x] Implement and verify the first Admin motion layer in `school-portal/admin.html`: animated school-logo sign-in, aurora ambience, spotlight/3D cards, magnetic pointer response, tap ripple, animated tabs/dialogs, and reduced-motion rules. Source regression, Worker + local D1 integration, and mocked Chromium browser checks passed in GitHub Actions run `51228207757` (commit `85d38b0`). Authentication/API flows were left intact; this is the first visual layer, not the complete Admin redesign.
 - [x] Redesign the Admin workspace shell with a premium two-column desktop layout, icon-led vertical sidebar, highlighted active navigation, elevated welcome header, refined content panels and responsive two-column mobile tab navigation. Source regression, Worker + local D1 integration and mocked Chromium responsive-layout checks passed in GitHub Actions run `51228922066` (commit `27a9cbaf`).
@@ -97,7 +97,7 @@ Working branch: `website-premium-upgrade`
 - [x] Assert password-reset events are written to the Admin audit log (Worker integration CI passed on commit `f83848c`).
 - [ ] Complete real-device responsive and security review of Admin Dashboard.
 - [x] Add and pass a mocked Playwright Admin browser smoke suite for session restore, dashboard data, keyboard tabs, mobile overflow, and non-admin UI gating (GitHub Actions run 51225491232 passed).
-- [x] Extend Admin browser coverage for student add/edit dialogs, class edit dialog, logout, password visibility controls, and visual screenshot capture; latest CI verification pending.
+- [x] Extend Admin browser coverage for student add/edit dialogs, class edit dialog, logout, password visibility controls, and visual screenshot capture; latest CI verification passed in run `51498853849`.
 - [x] Run strengthened Worker tests for anonymous access rejection, CSRF enforcement, inactive-teacher assignment rejection, and deactivation audit logging (GitHub Actions passed on commit `686ab22`).
 - [x] Prevent duplicate teacher assignment create/remove requests in the Admin UI; regression check added (GitHub Actions passed).
 - [x] Add static regression checks for Admin responsive breakpoints, reduced-motion/focus styles, dynamic output escaping, same-origin credentials, and CSRF write headers (GitHub Actions passed).
@@ -118,7 +118,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add the responsive Profile Settings tab and mocked Chromium coverage for loading and saving the Admin username (GitHub Actions run `51381160872`).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
-**Status: In progress — all four role entry points and first dashboard versions are implemented; browser-level verification remains**
+**Status: In progress — all four role entry points and dashboards implemented; mocked browser and responsive checks passed; deeper accessibility/security review remains**
 - [x] Add a teacher-only API for the authenticated teacher profile, active assigned class/sections, academic year, and active student counts; enforce role, active profile, and forced-password-change restrictions.
 - [x] Add Worker + local D1 integration coverage for first-login password-change gating, assigned-class data isolation, and Admin denial.
 - [x] Build the responsive Teacher sign-in and assigned-classes dashboard with session restore, forced password change, refresh, and logout.
@@ -130,8 +130,8 @@ Working branch: `website-premium-upgrade`
 - [x] Add Worker + local D1 integration coverage for parent first-login password-change gate, linked-child scope, expected child details, and cross-role denial.
 - [x] Add a shared role-aware Login page for Admin, Teacher, Student, and Parent; restore valid sessions and route each role to its matching dashboard.
 - [x] Point all five public website Login links to the shared role-aware sign-in.
-- [x] Verify shared Login routing and all four role dashboards in mocked Chromium at desktop width, including Teacher assignments, Student profile, Parent linked children/fees, and wrong-role isolation (run `51381160872`).
-- [x] Verify mandatory password-change and logout flows in browser tests for Teacher, Student and Parent; CI verification pending for the latest expanded run. Admin flow remains covered by the Admin-specific login/password-change checks.
+- [x] Verify shared Login routing and all four role dashboards in mocked Chromium, including Teacher assignments, Student profile, Parent linked children/fees, and wrong-role isolation (run `51381160872`; expanded final run `51498853849` passed).
+- [x] Verify mandatory password-change and logout flows in browser tests for Teacher, Student and Parent; latest expanded CI run `51498853849` passed. Admin flow is covered by the Admin-specific login/password-change checks.
 - [x] Check Teacher, Student and Parent dashboards for horizontal overflow at desktop, tablet (768px), mobile (390px) and narrow mobile (360px), and confirm reduced-motion preference propagation in Chromium; run `51388613130` passed.
 - [ ] Complete detailed accessibility, reduced-motion behavior, keyboard navigation and touch-device review across Teacher, Student and Parent portals.
 - [ ] Complete the wider cross-role permissions review for every portal API.
@@ -196,10 +196,10 @@ Working branch: `website-premium-upgrade`
 - [ ] Cross-device, accessibility, and performance review on actual devices.
 
 ## Phase 7 — Preview & Final Verification
-**Status: Blocked on shareable hosted preview URL**
-- [ ] Confirm exact working preview URL (no active Codespaces port-forward URL verified; Vercel build-rate-limit status prevents its preview; no deployment made).
-- [ ] Test all public pages and portal workflows end-to-end.
-- [ ] Final review of responsive behavior, links, forms, and role permissions.
+**Status: Automated browser verification passed; hosted preview URL remains blocked**
+- [ ] Confirm exact working preview URL (no active Codespaces port-forward URL verified; Vercel build-rate-limit status prevents its preview; Cloudflare deployment access is not available in this workflow. No deployment made).
+- [x] Test all five public pages in Chromium at desktop/tablet/mobile/narrow-mobile sizes (20/20 page-viewport checks passed in run `51120415509`); test Admin plus shared Login and Teacher/Student/Parent portal flows in mocked Chromium (run `51498853849`). Real hosted end-to-end testing remains pending.
+- [x] Automated responsive checks passed for public pages and role portals at 1440/768/390/360px; role-browser checks include wrong-role isolation. [ ] Physical-device review and deeper accessibility/security review remain pending.
 - [ ] Prepare release checklist and report unresolved issues.
 
 ## Phase 8 — Production Launch
