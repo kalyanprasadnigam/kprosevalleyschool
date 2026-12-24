@@ -50,7 +50,7 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - GET /api/parent/children and GET /api/parent/fees (parent session required; both are scoped to active children linked to the authenticated guardian)
 - POST /api/parent/fees/:chargeId/checkout and POST /api/parent/fees/verify (parent session + same-origin CSRF; Cashfree order creation and server-side payment verification)
 - GET /api/parent/fees/payments/:id/receipt (parent session required; receipt restricted to an active child linked to that guardian)
-- POST /api/webhooks/Cashfree (Cashfree HMAC-verified webhook; configure this exact path in the provider dashboard)
+- POST /api/webhooks/cashfree (Cashfree HMAC-verified webhook; configure this exact path in the provider dashboard)
 - GET /api/admin/fees/charges (Admin session required; searchable fee register and calculated paid/outstanding balances)
 - POST /api/admin/fees/charges (Admin session + CSRF; create a fee charge for one or more active students or an entire class/section, up to 500 students)
 - POST /api/admin/fees/charges/:id/payments (Admin session + CSRF; record a manual payment against the outstanding balance and issue a unique receipt number)
@@ -83,7 +83,7 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 - Run an approved D1 backup export and restore drill only after a production database exists and the school owner approves it; follow [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md).
 - Add optional student login creation after a successful Admin-only .xlsx import, with one-time credential handoff and per-row reporting.
 - Define academic results/report and student document-generation requirements before implementation.
-- Research payment provider fees, settlement timing and refund workflow before any online payment integration; no gateway is currently connected.
+- Run Cashfree Sandbox end-to-end tests with school-authorized test credentials; verify success, failure, dismissal, retry, duplicate webhook and receipt flows. Review provider fees, settlement timing and refund workflow before school approval.
 - Verify the site-wide Search overlay and cross-page results; confirm a shareable preview URL without deploying to production.
 - Complete the final release checklist and obtain explicit approval before any production setup or deployment.
 
@@ -96,23 +96,18 @@ The page calls the API at the same origin under `/api`. Before publishing the fr
 The dashboard has not yet been connected to a deployed Worker or a live D1 database. Use only a temporary local database and test accounts until the automated tests and security review are complete.
 
 
-## Online fee payments — Cashfree integration
+## Online fee payments — Cashfree Sandbox
 
-The Parent Fee Overview now contains a **Pay now** action for a non-waived outstanding balance. The Worker creates one Cashfree order per attempt using the server-calculated outstanding amount in INR paise. The browser receives only the public Key ID and order details; the Key Secret is never sent to the browser. The server verifies the Checkout HMAC signature, fetches the payment from Cashfree, and records it only when the provider reports the exact amount/order as `captured`. The signed webhook endpoint handles `payment.captured` and `payment.failed` events and deduplicates deliveries by event ID.
+The Parent Fee Overview includes a **Pay now** action for a non-waived outstanding balance. The Worker calculates the remaining balance from D1, creates the Cashfree order server-side, and sends only the payment session ID to the browser. The Parent page opens Cashfree Hosted Checkout in a modal. Payment is not marked successful from a browser callback alone: the Worker checks the order and payment status with Cashfree, and the webhook verifies the HMAC signature over the exact timestamp plus raw request body before recording a successful payment and receipt.
 
-Configure these Worker secrets/variables only after the school has created and authorized its own Cashfree account:
-- `CASHFREE_MODE=test` — required guard; the current integration deliberately refuses Live Mode.
-- `CASHFREE_KEY_ID` — Test Mode Key ID for initial testing.
-- `CASHFREE_KEY_SECRET` — Test Mode Key Secret; secret only, never commit.
-- `CASHFREE_SECRET_KEY` (same Cashfree PG secret key is used to verify webhook signatures) — webhook signing secret configured for the Worker webhook URL.
+The integration is deliberately restricted to Cashfree Sandbox. Configure these Worker secrets/variables only after the school has created and authorized its own Cashfree account:
 
-Webhook URL: `https://<approved-worker-host>/api/webhooks/Cashfree`. Subscribe to `payment.captured` and `payment.failed`. The Worker deliberately accepts only `CASHFREE_MODE=test`; it will not call Cashfree unless that value is set. Keep Test Mode credentials until the school approves go-live. This code does not create a Cashfree account, complete KYC, enable Live Mode, perform a live transaction, or configure refunds. Apply migration `0003_Cashfree_payment_indexes.sql` to the development D1 before testing. Do not apply remote migrations or deploy without explicit school-owner approval.
+- `CASHFREE_MODE=sandbox`
+- `CASHFREE_APP_ID` — Sandbox App ID.
+- `CASHFREE_SECRET_KEY` — Sandbox PG Secret Key. This same PG secret key is used for webhook signature verification; never put it in browser code, Git, or chat.
 
+Configure the webhook URL as `https://<approved-worker-host>/api/webhooks/cashfree` and subscribe to the Cashfree payment-success event. The Parent profile must have a valid mobile number. The code does not create a Cashfree account, complete KYC, configure the merchant dashboard, enable Live Mode, perform live transactions, or process refunds. No credentials are stored in this repository.
 
-Parent receipts are available through a separate parent-authorized endpoint. Receipt page selects the Admin or Parent endpoint based on the authenticated session; the Worker rechecks linked-child ownership before returning any receipt data. Webhook event IDs are considered duplicates only after `processed_at` is set, allowing Cashfree retries to recover from transient processing failures.
+Parent receipts are available through a separate parent-authorized endpoint. The Worker checks that the receipt belongs to an active child linked to the authenticated guardian. The Admin receipt endpoint remains Admin-only. Webhook deliveries can be retried safely: an event is considered a duplicate only after successful processing.
 
-A single failed Cashfree payment attempt does not close its order; parents may retry another attempt against the same order. If the outstanding fee balance changes while an order remains open (for example, an office-recorded payment), checkout refuses to reuse that stale amount and asks the parent to contact the school office.
-
-## Cashfree online fee payments
-
-The Parent Portal uses Cashfree Hosted Checkout in **Sandbox mode only**. Worker secrets required for development are `CASHFREE_MODE=sandbox`, `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, and `CASHFREE_WEBHOOK_SECRET`. Whitelist the hosted website domain in Cashfree, then configure the webhook endpoint as `/api/webhooks/cashfree` and subscribe to payment-success events. Cashfree signs webhook messages with the PG secret key; the Worker verifies the timestamp plus exact raw body. The Worker creates orders server-side, verifies the order and successful payment server-side, verifies webhook signatures over the exact raw request body, and records a receipt only after provider confirmation. Parent mobile number must be present in the guardian profile. Production mode is intentionally not enabled.
+A pending Cashfree order may be reused for the same outstanding amount. If the balance changes while an order is open, checkout refuses to reuse the stale amount. Do not apply remote migrations, add credentials, configure a live webhook, or deploy without explicit school-owner approval. Run the local migration chain with `npm run db:migrate:local` before local testing.
