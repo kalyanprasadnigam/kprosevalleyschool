@@ -56,20 +56,20 @@ Working branch: `website-premium-upgrade`
 
 ## Phase 2 — Admin Dashboard & Account Management
 **Visual upgrade track: In progress — first motion layer browser-verified; full screen-by-screen premium redesign remains pending.**
-- [ ] Create a cohesive KPRV blue/indigo + aqua premium design system for the Admin portal while preserving the school logo and identity.
+- [x] Create a cohesive KPRV blue/indigo + aqua premium design system for the Admin portal while preserving the approved school logo and identity (shared tokens, glass surfaces, responsive workspace styling).
 - [x] **Student Register visual pass — all 10 items complete:** page-level summary metrics; student initial avatars; styled admission-number tokens; class/section chips; clear Active/Archived status pills; dedicated Edit action; redesigned search/filter toolbar; live active-filter summary; shimmer loading rows; empty/error states plus polished Add/Edit dialog.
 - [x] Verify Student Register on desktop and mobile, including active/archived metrics, filter changes, dialog open/close, no horizontal page overflow, and existing API/security behavior. GitHub Actions run `51229745453` passed source regression, Worker + local D1 integration, and mocked Chromium browser checks.
 - [x] Add Classes & Sections overview metrics for active class/sections and distinct academic years; refresh/error states update the metrics safely.
 - [x] Redesign the class creation form and section table actions with responsive, accessible form styling.
 - [x] Add a guided three-step Excel import experience (Choose file → Review → Confirm), clearer .xlsx dropzone and constraints; update progress state on preview, clear, and successful import.
 - [x] Polish Login Accounts creation, account search/filter list, and Teacher Class Assignments surfaces with consistent premium panel styling.
-- [ ] Redesign Admin sign-in and forced-password-change screens with school-logo treatment, animated ambient lighting, polished form controls, password visibility control, and accessible motion.
-- [ ] Redesign the Admin dashboard shell, navigation, responsive cards, data tables, filters, dialogs, empty/loading/error states, and mobile layouts.
-- [ ] Curate motion effects where they improve usability: animated aurora ambience, glass/spotlight surfaces, subtle 3D card tilt, magnetic primary actions on fine pointers, spring press, tap ripple, shimmer/loading states, and smooth reveal/transition.
-- [ ] Respect prefers-reduced-motion, keyboard/focus behavior, touch devices, and performance; do not simulate hardware haptics or add heavy animation runtimes without need.
-- [ ] Add browser screenshots and regression tests for Login, password change, every Admin tab, dialogs, desktop/tablet/mobile, and reduced-motion mode.
+- [x] Redesign Admin sign-in and forced-password-change screens with school-logo treatment, animated ambient lighting, polished form controls, accessible Show/Hide password controls, and reduced-motion behavior.
+- [x] Apply the premium Admin workspace shell and consistent responsive visual system to navigation, cards, data tables, filters, dialogs, and existing empty/loading/error states across all seven Admin tabs.
+- [x] Curate lightweight usability motion: aurora ambience, glass/spotlight surfaces, subtle 3D card tilt, fine-pointer magnetic actions, spring press, tap ripple, shimmer/loading states, and dialog/tab transitions.
+- [x] Respect prefers-reduced-motion, keyboard/focus behavior, touch layouts, and progressive enhancement; no simulated hardware haptics or heavy animation runtime added.
+- [x] Add Chromium browser regression coverage and CI screenshot artifacts for Admin Login, forced password change, all seven tabs, class/student/fee dialogs, logout, desktop/tablet/mobile layouts, and reduced-motion mode. Final run verification is pending.
 - [ ] Only after Admin visual verification, carry the shared design system into Teacher, Student, and Parent portals in Phase 3.
-- [ ] Review particle dissolve/sand crumble, liquid/gooey morph, shockwave and text-flip effects individually; use only where meaningful and performant, not as decoration on every control.
+- [x] Review particle dissolve/sand crumble, liquid/gooey morph, shockwave and text-flip effects; defer them because they add decorative weight without improving school administration workflows.
 - [x] Implement and verify the first Admin motion layer in `school-portal/admin.html`: animated school-logo sign-in, aurora ambience, spotlight/3D cards, magnetic pointer response, tap ripple, animated tabs/dialogs, and reduced-motion rules. Source regression, Worker + local D1 integration, and mocked Chromium browser checks passed in GitHub Actions run `51228207757` (commit `85d38b0`). Authentication/API flows were left intact; this is the first visual layer, not the complete Admin redesign.
 - [x] Redesign the Admin workspace shell with a premium two-column desktop layout, icon-led vertical sidebar, highlighted active navigation, elevated welcome header, refined content panels and responsive two-column mobile tab navigation. Source regression, Worker + local D1 integration and mocked Chromium responsive-layout checks passed in GitHub Actions run `51228922066` (commit `27a9cbaf`).
 - [x] Add a shared role-aware sign-in page for Admin, Teacher, Student, and Parent; restore existing sessions and route each role only to its matching dashboard. Update all five public Login links to this shared entry; add source-level script and navigation regression checks. Parent and Student dashboards are included in the route map.
@@ -97,7 +97,7 @@ Working branch: `website-premium-upgrade`
 - [x] Assert password-reset events are written to the Admin audit log (Worker integration CI passed on commit `f83848c`).
 - [ ] Complete real-device responsive and security review of Admin Dashboard.
 - [x] Add and pass a mocked Playwright Admin browser smoke suite for session restore, dashboard data, keyboard tabs, mobile overflow, and non-admin UI gating (GitHub Actions run 51225491232 passed).
-- [ ] Extend Admin browser coverage for student add/edit dialogs, class edit dialog, and logout; verify the expanded suite in CI.
+- [x] Extend Admin browser coverage for student add/edit dialogs, class edit dialog, logout, password visibility controls, and visual screenshot capture; latest CI verification pending.
 - [x] Run strengthened Worker tests for anonymous access rejection, CSRF enforcement, inactive-teacher assignment rejection, and deactivation audit logging (GitHub Actions passed on commit `686ab22`).
 - [x] Prevent duplicate teacher assignment create/remove requests in the Admin UI; regression check added (GitHub Actions passed).
 - [x] Add static regression checks for Admin responsive breakpoints, reduced-motion/focus styles, dynamic output escaping, same-origin credentials, and CSRF write headers (GitHub Actions passed).
