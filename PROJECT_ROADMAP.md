@@ -182,6 +182,7 @@ Working branch: `website-premium-upgrade`
 - [ ] Run Cashfree Test Mode end-to-end with school-authorized Test Mode keys; verify successful, failed, dismissed, duplicate webhook and interrupted-payment paths. (Blocked until authorized Test Mode credentials are supplied.)
 - [x] Extend the Admin printable receipt to include verified Cashfree payments and show the provider reference; automated print-button and responsive-layout assertions passed in CI run [51503059522](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51503059522).
 - [x] Add a Parent-authorized receipt endpoint scoped to the guardian's active linked children; receipt page selects the correct Admin/Parent route after session validation.
+- [x] Verify Parent receipt ownership in Worker + local D1: linked parent can read a successful child receipt; after unlinking the child, receipt access returns 404 and the fee list is empty. Also verify Parent Cashfree checkout and payment verification reject requests without CSRF (full CI run [51618635436](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51618635436) passed).
 - [x] Add Parent Chromium flow coverage for Pay now (mocked Cashfree checkout + verify) and linked-child online receipt viewing; GitHub Actions run `51490947834` passed.
 - [ ] Add Admin refund initiation/status workflow and verify provider refund webhooks.
 - [ ] Research and approve actual gateway fees, taxes, settlement schedule and final parent-facing fee treatment with the school before Live Mode.
@@ -191,6 +192,7 @@ Working branch: `website-premium-upgrade`
 **Status: In progress**
 - [x] Role-based access controls, PBKDF2 password hashing, Secure/HttpOnly session cookies, session expiry/revocation, and persistent D1 login lockout (5 failed attempts per username/IP within 15 minutes; 15-minute lock). Baseline tests passed in run `51383749472`.
 - [x] Same-origin CSRF validation for protected writes and baseline security headers (CSP, frame/content-type protections, referrer policy, and no-store API responses).
+- [x] Extend Parent payment security regression coverage: checkout and verification endpoints reject missing CSRF tokens; full source, Worker/D1, Admin browser and role portal CI passed in run [51618635436](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51618635436).
 - [x] Record and verify audit events for bootstrap, account create/update, student create/update, class-section create/update, teacher assignment create/deactivate, import preview/commit, fee charge creation, and manual fee payment.
 - [x] Add a paginated Admin-only read API for audit events with optional action/entity filters; it returns safe event metadata and excludes credential/session hashes (CI run `51484739062` passed).
 - [x] Add `school-portal/BACKUP_AND_RECOVERY.md` with approval-gated D1 export, checksum, isolated restore-drill and recovery steps. No production export or restore drill has been run.
