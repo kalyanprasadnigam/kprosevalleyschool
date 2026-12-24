@@ -823,3 +823,16 @@ test("Razorpay checkout reuses one open order per fee charge to prevent concurre
   assert.match(source, /A payment attempt is already being prepared/);
   assert.match(source, /provider_payment_id = \?, status = 'success'/);
 });
+
+
+test("Parent receipt API is parent-role and linked-child scoped", () => {
+  assert.match(source, /async function handleParentFeeReceipt\(request, env, paymentId\)[\s\S]*?requireParent\(request, env\)[\s\S]*?student_guardians sg[\s\S]*?WHERE p\.id = \? AND p\.status = 'success'/);
+  assert.match(source, /parentReceiptPath[\s\S]*?handleParentFeeReceipt/);
+  assert.match(source, /latestPaymentId/);
+  assert.match(parentPage, /fee\.latestPaymentId/);
+  assert.match(receiptPage, /sessionData\.user\.role==="parent"\?["']\/api\/parent\/fees\/payments\//);
+});
+
+test("Razorpay webhook only short-circuits events after successful processing", () => {
+  assert.match(source, /SELECT id, processed_at AS processedAt FROM payment_webhook_events[\s\S]*?if \(prior\?\.processedAt\) return json\(\{ received: true, duplicate: true \}\)/);
+});
