@@ -446,6 +446,11 @@ async function handleParentFeeCheckout(request, env, chargeId) {
     "AND provider_order_id IS NOT NULL ORDER BY created_at DESC LIMIT 1",
   ).bind(chargeId).first();
   if (existingPending) {
+    if (Number(existingPending.amountPaise) !== amountPaise) {
+      return json({
+        error: "An earlier online payment order is still open for a different balance. Please contact the school office before making another payment.",
+      }, 409);
+    }
     return json({
       paymentId: existingPending.paymentId, orderId: existingPending.orderId,
       amountPaise: Number(existingPending.amountPaise), currency: "INR",
@@ -616,9 +621,9 @@ async function handleRazorpayWebhook(request, env) {
           JSON.stringify({ chargeId: row.chargeId, amountPaise: Number(payment.amount), provider: "razorpay", receiptNumber, source: "webhook" })).run();
       }
     } else if (event.event === "payment.failed") {
-      await env.DB.prepare(
-        "UPDATE fee_payments SET status = 'failed' WHERE provider = 'razorpay' AND provider_order_id = ? AND status = 'created'",
-      ).bind(payment.order_id).run();
+      // A failed attempt does not close the Razorpay order: the parent may retry
+      // another payment attempt against the same order. Keep the fee attempt open
+      // until a captured payment is verified or the school resolves it manually.
     }
   }
   await env.DB.prepare(
