@@ -1087,6 +1087,21 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(feesAfterUnlink.status).toBe(200);
     expect((await feesAfterUnlink.json()).feeCharges).toEqual([]);
 
+    const deactivateParent = await call("/api/admin/accounts/" + parent.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { isActive: false },
+    });
+    expect(deactivateParent.status).toBe(200);
+    const inactiveParentChildren = await call("/api/parent/children", { headers: { Cookie: parentCookie } });
+    expect(inactiveParentChildren.status).toBe(401);
+    const inactiveParentFees = await call("/api/parent/fees", { headers: { Cookie: parentCookie } });
+    expect(inactiveParentFees.status).toBe(401);
+    const inactiveParentReceipt = await call("/api/parent/fees/payments/" + paidCharge.latestPaymentId + "/receipt", {
+      headers: { Cookie: parentCookie },
+    });
+    expect(inactiveParentReceipt.status).toBe(401);
+
     const relinked = await call("/api/admin/accounts/" + parent.id, {
       method: "PATCH",
       headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
