@@ -164,7 +164,7 @@ Working branch: `website-premium-upgrade`
 - [x] Verify Parent fee overview in mocked Chromium at desktop width as part of the role portal browser suite (run `51381160872`).
 - [x] Verify Parent dashboard and fee overview layouts without page-level horizontal overflow at tablet/mobile/narrow-mobile widths as part of role browser checks in run `51388613130`.
 - [x] Verify Admin payment-history dialog at mobile width as part of Admin browser checks in run `51388613130`.
-- [ ] Verify the full Admin Fees register at tablet/mobile widths and exercise the actual print dialog.
+- [ ] Verify the full Admin Fees register at tablet/mobile widths and exercise the actual print dialog. Responsive table and mocked print-trigger assertions are now in CI; real operating-system print dialog still requires a manual browser check.
 - [x] Add an Admin-only receipt lookup API, payment-to-receipt link and printable school-branded fee receipt page.
 - [x] Add Admin-only per-charge payment history with receipt links and scoped history lookup.
 - [x] Add responsive Admin Fees register checks at 768/390/360px and verify the printable receipt button invokes the browser print action; latest CI run pending.
@@ -176,7 +176,7 @@ Working branch: `website-premium-upgrade`
 - [ ] Run Razorpay Test Mode end-to-end with school-authorized Test Mode keys; verify successful, failed, dismissed, duplicate webhook and interrupted-payment paths. (Blocked until authorized Test Mode credentials are supplied.)
 - [x] Extend the Admin printable receipt to include verified Razorpay payments and show the provider reference; automated browser verification remains pending.
 - [x] Add a Parent-authorized receipt endpoint scoped to the guardian's active linked children; receipt page selects the correct Admin/Parent route after session validation.
-- [x] Add Parent Chromium flow coverage for Pay now (mocked Razorpay checkout + verify) and linked-child online receipt viewing; latest CI run pending.
+- [x] Add Parent Chromium flow coverage for Pay now (mocked Razorpay checkout + verify) and linked-child online receipt viewing; GitHub Actions run `51490947834` passed.
 - [ ] Add Admin refund initiation/status workflow and verify provider refund webhooks.
 - [ ] Research and approve actual gateway fees, taxes, settlement schedule and final parent-facing fee treatment with the school before Live Mode.
 
