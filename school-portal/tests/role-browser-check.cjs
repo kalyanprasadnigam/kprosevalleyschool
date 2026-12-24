@@ -66,12 +66,6 @@ const server = createServer(async (req, res) => {
         ] };
       } else if (pathname === "/api/parent/fees/00000000-0000-4000-8000-000000000002/checkout" && request.method() === "POST") {
         parentCheckoutRequests++;
-        body = { paymentId: "00000000-0000-4000-8000-000000000003", orderId: "order_test123", amountPaise: 45000, currency: "INR", keyId: "rzp_test_mock", schoolName: "K.P. Rose Valley School", description: "Monthly fee" };
-      } else if (pathname === "/api/parent/fees/verify" && request.method() === "POST") {
-        parentVerifyRequests++;
-        body = { success: true, receiptNumber: "KPRV-2026-ONLINE123" };
-      } else if (pathname === "/api/parent/fees/00000000-0000-4000-8000-000000000002/checkout" && request.method() === "POST") {
-        parentCheckoutRequests++;
         body = { paymentId: "00000000-0000-4000-8000-000000000003", orderId: "kprv_00000000000040008000000000000003", paymentSessionId: "cashfree_session_test", amountPaise: 45000, mode: "sandbox" };
       } else if (pathname === "/api/parent/fees/verify" && request.method() === "POST") {
         parentVerifyRequests++;
