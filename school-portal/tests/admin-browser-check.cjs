@@ -251,17 +251,20 @@ async function mockApi(page, admin = true) {
     }));
     if (!loginMotion.logo.includes("logo.png")) throw new Error("Admin sign-in does not display the approved school logo");
     if (!loginMotion.spotlight || loginMotion.orbit !== "kprv-orbit" || loginMotion.aurora !== "kprv-aurora") throw new Error("Premium spotlight / ambient motion layer did not initialize");
-    const interaction = await nonAdmin.evaluate(() => {
-      const magneticButton = document.querySelector("#loginForm button");
-      const r = magneticButton.getBoundingClientRect();
-      magneticButton.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: r.left + r.width * .7, clientY: r.top + r.height * .6 }));
-      const rippleButton = document.createElement("button");
-      rippleButton.type = "button"; rippleButton.textContent = "Motion test";
-      document.body.append(rippleButton);
-      rippleButton.click();
-      return { magnetic: magneticButton.style.getPropertyValue("--mag-x"), ripple: rippleButton.classList.contains("kprv-ripple") };
+    const magneticButton = nonAdmin.locator("#loginForm button").first();
+    await magneticButton.hover({ position: { x: 0.7 * (await magneticButton.evaluate(node => node.clientWidth)), y: 0.6 * (await magneticButton.evaluate(node => node.clientHeight)) } });
+    const magnetic = await magneticButton.evaluate(node => node.style.getPropertyValue("--mag-x"));
+    const rippleButton = await nonAdmin.evaluateHandle(() => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Motion test";
+      document.body.append(button);
+      return button;
     });
-    if (!interaction.magnetic || !interaction.ripple) throw new Error("Magnetic button / tap ripple interaction did not initialize");
+    const rippleLocator = nonAdmin.locator("body > button").last();
+    await rippleLocator.click();
+    const ripple = await rippleLocator.evaluate(node => node.classList.contains("kprv-ripple"));
+    if (!magnetic || !ripple) throw new Error("Magnetic button / tap ripple interaction did not initialize");
 
     const reduced = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await reduced.emulateMedia({ reducedMotion: "reduce" });
