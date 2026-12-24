@@ -215,5 +215,6 @@ Working branch: `website-premium-upgrade`
 ### Payment gateway provider correction — Cashfree
 - [x] Replace the Parent Portal checkout, server-side order creation, order verification, webhook signature validation, receipt provider metadata, and duplicate-order constraint with Cashfree Hosted Checkout.
 - [x] Add `school-portal/CASHFREE_SANDBOX_RUNBOOK.md` with Sandbox-only configuration rules, secure secret handling, webhook endpoint, parent-ownership and payment-state test matrix, and explicit Live Mode exit restrictions (documentation committed; no credentials configured and no provider E2E test claimed).
+- [x] Verify runbook/README branch state with CI run [51500536515](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51500536515): source regression, Worker + local D1 integration, Admin browser, role portal browser, and screenshot artifact steps all passed.
 - [ ] Configure Cashfree Sandbox credentials and webhook URL; run sandbox successful/failed/dismissed/retry scenarios and receipt verification.
 - [ ] School approval, Cashfree KYC, settlement account confirmation, and explicit authorization required before any production-mode activation. No live payments enabled.
