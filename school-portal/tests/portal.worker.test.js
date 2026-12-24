@@ -171,8 +171,12 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       ["POST", "/api/admin/class-sections"],
     ];
     for (const [method, path] of protectedRequests) {
-      const response = await call(path, { method, body: method === "GET" ? undefined : {} });
-      expect(response.status).toBe(401);
+      const response = await call(path, {
+        method,
+        headers: { Origin: ORIGIN },
+        body: method === "GET" ? undefined : {},
+      });
+      expect(response.status, `${method} ${path}`).toBe(401);
     }
   });
 
