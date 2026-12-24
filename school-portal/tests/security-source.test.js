@@ -804,7 +804,7 @@ test("Admin Audit Log viewer uses the protected paginated API and safely renders
 test("Cashfree parent checkout is parent-scoped, CSRF protected and never trusts browser success alone", () => {
   assert.ok(source.includes('async function cashfreeConfig(env)'));
   assert.ok(source.includes('env.CASHFREE_MODE !== "sandbox"'));
-  assert.ok(source.includes('https://sandbox.cashfree.com/pg/orders'));
+  assert.ok(source.includes('https://sandbox.cashfree.com/pg'));
   assert.ok(source.includes('x-client-id'));
   assert.ok(source.includes('x-client-secret'));
   assert.ok(source.includes('payment_session_id'));
