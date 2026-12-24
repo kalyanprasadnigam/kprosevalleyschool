@@ -56,7 +56,7 @@
   put("paymentDate",r.issuedAt?new Date(r.issuedAt).toLocaleString("en-IN"):"—");
   put("feeTitle",r.feeTitle);put("feeType",r.feeTypeLabel);put("academicYear",r.academicYear);
   put("periodLabel",r.periodLabel);put("chargeAmount",money(r.chargeAmountPaise));put("amountReceived",money(r.amountPaise));
-  put("paymentMode",r.paymentProvider==="razorpay"?"Online · Razorpay":"Manual / School office");put("paymentReference",r.providerPaymentId||r.paymentId);
+  put("paymentMode",r.paymentProvider==="cashfree"?"Online · Cashfree":"Manual / School office");put("paymentReference",r.providerPaymentId||r.paymentId);
   $("receiptCard").classList.remove("hidden");$("printReceipt").disabled=false;
  }
  $("printReceipt").addEventListener("click",()=>window.print());
