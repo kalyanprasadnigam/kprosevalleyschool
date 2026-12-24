@@ -891,6 +891,8 @@ test("Cashfree webhook validates signature metadata, INR currency, amount and pe
   assert.match(webhook, /!timestamp \|\| !\/\^\\d\{10,16\}\$\/\.test\(timestamp\)/);
   assert.match(webhook, /request\.headers\.get\("x-webhook-version"\)/);
   assert.match(webhook, /test\(webhookVersion\)/);
+  assert.match(webhook, /toISOString\(\)\.slice\(0, 10\) === webhookVersion/);
+  assert.match(webhook, /!validWebhookVersion/);
   assert.match(webhook, /constantTimeEqual\(expected, signature\)/);
   assert.match(webhook, /event\.data\?\.order\?\.order_currency === "INR"/);
   assert.match(webhook, /orderAmountPaise !== amountPaise/);
