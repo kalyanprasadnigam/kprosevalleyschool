@@ -118,6 +118,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add the responsive Profile Settings tab and mocked Chromium coverage for loading and saving the Admin username (GitHub Actions run `51381160872`).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
+- [x] Correct malformed extra `>` after the document title in Teacher, Student and Parent portal HTML; add a source regression guard for clean title markup (CI verification queued in run `51499884671`).
 **Status: In progress — all four role entry points and dashboards implemented; mocked browser and responsive checks passed; deeper accessibility/security review remains**
 - [x] Add a teacher-only API for the authenticated teacher profile, active assigned class/sections, academic year, and active student counts; enforce role, active profile, and forced-password-change restrictions.
 - [x] Add Worker + local D1 integration coverage for first-login password-change gating, assigned-class data isolation, and Admin denial.
