@@ -437,8 +437,10 @@ async function handleParentFeeCheckout(request, env, chargeId) {
     "WHERE gp.user_id = ? AND u.is_active = 1 AND u.role = 'parent' LIMIT 1",
   ).bind(auth.session.user_id).first();
   if (!guardian) return json({ error: "Parent profile is inactive or unavailable." }, 403);
-  const phone = String(guardian.phone || "").replace(/[^\d]/g, "");
-  if (!/^\d{10,15}$/.test(phone)) {
+  const phoneDigits = String(guardian.phone || "").replace(/[^\d]/g, "");
+  const phone = phoneDigits.length === 10 ? "+91" + phoneDigits :
+    (phoneDigits.length === 12 && phoneDigits.startsWith("91") ? "+" + phoneDigits : "");
+  if (!phone) {
     return json({ error: "Please ask the school office to update the parent mobile number before online payment." }, 409);
   }
   const charge = await env.DB.prepare(
@@ -501,7 +503,7 @@ async function handleParentFeeCheckout(request, env, chargeId) {
           customer_id: "parent_" + guardian.id.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40),
           customer_name: String(guardian.fullName || "Parent").slice(0, 100),
           customer_phone: phone,
-          ...(guardian.email ? { customer_email: String(guardian.email).slice(0, 100) } : {}),
+          ...(typeof guardian.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardian.email) ? { customer_email: guardian.email.slice(0, 100) } : {}),
         },
         order_note: ("School fee: " + charge.title).slice(0, 250),
         order_meta: {
@@ -602,12 +604,12 @@ async function handleParentFeeVerify(request, env) {
 
 async function handleCashfreeWebhook(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "POST" });
-  if (!env.CASHFREE_WEBHOOK_SECRET) return json({ error: "Webhook is not configured." }, 503);
+  if (!env.CASHFREE_SECRET_KEY) return json({ error: "Webhook is not configured." }, 503);
   const rawBody = await request.text();
   if (encoder.encode(rawBody).byteLength > 1048576) return json({ error: "Payload too large." }, 413);
   const signature = request.headers.get("x-webhook-signature") || "";
   const timestamp = request.headers.get("x-webhook-timestamp") || "";
-  const expected = await hmacSha256Base64(env.CASHFREE_WEBHOOK_SECRET, timestamp + rawBody);
+  const expected = await hmacSha256Base64(env.CASHFREE_SECRET_KEY, timestamp + rawBody);
   if (!timestamp || !/^\d{10,16}$/.test(timestamp) || !signature || !constantTimeEqual(expected, signature)) {
     return json({ error: "Invalid Cashfree webhook signature." }, 401);
   }
@@ -627,10 +629,12 @@ async function handleCashfreeWebhook(request, env) {
 
   const orderId = event.data?.order?.order_id;
   const payment = event.data?.payment;
-  if (event.type === "PAYMENT_SUCCESS_WEBHOOK" && typeof orderId === "string" && payment?.payment_status === "SUCCESS") {
+  if (event.type === "PAYMENT_SUCCESS_WEBHOOK" && typeof orderId === "string" &&
+      event.data?.order?.order_currency === "INR" && payment?.payment_status === "SUCCESS") {
     const amountPaise = Math.round(Number(payment.payment_amount) * 100);
+    const orderAmountPaise = Math.round(Number(event.data.order.order_amount) * 100);
     const providerPaymentId = String(payment.cf_payment_id || "");
-    if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || !/^\d{1,30}$/.test(providerPaymentId)) {
+    if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || orderAmountPaise !== amountPaise || !/^\d{1,30}$/.test(providerPaymentId)) {
       return json({ error: "Cashfree payment details are invalid." }, 400);
     }
     const receiptNumber = "KPRV-" + new Date().getFullYear() + "-" + crypto.randomUUID().slice(0, 8).toUpperCase();
