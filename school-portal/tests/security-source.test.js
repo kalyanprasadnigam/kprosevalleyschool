@@ -820,7 +820,8 @@ test("Parent fee table offers Pay now only for an outstanding non-waived balance
   assert.match(parentPage, /<th>Action<\/th>/);
   assert.match(parentPage, /async function payFee\(fee, button\)/);
   assert.match(parentPage, /fee\.balancePaise>0&&fee\.status!=="waived"/);
-  assert.match(parentPage, /paymentSessionId/);\n  assert.match(parentPage, /window\\.Cashfree/);
+  assert.match(parentPage, /paymentSessionId/);
+  assert.match(parentPage, /window\.Cashfree/);
   assert.match(parentPage, /If money was debited, do not pay again/);
 });
 
