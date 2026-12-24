@@ -609,8 +609,11 @@ async function handleCashfreeWebhook(request, env) {
   if (encoder.encode(rawBody).byteLength > 1048576) return json({ error: "Payload too large." }, 413);
   const signature = request.headers.get("x-webhook-signature") || "";
   const timestamp = request.headers.get("x-webhook-timestamp") || "";
+  const webhookVersion = request.headers.get("x-webhook-version") || "";
   const expected = await hmacSha256Base64(env.CASHFREE_SECRET_KEY, timestamp + rawBody);
-  if (!timestamp || !/^\d{10,16}$/.test(timestamp) || !signature || !constantTimeEqual(expected, signature)) {
+  if (!timestamp || !/^\d{10,16}$/.test(timestamp) ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(webhookVersion) ||
+      !signature || !constantTimeEqual(expected, signature)) {
     return json({ error: "Invalid Cashfree webhook signature." }, 401);
   }
   let event;
