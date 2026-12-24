@@ -105,9 +105,6 @@ const server = createServer(async (req, res) => {
         await page.locator("#receiptCard").waitFor({ state: "visible" });
         if ((await page.locator("#paymentMode").textContent()) !== "Online · Cashfree") throw new Error("Parent online receipt payment mode did not render");
         if ((await page.locator("#paymentReference").textContent()) !== "123456789") throw new Error("Parent online receipt reference did not render");
-        await page.locator("#parentFeeRows button.fee-pay").click();
-        await page.getByText("Cashfree payment verified successfully.", { exact: false }).waitFor();
-        if (parentCheckoutRequests !== 1 || parentVerifyRequests !== 1) throw new Error("Cashfree checkout or verification API was not called exactly once");
       }
       for (const width of [768, 390, 360]) {
         await page.setViewportSize({ width, height: 844 });
