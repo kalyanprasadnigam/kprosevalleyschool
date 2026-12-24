@@ -67,6 +67,10 @@ The remote migration and deploy scripts are included for later use only. Do not 
 
 Login requires a same-origin JSON request. Authenticated state-changing requests require the CSRF token in the X-CSRF-Token header. Passwords are never stored in plaintext.
 
+## Cashfree Sandbox operations
+
+See [CASHFREE_SANDBOX_RUNBOOK.md](./CASHFREE_SANDBOX_RUNBOOK.md) for the approved Test Mode setup checklist, secret-handling rules, webhook path, test matrix, and exit criteria. This is documentation only: no Cashfree credentials have been configured, no provider end-to-end test has been performed, and Live Mode remains disabled.
+
 ## Security and operations status
 
 - Login failures are tracked in D1 with an atomic upsert to avoid lost increments during concurrent attempts. Five failures in a rolling 15-minute window trigger a 15-minute lockout.
