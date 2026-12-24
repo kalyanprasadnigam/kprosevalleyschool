@@ -251,20 +251,26 @@ async function mockApi(page, admin = true) {
     }));
     if (!loginMotion.logo.includes("logo.png")) throw new Error("Admin sign-in does not display the approved school logo");
     if (!loginMotion.spotlight || loginMotion.orbit !== "kprv-orbit" || loginMotion.aurora !== "kprv-aurora") throw new Error("Premium spotlight / ambient motion layer did not initialize");
-    const magneticButton = nonAdmin.locator("#loginForm button").first();
-    await magneticButton.hover({ position: { x: 0.7 * (await magneticButton.evaluate(node => node.clientWidth)), y: 0.6 * (await magneticButton.evaluate(node => node.clientHeight)) } });
-    const magnetic = await magneticButton.evaluate(node => node.style.getPropertyValue("--mag-x"));
-    const rippleButton = await nonAdmin.evaluateHandle(() => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = "Motion test";
-      document.body.append(button);
-      return button;
+    const motionMedia = await nonAdmin.evaluate(() => ({
+      fine: window.matchMedia("(pointer: fine)").matches,
+      reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    }));
+    if (!motionMedia.fine || motionMedia.reduced) throw new Error("Motion test environment did not enable fine-pointer, full-motion mode: " + JSON.stringify(motionMedia));
+    const magnetic = await nonAdmin.evaluate(() => {
+      const button = document.querySelector("#loginForm button[type=submit]");
+      if (!button) return "";
+      const rect = button.getBoundingClientRect();
+      button.dispatchEvent(new PointerEvent("pointermove", {
+        bubbles: true, pointerId: 1, pointerType: "mouse", isPrimary: true,
+        clientX: rect.left + rect.width * 0.7, clientY: rect.top + rect.height * 0.6
+      }));
+      return button.style.getPropertyValue("--mag-x");
     });
-    const rippleLocator = nonAdmin.locator("body > button").last();
+    const rippleLocator = nonAdmin.locator("#loginForm button[type=submit]");
     await rippleLocator.click();
     const ripple = await rippleLocator.evaluate(node => node.classList.contains("kprv-ripple"));
-    if (!magnetic || !ripple) throw new Error("Magnetic button / tap ripple interaction did not initialize");
+    if (!magnetic) throw new Error("Magnetic pointer response did not set its offset on a fine-pointer device");
+    if (!ripple) throw new Error("Tap ripple did not initialize after a real browser click");
 
     const reduced = await browser.newPage({ viewport: { width: 390, height: 844 } });
     await reduced.emulateMedia({ reducedMotion: "reduce" });
