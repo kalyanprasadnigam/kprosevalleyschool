@@ -106,3 +106,6 @@ Configure these Worker secrets/variables only after the school has created and a
 - `RAZORPAY_WEBHOOK_SECRET` — webhook signing secret configured for the Worker webhook URL.
 
 Webhook URL: `https://<approved-worker-host>/api/webhooks/razorpay`. Subscribe to `payment.captured` and `payment.failed`. The Worker deliberately accepts only `RAZORPAY_MODE=test`; it will not call Razorpay unless that value is set. Keep Test Mode credentials until the school approves go-live. This code does not create a Razorpay account, complete KYC, enable Live Mode, perform a live transaction, or configure refunds. Apply migration `0003_razorpay_payment_indexes.sql` to the development D1 before testing. Do not apply remote migrations or deploy without explicit school-owner approval.
+
+
+Parent receipts are available through a separate parent-authorized endpoint. Receipt page selects the Admin or Parent endpoint based on the authenticated session; the Worker rechecks linked-child ownership before returning any receipt data. Webhook event IDs are considered duplicates only after `processed_at` is set, allowing Razorpay retries to recover from transient processing failures.
