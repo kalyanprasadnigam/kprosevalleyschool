@@ -118,7 +118,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add the responsive Profile Settings tab and mocked Chromium coverage for loading and saving the Admin username (GitHub Actions run `51381160872`).
 
 ## Phase 3 — Teacher, Student & Parent Dashboards
-- [x] Correct malformed extra `>` after the document title in Teacher, Student and Parent portal HTML; add a source regression guard for clean title markup (CI verification queued in run `51499884671`).
+- [x] Correct malformed extra `>` after the document title in Teacher, Student and Parent portal HTML; add a source regression guard for clean title markup (GitHub Actions run `51499884671` passed all source, Worker/D1 integration and mocked browser steps).
 **Status: In progress — all four role entry points and dashboards implemented; mocked browser and responsive checks passed; deeper accessibility/security review remains**
 - [x] Add a teacher-only API for the authenticated teacher profile, active assigned class/sections, academic year, and active student counts; enforce role, active profile, and forced-password-change restrictions.
 - [x] Add Worker + local D1 integration coverage for first-login password-change gating, assigned-class data isolation, and Admin denial.
@@ -134,6 +134,7 @@ Working branch: `website-premium-upgrade`
 - [x] Verify shared Login routing and all four role dashboards in mocked Chromium, including Teacher assignments, Student profile, Parent linked children/fees, and wrong-role isolation (run `51381160872`; expanded final run `51498853849` passed).
 - [x] Verify mandatory password-change and logout flows in browser tests for Teacher, Student and Parent; latest expanded CI run `51498853849` passed. Admin flow is covered by the Admin-specific login/password-change checks.
 - [x] Check Teacher, Student and Parent dashboards for horizontal overflow at desktop, tablet (768px), mobile (390px) and narrow mobile (360px), and confirm reduced-motion preference propagation in Chromium; run `51388613130` passed.
+- [ ] Add browser assertions for visible role-dashboard control names, unique IDs, image alt attributes, a single visible H1, and keyboard Tab focus (implementation committed; CI verification pending).
 - [ ] Complete detailed accessibility, reduced-motion behavior, keyboard navigation and touch-device review across Teacher, Student and Parent portals.
 - [ ] Complete the wider cross-role permissions review for every portal API.
 
