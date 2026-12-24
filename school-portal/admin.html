@@ -367,6 +367,54 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
  .form-actions button{min-width:100%}
 }
 </style>
+
+<style id="kprv-admin-premium-final">
+/* KPRV Admin 2026 — complete workspace visual system */
+:root{--admin-ink:#102b49;--admin-muted:#657b94;--admin-blue:#2d67b2;--admin-cyan:#78ddd7;--admin-violet:#8e8cf2;--admin-line:rgba(111,145,185,.2);--admin-glass:rgba(255,255,255,.82)}
+body{background:radial-gradient(ellipse at 12% 3%,rgba(105,218,211,.2),transparent 28%),radial-gradient(ellipse at 88% 14%,rgba(142,140,242,.16),transparent 30%),linear-gradient(145deg,#eaf1fa 0%,#f7f9fd 52%,#eaf0fa 100%);color:var(--admin-ink)}
+.top{min-height:88px;padding:16px clamp(18px,4vw,64px);background:linear-gradient(112deg,#081a32 0%,#123b67 58%,#263c78 100%);border-bottom:1px solid rgba(255,255,255,.14);box-shadow:0 16px 48px rgba(9,30,57,.2)}
+.top>div{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px}
+.top>div:before{content:"";grid-row:span 2;width:46px;height:46px;background:url("../logo.png") center/contain no-repeat;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+.top strong{font-size:clamp(17px,2vw,21px);letter-spacing:-.035em}.top small{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#c7e5f4}
+main{max-width:1480px;padding:0 clamp(14px,3vw,42px);margin:30px auto 64px}
+#loginPanel,#passwordPanel{position:relative;max-width:480px;margin:7vh auto;padding:clamp(24px,4vw,38px);border:1px solid rgba(255,255,255,.95);border-radius:28px;background:linear-gradient(145deg,rgba(255,255,255,.95),rgba(242,248,255,.82));box-shadow:0 32px 90px rgba(19,52,91,.16),inset 0 1px white;overflow:hidden}
+#loginPanel:before,#passwordPanel:before{content:"";display:block;width:78px;height:78px;margin-bottom:18px;background:url("../logo.png") center/contain no-repeat;filter:drop-shadow(0 10px 18px rgba(27,74,119,.2));animation:kprv-logo-float 5s ease-in-out infinite}
+#loginPanel:after,#passwordPanel:after{content:"";position:absolute;right:-100px;top:-120px;width:260px;height:260px;border-radius:50%;border:1px solid rgba(83,165,207,.24);box-shadow:0 0 0 20px rgba(83,165,207,.05),0 0 0 48px rgba(125,139,231,.035);pointer-events:none;animation:kprv-orbit 22s linear infinite}
+#loginPanel h1,#passwordPanel h1{font-size:clamp(27px,4vw,34px);letter-spacing:-.05em}
+#loginPanel>p,#passwordPanel>p{max-width:34ch;line-height:1.7}
+.password-control{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.password-control input{min-width:0}.password-control button{min-width:76px;padding-inline:12px}
+#dashboard{display:grid;grid-template-columns:244px minmax(0,1fr);grid-template-rows:auto auto;align-items:start;gap:18px 22px}
+#dashboard>.row{grid-column:1/-1;padding:8px 4px 14px;align-items:end}
+#dashboard>.row h1{font-size:clamp(27px,3.2vw,38px);letter-spacing:-.055em}
+#dashboard>.row p{font-size:14px}
+#dashboard>.tabs{grid-column:1;grid-row:2;position:sticky;top:18px;display:flex;flex-direction:column;align-items:stretch;gap:7px;width:100%;margin:0;padding:12px;border:1px solid rgba(255,255,255,.9);border-radius:22px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px);box-shadow:0 16px 42px rgba(23,48,79,.07)}
+#dashboard>.tabs:before{content:"WORKSPACE MENU";padding:9px 12px 12px;color:#7b8da4;font-size:10px;font-weight:800;letter-spacing:.15em}
+#dashboard>.tabs button{display:flex;align-items:center;gap:11px;justify-content:flex-start;width:100%;min-height:47px;padding:10px 13px;border:1px solid transparent;border-radius:13px;background:transparent;color:#4d6682;text-align:left;font-size:13px;font-weight:720;box-shadow:none}
+#dashboard>.tabs button:before{display:grid;place-items:center;width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#eaf1fa;color:#426c9d;font-size:15px}
+#dashboard>.tabs button:nth-of-type(1):before{content:"♙"}#dashboard>.tabs button:nth-of-type(2):before{content:"▦"}#dashboard>.tabs button:nth-of-type(3):before{content:"⇧"}#dashboard>.tabs button:nth-of-type(4):before{content:"♧"}#dashboard>.tabs button:nth-of-type(5):before{content:"₹"}#dashboard>.tabs button:nth-of-type(6):before{content:"⚙"}#dashboard>.tabs button:nth-of-type(7):before{content:"≡"}
+#dashboard>.tabs button:hover{background:rgba(232,242,252,.9);transform:translateX(2px)}
+#dashboard>.tabs button[aria-selected=true]{background:linear-gradient(110deg,#102f55,#235b91);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:0 10px 22px rgba(18,57,99,.2)}
+#dashboard>.tabs button[aria-selected=true]:before{background:rgba(135,226,220,.18);color:#a9f1e8}
+#dashboard>[role=tabpanel]{grid-column:2;grid-row:2;min-width:0;min-height:460px;padding:clamp(18px,2.2vw,30px);border:1px solid rgba(255,255,255,.92);border-radius:24px;background:var(--admin-glass);box-shadow:0 20px 55px rgba(20,48,82,.075),inset 0 1px white}
+#dashboard>[role=tabpanel]>.row{margin-bottom:16px}
+#dashboard>[role=tabpanel] h2{font-size:clamp(20px,2vw,25px);letter-spacing:-.04em}
+.student-metric{border:1px solid rgba(255,255,255,.95)!important;border-radius:18px!important;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(241,247,255,.86))!important;box-shadow:0 10px 28px rgba(28,60,97,.06)!important;transition:transform .24s,box-shadow .24s!important}
+.student-metric:hover{transform:translateY(-3px)!important;box-shadow:0 17px 34px rgba(28,60,97,.1)!important}
+.student-filter-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 8px;color:#294968;font-weight:800}
+.student-filter-heading small{color:#8192a6;font-weight:550}
+.toolbar{gap:10px}.toolbar input,.toolbar select{min-height:46px}
+.table-wrap{border:1px solid rgba(121,153,190,.22);border-radius:16px;background:rgba(255,255,255,.82);box-shadow:0 12px 30px rgba(26,55,88,.045)}
+table{border-collapse:separate;border-spacing:0}th{background:linear-gradient(100deg,#eaf2fb,#f4f8fd);color:#355574;font-size:11px;text-transform:uppercase;letter-spacing:.065em}td{color:#344e69}tbody tr:last-child td{border-bottom:0}tbody tr:hover td{background:rgba(111,218,212,.075)}
+button{min-height:42px;border-radius:12px;background:linear-gradient(115deg,#245a9d,#3c7bc5);box-shadow:0 5px 0 rgba(20,60,110,.1),0 9px 20px rgba(39,98,166,.13)}
+button.secondary{background:rgba(235,242,250,.92);border:1px solid rgba(116,151,190,.24);color:#23476d;box-shadow:none}
+input,select{min-height:44px;border-radius:12px;border-color:rgba(117,151,190,.3);background:rgba(255,255,255,.92)}
+.notice{border:1px solid rgba(106,153,201,.14);border-radius:13px;padding:12px 15px}
+dialog{max-width:min(720px,calc(100vw - 24px));border:1px solid rgba(255,255,255,.9)!important;border-radius:24px!important;background:linear-gradient(145deg,#fff,#f3f8ff)!important;box-shadow:0 34px 100px rgba(7,26,51,.3)!important}
+@media(min-width:621px) and (max-width:980px){#dashboard{grid-template-columns:205px minmax(0,1fr);gap:14px}#dashboard>.tabs{padding:8px}#dashboard>.tabs button{padding:9px 8px;font-size:12px}#dashboard>[role=tabpanel]{padding:18px}.student-filter-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:620px){main{margin:16px auto 40px;padding-inline:12px}#dashboard{display:flex;flex-direction:column;gap:12px}#dashboard>.row{width:100%;align-items:flex-start;padding:4px 2px 8px}#dashboard>.tabs{position:static;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;padding:8px;border-radius:17px;gap:5px}#dashboard>.tabs:before{grid-column:1/-1;padding:6px 8px 4px}#dashboard>.tabs button{min-width:0;min-height:43px;padding:8px 7px;gap:7px;font-size:11px}#dashboard>.tabs button:before{width:23px;height:23px;flex-basis:23px;font-size:13px}#dashboard>[role=tabpanel]{width:100%;min-height:0;padding:16px;border-radius:18px}.student-filter-heading{flex-direction:column;align-items:flex-start}.student-overview{gap:8px}.student-metric{min-width:0}#loginPanel,#passwordPanel{margin:5vh auto;padding:24px;border-radius:22px}}
+@media(prefers-reduced-motion:reduce){#loginPanel:before,#loginPanel:after,#passwordPanel:before,#passwordPanel:after,.student-metric,.panel,button{animation:none!important;transition:none!important}#dashboard>.tabs button:hover,.student-metric:hover{transform:none!important}}
+</style>
 </head><body>
 <header class="top"><div><strong>K.P. Rose Valley School</strong><small>Administration Portal</small></div><button id="logout" class="secondary hidden" type="button">Log out</button></header>
 <main>
