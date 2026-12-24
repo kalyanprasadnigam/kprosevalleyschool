@@ -843,7 +843,9 @@ test("Cashfree checkout refuses to reuse an open order when the outstanding bala
   assert.match(source, /if \(Number\(existingPending\.amountPaise\) !== amountPaise\)[\s\S]*?different balance/);
 });
 
-test("A single failed Cashfree payment attempt does not close its reusable order", () => {
-  assert.match(source, /event\.event === "payment\.failed"[\s\S]*?does not close the Cashfree order/);
+test("Cashfree webhook records success only after a signed provider event", () => {
+  assert.match(source, /event\.type === "PAYMENT_SUCCESS_WEBHOOK"/);
+  assert.match(source, /x-webhook-signature/);
+  assert.match(source, /x-webhook-timestamp/);
   assert.doesNotMatch(source, /UPDATE fee_payments SET status = 'failed' WHERE provider = 'cashfree' AND provider_order_id/);
 });
