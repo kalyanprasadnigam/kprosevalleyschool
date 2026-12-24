@@ -994,6 +994,34 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       }),
     ]));
 
+    const paidCharge = ownFeesPayload.feeCharges.find((item) => item.title === "December Monthly Fee");
+    expect(paidCharge?.latestPaymentId).toBeTruthy();
+    const ownParentReceipt = await call("/api/parent/fees/payments/" + paidCharge.latestPaymentId + "/receipt", {
+      headers: { Cookie: parentCookie },
+    });
+    expect(ownParentReceipt.status).toBe(200);
+    const ownParentReceiptPayload = await ownParentReceipt.json();
+    expect(ownParentReceiptPayload.receipt).toMatchObject({
+      paymentId: paidCharge.latestPaymentId,
+      studentName: "Integration Test Student",
+      admissionNumber: "KPRV-TEST-001",
+    });
+    expect(ownParentReceiptPayload.receipt).not.toHaveProperty("passwordHash");
+    expect(ownParentReceiptPayload.receipt).not.toHaveProperty("userId");
+
+    const checkoutWithoutCsrf = await call("/api/parent/fees/" + paidCharge.id + "/checkout", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: parentCookie },
+      body: {},
+    });
+    expect(checkoutWithoutCsrf.status).toBe(403);
+    const verifyWithoutCsrf = await call("/api/parent/fees/verify", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: parentCookie },
+      body: {},
+    });
+    expect(verifyWithoutCsrf.status).toBe(403);
+
     const adminCannotReadParentChildren = await call("/api/parent/children", { headers: { Cookie: authCookie } });
     expect(adminCannotReadParentChildren.status).toBe(403);
     const adminCannotReadParentFees = await call("/api/parent/fees", { headers: { Cookie: authCookie } });
@@ -1051,6 +1079,13 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const afterUnlink = await call("/api/admin/accounts", { headers: { Cookie: authCookie } });
     const parentAfterUnlink = (await afterUnlink.json()).accounts.find((item) => item.id === parent.id);
     expect(parentAfterUnlink.linkedStudents).toEqual([]);
+    const receiptAfterUnlink = await call("/api/parent/fees/payments/" + paidCharge.latestPaymentId + "/receipt", {
+      headers: { Cookie: parentCookie },
+    });
+    expect(receiptAfterUnlink.status).toBe(404);
+    const feesAfterUnlink = await call("/api/parent/fees", { headers: { Cookie: parentCookie } });
+    expect(feesAfterUnlink.status).toBe(200);
+    expect((await feesAfterUnlink.json()).feeCharges).toEqual([]);
 
     const relinked = await call("/api/admin/accounts/" + parent.id, {
       method: "PATCH",
