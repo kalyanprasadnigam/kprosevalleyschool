@@ -1,5 +1,5 @@
 const { createServer } = require("node:http");
-const { readFile, stat } = require("node:fs/promises");
+const { readFile, stat, mkdir } = require("node:fs/promises");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
@@ -60,6 +60,8 @@ async function mockApi(page, admin = true) {
   let browser;
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
+  const artifactDir = path.resolve(process.cwd(), "test-artifacts", "admin");
+  await mkdir(artifactDir, { recursive: true });
   try {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -67,8 +69,14 @@ async function mockApi(page, admin = true) {
     page.on("pageerror", error => failures.push(error.message));
     await mockApi(page, true);
     await page.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
+    await page.evaluate(() => document.querySelector("#loginPanel").classList.remove("hidden"));
+    await page.screenshot({ path: path.join(artifactDir, "admin-login-desktop.png"), fullPage: true });
+    await page.evaluate(() => { document.querySelector("#loginPanel").classList.add("hidden"); document.querySelector("#passwordPanel").classList.remove("hidden"); });
+    await page.screenshot({ path: path.join(artifactDir, "admin-password-change-desktop.png"), fullPage: true });
+    await page.evaluate(() => document.querySelector("#passwordPanel").classList.add("hidden"));
     try { await page.locator("#dashboard").waitFor({ state: "visible", timeout: 12000 }); } catch (error) { console.error("Admin page errors:", failures); console.error("Login message:", await page.locator("#loginMsg").textContent().catch(() => "unavailable")); throw error; }
     await page.getByText("Sample Student").waitFor();
+    await page.screenshot({ path: path.join(artifactDir, "admin-students-desktop.png"), fullPage: true });
     await page.getByText("Archived Student").waitFor();
     const studentSummary = await page.evaluate(() => ({
       total: document.querySelector("#studentPageCount").textContent,
@@ -105,8 +113,10 @@ async function mockApi(page, admin = true) {
     }));
     if (desktopWorkspace.columns !== 2 || desktopWorkspace.sidebarDirection !== "column" || desktopWorkspace.panelColumn !== "2") throw new Error("Desktop Admin workspace did not render the two-column sidebar layout");
     await page.locator('[data-tab="classes"]').click();
+    await page.screenshot({ path: path.join(artifactDir, "admin-classes-desktop.png"), fullPage: true });
     if (await page.locator("#classSectionCount").textContent() !== "1" || await page.locator("#classYearCount").textContent() !== "1") throw new Error("Class overview metrics did not reflect active sections and academic years");
     await page.locator('[data-tab="import"]').click();
+    await page.screenshot({ path: path.join(artifactDir, "admin-excel-import-desktop.png"), fullPage: true });
     if (!(await page.locator("#importStep1").getAttribute("class")).includes("is-current")) throw new Error("Excel import guided stepper did not start at Choose file");
     if (!(await page.locator(".import-dropzone").isVisible())) throw new Error("Excel import file dropzone did not render");
     await page.locator('[data-tab="students"]').click();
@@ -120,8 +130,10 @@ async function mockApi(page, admin = true) {
     await page.keyboard.press("End");
     if (await page.locator('[data-tab="audit"]').getAttribute("aria-selected") !== "true") throw new Error("End did not activate the final Audit Log tab");
     await page.locator('[data-tab="profile"]').click();
+    await page.screenshot({ path: path.join(artifactDir, "admin-profile-desktop.png"), fullPage: true });
     await page.locator("#adminCurrentUsername").getByText("integration-admin").waitFor();
     await page.locator('[data-tab="audit"]').click();
+    await page.screenshot({ path: path.join(artifactDir, "admin-audit-desktop.png"), fullPage: true });
     await page.locator("#auditRows").getByText("student.create").waitFor();
     if (!(await page.locator("#auditRows").textContent()).includes("<Sample Student>")) throw new Error("Audit details were not safely displayed as text");
     await page.locator("#auditNext").click();
@@ -130,6 +142,7 @@ async function mockApi(page, admin = true) {
     await page.locator("#auditPrev").click();
     await page.locator("#auditRows").getByText("student.create").waitFor();
     await page.locator('[data-tab="fees"]').click();
+    await page.screenshot({ path: path.join(artifactDir, "admin-fees-desktop.png"), fullPage: true });
     await page.locator("#feeRows").getByText("Sample Student").waitFor();
     await page.locator('[data-fee-history="fee-1"]').click();
     await page.locator("#feeHistoryDialog").waitFor({ state: "visible" });
@@ -137,6 +150,7 @@ async function mockApi(page, admin = true) {
     if (!(await page.locator("#feeHistoryRows a").getAttribute("href")).includes("receipt.html?id=")) throw new Error("Payment history did not link the printable receipt");
     await page.locator("#closeFeeHistory").click();
     await page.setViewportSize({ width: 390, height: 844 });
+    await page.screenshot({ path: path.join(artifactDir, "admin-fees-mobile-390.png"), fullPage: true });
     await page.locator('[data-fee-history="fee-1"]').click();
     await page.locator("#feeHistoryDialog").waitFor({ state: "visible" });
     const historyDialogWidth = await page.locator("#feeHistoryDialog .panel").evaluate(node => node.getBoundingClientRect().width);
