@@ -63,6 +63,7 @@ async function mockApi(page, admin = true) {
   try {
     browser = await chromium.launch({ headless: true });
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await page.addInitScript(() => { window.__receiptPrintCalled = false; window.print = () => { window.__receiptPrintCalled = true; }; });
     page.on("pageerror", error => failures.push(error.message));
     await mockApi(page, true);
     await page.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
@@ -134,6 +135,17 @@ async function mockApi(page, admin = true) {
     const historyDialogWidth = await page.locator("#feeHistoryDialog .panel").evaluate(node => node.getBoundingClientRect().width);
     if (historyDialogWidth > 390) throw new Error("Payment history dialog overflows mobile viewport");
     await page.locator("#closeFeeHistory").click();
+    for (const width of [768, 390, 360]) {
+      await page.setViewportSize({ width, height: 844 });
+      const layout = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        tableViewport: document.querySelector(".student-table-wrap")?.clientWidth || 0,
+        tableContent: document.querySelector(".student-table-wrap")?.scrollWidth || 0
+      }));
+      if (layout.document > layout.viewport + 1) throw new Error("Admin Fees register causes page overflow at " + width + "px: " + JSON.stringify(layout));
+      if (layout.tableViewport && layout.tableContent < layout.tableViewport) throw new Error("Admin Fees table scroll container measurement is invalid at " + width + "px");
+    }
     await page.setViewportSize({ width: 1440, height: 900 });
     if (await page.locator("#feeCount").textContent() !== "1") throw new Error("Fee register did not load its summary metrics");
     await page.locator('[data-tab="accounts"]').click();
@@ -150,6 +162,8 @@ async function mockApi(page, admin = true) {
     await page.locator("#receiptCard").waitFor({ state: "visible" });
     await page.getByText("KPRV-2026-AB12CD34").waitFor();
     if (await page.locator("#printReceipt").isDisabled()) throw new Error("Printable receipt action did not become available");
+    await page.locator("#printReceipt").click();
+    if (!(await page.evaluate(() => window.__receiptPrintCalled))) throw new Error("Printable receipt button did not invoke the browser print action");
     await page.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
     await page.locator("#dashboard").waitFor({ state: "visible" });
     await page.locator('[data-tab="fees"]').click();
