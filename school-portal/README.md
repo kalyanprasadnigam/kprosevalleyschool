@@ -109,3 +109,5 @@ Webhook URL: `https://<approved-worker-host>/api/webhooks/razorpay`. Subscribe t
 
 
 Parent receipts are available through a separate parent-authorized endpoint. Receipt page selects the Admin or Parent endpoint based on the authenticated session; the Worker rechecks linked-child ownership before returning any receipt data. Webhook event IDs are considered duplicates only after `processed_at` is set, allowing Razorpay retries to recover from transient processing failures.
+
+A single failed Razorpay payment attempt does not close its order; parents may retry another attempt against the same order. If the outstanding fee balance changes while an order remains open (for example, an office-recorded payment), checkout refuses to reuse that stale amount and asks the parent to contact the school office.
