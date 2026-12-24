@@ -103,7 +103,7 @@ const server = createServer(async (req, res) => {
         if (parentCheckoutRequests !== 1 || parentVerifyRequests !== 1) throw new Error("Parent Pay now did not complete the mocked secure checkout/verification flow");
         await page.locator("#parentFeeRows a.fee-receipt").click();
         await page.locator("#receiptCard").waitFor({ state: "visible" });
-        if ((await page.locator("#paymentMode").textContent()) !== "Online · Razorpay") throw new Error("Parent online receipt payment mode did not render");
+        if ((await page.locator("#paymentMode").textContent()) !== "Online · Cashfree") throw new Error("Parent online receipt payment mode did not render");
         if ((await page.locator("#paymentReference").textContent()) !== "123456789") throw new Error("Parent online receipt reference did not render");
         await page.locator("#parentFeeRows button.fee-pay").click();
         await page.getByText("Cashfree payment verified successfully.", { exact: false }).waitFor();
