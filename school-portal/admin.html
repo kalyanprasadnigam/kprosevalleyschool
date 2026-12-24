@@ -1073,6 +1073,25 @@ async function restore(){csrf=cookie("__Host-kprv_csrf");try{const d=await api("
   },{passive:true});
 })();
 
+
+/* Accessible password visibility controls for sign-in and forced password update. */
+(function(){
+  document.querySelectorAll('#loginPanel input[type="password"],#passwordPanel input[type="password"]').forEach(input=>{
+    const wrap=document.createElement("div");wrap.className="password-control";
+    input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+    const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";
+    toggle.textContent="Show";toggle.setAttribute("aria-label","Show "+(input.id==="password"?"password":input.id==="currentPassword"?"current password":"new password"));
+    toggle.setAttribute("aria-pressed","false");
+    toggle.addEventListener("click",()=>{
+      const reveal=input.type==="password";input.type=reveal?"text":"password";
+      toggle.textContent=reveal?"Hide":"Show";toggle.setAttribute("aria-pressed",String(reveal));
+      toggle.setAttribute("aria-label",(reveal?"Hide ":"Show ")+(input.id==="password"?"password":input.id==="currentPassword"?"current password":"new password"));
+      input.focus();
+    });
+    wrap.appendChild(toggle);
+  });
+})();
+
 </script>
 
 
