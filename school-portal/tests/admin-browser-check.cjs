@@ -215,11 +215,6 @@ async function mockApi(page, admin = true) {
     await page.locator("#adminProfileForm button[type=submit]").click();
     await page.locator("#adminProfileMsg").getByText("Administrator username updated successfully.").waitFor();
     if (await page.locator("#adminCurrentUsername").textContent() !== "admin-updated") throw new Error("Admin username was not updated in the profile panel");
-    await page.locator("#logout").click();
-    await page.locator("#loginPanel").waitFor({ state: "visible" });
-    if (!(await page.locator("#loginMsg").textContent()).includes("signed out")) throw new Error("Admin logout did not return to the sign-in screen");
-
-
     await page.locator('[data-tab="students"]').click();
     await page.setViewportSize({ width: 390, height: 844 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
@@ -236,6 +231,9 @@ async function mockApi(page, admin = true) {
       tabsColumns: getComputedStyle(document.querySelector("#dashboard .tabs")).gridTemplateColumns.split(" ").length
     }));
     if (mobileWorkspace.columns !== 1 || mobileWorkspace.tabsDisplay !== "grid" || mobileWorkspace.tabsColumns !== 2) throw new Error("Mobile Admin workspace did not switch to the compact two-column tab navigation");
+    await page.locator("#logout").click();
+    await page.locator("#loginPanel").waitFor({ state: "visible" });
+    if (!(await page.locator("#loginMsg").textContent()).includes("signed out")) throw new Error("Admin logout did not return to the sign-in screen");
     if (failures.length) throw new Error("Browser page errors: " + failures.join("; "));
 
     const nonAdmin = await browser.newPage({ viewport: { width: 1440, height: 900 } });
