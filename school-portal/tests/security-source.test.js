@@ -836,3 +836,13 @@ test("Parent receipt API is parent-role and linked-child scoped", () => {
 test("Razorpay webhook only short-circuits events after successful processing", () => {
   assert.match(source, /SELECT id, processed_at AS processedAt FROM payment_webhook_events[\s\S]*?if \(prior\?\.processedAt\) return json\(\{ received: true, duplicate: true \}\)/);
 });
+
+
+test("Razorpay checkout refuses to reuse an open order when the outstanding balance has changed", () => {
+  assert.match(source, /if \(Number\(existingPending\.amountPaise\) !== amountPaise\)[\s\S]*?different balance/);
+});
+
+test("A single failed Razorpay payment attempt does not close its reusable order", () => {
+  assert.match(source, /event\.event === "payment\.failed"[\s\S]*?does not close the Razorpay order/);
+  assert.doesNotMatch(source, /UPDATE fee_payments SET status = 'failed' WHERE provider = 'razorpay' AND provider_order_id/);
+});
