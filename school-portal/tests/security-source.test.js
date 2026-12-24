@@ -771,7 +771,7 @@ test("Printable fee receipt page reads only the Admin-authorized receipt endpoin
   assert.ok(adminPage.includes('id="feeReceiptLink"'));
   assert.ok(adminPage.includes('receipt.html?id='));
   assert.ok(receiptPage.includes('id="paymentMode"'));
-  assert.ok(receiptPage.includes('r.paymentProvider==="razorpay"'));
+  assert.ok(receiptPage.includes('r.paymentProvider==="cashfree"'));
 });
 
 test("Admin profile username change requires re-authentication and is audit logged", () => {
@@ -801,11 +801,11 @@ test("Admin Audit Log viewer uses the protected paginated API and safely renders
 });
 
 
-test("Razorpay parent checkout is parent-scoped, CSRF protected and never trusts browser success alone", () => {
-  assert.match(source, /async function handleParentFeeCheckout\(request, env, chargeId\)[\s\S]*?requireParent\(request, env\)[\s\S]*?requireCsrf\(request, auth\.session\)[\s\S]*?student_guardians sg[\s\S]*?api\.razorpay\.com\/v1\/orders/);
-  assert.match(source, /async function handleParentFeeVerify\(request, env\)[\s\S]*?hmacSha256Hex\(env\.RAZORPAY_KEY_SECRET[\s\S]*?api\.razorpay\.com\/v1\/payments\/[\s\S]*?providerPayment\.status !== "captured"/);
-  assert.match(source, /async function handleRazorpayWebhook\(request, env\)[\s\S]*?X-Razorpay-Signature[\s\S]*?payment_webhook_events[\s\S]*?payment\.captured/);
-  assert.match(source, /url\.pathname === "\/api\/webhooks\/razorpay"/);
+test("Cashfree parent checkout is parent-scoped, CSRF protected and never trusts browser success alone", () => {
+  assert.match(source, /async function handleParentFeeCheckout\(request, env, chargeId\)[\s\S]*?requireParent\(request, env\)[\s\S]*?requireCsrf\(request, auth\.session\)[\s\S]*?student_guardians sg[\s\S]*?api\.cashfree\.com\/v1\/orders/);
+  assert.match(source, /async function handleParentFeeVerify\(request, env\)[\s\S]*?hmacSha256Hex\(env\.CASHFREE_KEY_SECRET[\s\S]*?api\.cashfree\.com\/v1\/payments\/[\s\S]*?providerPayment\.status !== "captured"/);
+  assert.match(source, /async function handleCashfreeWebhook\(request, env\)[\s\S]*?X-Cashfree-Signature[\s\S]*?payment_webhook_events[\s\S]*?payment\.captured/);
+  assert.match(source, /url\.pathname === "\/api\/webhooks\/cashfree"/);
   assert.match(source, /parentCheckoutPath[\s\S]*?handleParentFeeCheckout/);
 });
 
@@ -813,13 +813,13 @@ test("Parent fee table offers Pay now only for an outstanding non-waived balance
   assert.match(parentPage, /<th>Action<\/th>/);
   assert.match(parentPage, /async function payFee\(fee, button\)/);
   assert.match(parentPage, /fee\.balancePaise>0&&fee\.status!=="waived"/);
-  assert.match(parentPage, /razorpay_payment_id/);
+  assert.match(parentPage, /cashfree_payment_id/);
   assert.match(parentPage, /If money was debited, do not pay again/);
 });
 
 
-test("Razorpay checkout reuses one open order per fee charge to prevent concurrent duplicate attempts", () => {
-  assert.match(source, /existingPending[\s\S]*?provider_order_id IS NOT NULL[\s\S]*?WHERE NOT EXISTS[\s\S]*?provider = 'razorpay' AND status = 'created'/);
+test("Cashfree checkout reuses one open order per fee charge to prevent concurrent duplicate attempts", () => {
+  assert.match(source, /existingPending[\s\S]*?provider_order_id IS NOT NULL[\s\S]*?WHERE NOT EXISTS[\s\S]*?provider = 'cashfree' AND status = 'created'/);
   assert.match(source, /A payment attempt is already being prepared/);
   assert.match(source, /provider_payment_id = \?, status = 'success'/);
 });
@@ -833,16 +833,16 @@ test("Parent receipt API is parent-role and linked-child scoped", () => {
   assert.match(receiptPage, /sessionData\.user\.role==="parent"\?["']\/api\/parent\/fees\/payments\//);
 });
 
-test("Razorpay webhook only short-circuits events after successful processing", () => {
+test("Cashfree webhook only short-circuits events after successful processing", () => {
   assert.match(source, /SELECT id, processed_at AS processedAt FROM payment_webhook_events[\s\S]*?if \(prior\?\.processedAt\) return json\(\{ received: true, duplicate: true \}\)/);
 });
 
 
-test("Razorpay checkout refuses to reuse an open order when the outstanding balance has changed", () => {
+test("Cashfree checkout refuses to reuse an open order when the outstanding balance has changed", () => {
   assert.match(source, /if \(Number\(existingPending\.amountPaise\) !== amountPaise\)[\s\S]*?different balance/);
 });
 
-test("A single failed Razorpay payment attempt does not close its reusable order", () => {
-  assert.match(source, /event\.event === "payment\.failed"[\s\S]*?does not close the Razorpay order/);
-  assert.doesNotMatch(source, /UPDATE fee_payments SET status = 'failed' WHERE provider = 'razorpay' AND provider_order_id/);
+test("A single failed Cashfree payment attempt does not close its reusable order", () => {
+  assert.match(source, /event\.event === "payment\.failed"[\s\S]*?does not close the Cashfree order/);
+  assert.doesNotMatch(source, /UPDATE fee_payments SET status = 'failed' WHERE provider = 'cashfree' AND provider_order_id/);
 });
