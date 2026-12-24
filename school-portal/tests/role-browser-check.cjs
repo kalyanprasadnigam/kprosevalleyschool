@@ -33,6 +33,12 @@ const server = createServer(async (req, res) => {
     let role = "teacher";
     let signedIn = false;
     let forcePasswordChange = false;
+    let parentCheckoutRequests = 0;
+    let parentVerifyRequests = 0;
+    await page.route("https://checkout.razorpay.com/v1/checkout.js", route => route.fulfill({
+      status: 200, contentType: "application/javascript",
+      body: 'window.Razorpay = class { constructor(options) { this.options = options; } on() {} open() { this.options.handler({ razorpay_order_id: "order_test123", razorpay_payment_id: "pay_test123", razorpay_signature: "' + "a".repeat(64) + '" }); } };'
+    }));
     await page.route("**/api/**", async route => {
       const request = route.request();
       const pathname = new URL(request.url()).pathname;
@@ -58,11 +64,17 @@ const server = createServer(async (req, res) => {
         body = { parent: { fullName: "Sample Parent" }, children: [
           { fullName: "Sample Child", admissionNumber: "KPRV-002", className: "Class 5", sectionName: "B", academicYear: "2026-2027", admissionDate: "2026-04-02" }
         ] };
+      } else if (pathname === "/api/parent/fees/00000000-0000-4000-8000-000000000002/checkout" && request.method() === "POST") {
+        parentCheckoutRequests++;
+        body = { paymentId: "00000000-0000-4000-8000-000000000003", orderId: "order_test123", amountPaise: 45000, currency: "INR", keyId: "rzp_test_mock", schoolName: "K.P. Rose Valley School", description: "Monthly fee" };
+      } else if (pathname === "/api/parent/fees/verify" && request.method() === "POST") {
+        parentVerifyRequests++;
+        body = { success: true, receiptNumber: "KPRV-2026-ONLINE123" };
       } else if (pathname === "/api/parent/fees/payments/00000000-0000-4000-8000-000000000001/receipt") {
         body = { receipt: { receiptNumber: "KPRV-2026-AB12CD34", studentName: "Sample Child", admissionNumber: "KPRV-002", className: "Class 5", sectionName: "B", feeTitle: "Monthly fee", feeTypeLabel: "Regular / Monthly Fee", academicYear: "2026-2027", periodLabel: "December 2026", chargeAmountPaise: 90000, amountPaise: 45000, paymentProvider: "razorpay", providerPaymentId: "pay_test123", issuedAt: "2026-12-23T10:00:00.000Z" } };
       } else if (pathname === "/api/parent/fees") {
         body = { feeCharges: [
-          { id: "fee-1", latestPaymentId: "00000000-0000-4000-8000-000000000001", childName: "Sample Child", title: "Monthly fee", periodLabel: "December 2026", amountPaise: 90000, paidPaise: 45000, balancePaise: 45000, status: "part_paid", dueDate: "2026-12-31" }
+          { id: "00000000-0000-4000-8000-000000000002", latestPaymentId: "00000000-0000-4000-8000-000000000001", childName: "Sample Child", title: "Monthly fee", periodLabel: "December 2026", amountPaise: 90000, paidPaise: 45000, balancePaise: 45000, status: "part_paid", dueDate: "2026-12-31" }
         ] };
       }
       console.log("API mock:", request.method(), pathname, "=>", status, "role:", role, "signedIn:", signedIn);
@@ -86,6 +98,9 @@ const server = createServer(async (req, res) => {
         if (!(await page.locator("#parentFeeRows").textContent()).includes("450.00")) throw new Error("Parent fee balance did not render");
         await page.locator("#parentFeeRows a.fee-receipt").waitFor();
         if (!(await page.locator("#parentFeeRows a.fee-receipt").getAttribute("href")).includes("00000000-0000-4000-8000-000000000001")) throw new Error("Parent receipt link was not scoped to the latest verified payment");
+        await page.locator("#parentFeeRows button.fee-pay").click();
+        await page.getByText("Payment verified successfully.", { exact: false }).waitFor();
+        if (parentCheckoutRequests !== 1 || parentVerifyRequests !== 1) throw new Error("Parent Pay now did not complete the mocked secure checkout/verification flow");
         await page.locator("#parentFeeRows a.fee-receipt").click();
         await page.locator("#receiptCard").waitFor({ state: "visible" });
         if ((await page.locator("#paymentMode").textContent()) !== "Online · Razorpay") throw new Error("Parent online receipt payment mode did not render");
