@@ -99,6 +99,26 @@ async function mockApi(page, admin = true) {
     if (adminA11y.unnamed.length) throw new Error("Admin dashboard has visible controls without accessible names: " + JSON.stringify(adminA11y.unnamed));
     if (adminA11y.duplicates.length) throw new Error("Admin dashboard has duplicate IDs: " + adminA11y.duplicates.join(", "));
     if (adminA11y.visibleHeadings !== 1) throw new Error("Admin dashboard should expose exactly one visible H1, found " + adminA11y.visibleHeadings);
+    const adminTabs = page.locator("#dashboard > .tabs button[data-tab]");
+    for (let index = 0; index < await adminTabs.count(); index++) {
+      const tab = adminTabs.nth(index);
+      const tabName = await tab.getAttribute("data-tab");
+      await tab.click();
+      await page.locator('#dashboard > section[role="tabpanel"]:visible').waitFor();
+      const tabA11y = await page.evaluate(() => {
+        const visible = node => !!(node.getClientRects().length && getComputedStyle(node).visibility !== "hidden");
+        const controls = [...document.querySelectorAll('#dashboard > section[role="tabpanel"] button, #dashboard > section[role="tabpanel"] input, #dashboard > section[role="tabpanel"] select, #dashboard > section[role="tabpanel"] textarea')].filter(node => visible(node) && !node.disabled && node.type !== "hidden");
+        const unnamed = controls.filter(node => {
+          const text = (node.innerText || node.value || "").trim();
+          const labelled = node.getAttribute("aria-label") || node.getAttribute("title") || node.labels?.length || node.getAttribute("aria-labelledby");
+          return !text && !labelled;
+        }).map(node => ({ tag: node.tagName, id: node.id, type: node.type || "" }));
+        return { unnamed, visibleHeadings: [...document.querySelectorAll("#dashboard > section[role=tabpanel] h1")].filter(visible).length };
+      });
+      if (tabA11y.unnamed.length) throw new Error("Admin " + tabName + " tab has unnamed visible controls: " + JSON.stringify(tabA11y.unnamed));
+      if (tabA11y.visibleHeadings > 1) throw new Error("Admin " + tabName + " tab exposes multiple visible H1 headings");
+    }
+    await page.locator('#dashboard > .tabs button[data-tab="students"]').click();
     await page.screenshot({ path: path.join(artifactDir, "admin-students-desktop.png"), fullPage: true });
     await page.getByText("Archived Student").waitFor();
     const studentSummary = await page.evaluate(() => ({
