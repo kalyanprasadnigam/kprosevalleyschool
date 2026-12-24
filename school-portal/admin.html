@@ -372,7 +372,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <main>
 <section id="loginPanel" class="panel login"><h1>Admin login</h1><p>Sign in with your school administrator account.</p><form id="loginForm" class="section"><label for="username">Username</label><input id="username" autocomplete="username" required maxlength="80"><div class="section"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required maxlength="256"></div><div class="actions section"><button>Sign in</button></div></form><div id="loginMsg" class="notice hidden" role="status"></div></section>
 <section id="passwordPanel" class="panel login hidden"><h1>Change password</h1><p>A password update is required before continuing.</p><form id="passwordForm" class="section"><label for="currentPassword">Current password</label><input id="currentPassword" type="password" required><div class="section"><label for="newPassword">New password (minimum 12 characters)</label><input id="newPassword" type="password" minlength="12" required></div><div class="actions section"><button>Update password</button></div></form><div id="passwordMsg" class="notice hidden" role="status"></div></section>
-<section id="dashboard" class="hidden"><div class="row"><div><h1>Admin Dashboard</h1><p id="welcome"></p></div><span class="pill">Administrator</span></div><div class="tabs" role="tablist" aria-label="Admin dashboard sections"><button id="studentsTabButton" type="button" role="tab" aria-controls="studentsTab" tabindex="0" data-tab="students" aria-selected="true">Students</button><button id="classesTabButton" type="button" role="tab" aria-controls="classesTab" tabindex="-1" data-tab="classes" aria-selected="false">Classes & Sections</button><button id="importTabButton" type="button" role="tab" aria-controls="importTab" tabindex="-1" data-tab="import" aria-selected="false">Excel Import</button><button id="accountsTabButton" type="button" role="tab" aria-controls="accountsTab" tabindex="-1" data-tab="accounts" aria-selected="false">Accounts & Teachers</button><button id="feesTabButton" type="button" role="tab" aria-controls="feesTab" tabindex="-1" data-tab="fees" aria-selected="false">Fees</button><button id="profileTabButton" type="button" role="tab" aria-controls="profileTab" tabindex="-1" data-tab="profile" aria-selected="false">Profile Settings</button></div>
+<section id="dashboard" class="hidden"><div class="row"><div><h1>Admin Dashboard</h1><p id="welcome"></p></div><span class="pill">Administrator</span></div><div class="tabs" role="tablist" aria-label="Admin dashboard sections"><button id="studentsTabButton" type="button" role="tab" aria-controls="studentsTab" tabindex="0" data-tab="students" aria-selected="true">Students</button><button id="classesTabButton" type="button" role="tab" aria-controls="classesTab" tabindex="-1" data-tab="classes" aria-selected="false">Classes & Sections</button><button id="importTabButton" type="button" role="tab" aria-controls="importTab" tabindex="-1" data-tab="import" aria-selected="false">Excel Import</button><button id="accountsTabButton" type="button" role="tab" aria-controls="accountsTab" tabindex="-1" data-tab="accounts" aria-selected="false">Accounts & Teachers</button><button id="feesTabButton" type="button" role="tab" aria-controls="feesTab" tabindex="-1" data-tab="fees" aria-selected="false">Fees</button><button id="profileTabButton" type="button" role="tab" aria-controls="profileTab" tabindex="-1" data-tab="profile" aria-selected="false">Profile Settings</button><button id="auditTabButton" type="button" role="tab" aria-controls="auditTab" tabindex="-1" data-tab="audit" aria-selected="false">Audit Log</button></div>
 <section id="studentsTab" class="panel" role="tabpanel" aria-labelledby="studentsTabButton" tabindex="0"><div class="row"><div><h2>Student Management</h2><p>Search, add, edit and archive records.</p></div><button id="addStudent" type="button">+ Add student</button></div><div class="student-overview" aria-label="Current student page summary">
   <article class="student-metric"><span class="metric-icon">▤</span><div><small>Records on this page</small><strong id="studentPageCount" aria-live="polite">—</strong></div></article>
   <article class="student-metric"><span class="metric-icon active-icon">✓</span><div><small>Active on this page</small><strong id="studentActiveCount">—</strong></div></article>
@@ -419,6 +419,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
     <div class="full"><button id="saveAdminProfile" type="submit">Save new username</button></div>
   </form>
   <div id="adminProfileMsg" class="notice hidden" role="status" aria-live="polite"></div>
+</section>
+<section id="auditTab" class="panel hidden" role="tabpanel" aria-labelledby="auditTabButton" tabindex="0">
+  <div class="row"><div><h2>Security & Activity Log</h2><p>Recent administrator and system actions. Sensitive credentials and tokens are never displayed.</p></div><button id="refreshAudit" class="secondary" type="button">Refresh log</button></div>
+  <div class="toolbar" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto">
+    <div><label for="auditActionFilter">Action</label><select id="auditActionFilter"><option value="">All actions</option><option value="account.create">Account created</option><option value="account.update">Account updated</option><option value="student.create">Student created</option><option value="student.update">Student updated</option><option value="fee.charge.create">Fee charge created</option><option value="fee.payment.manual">Manual fee payment</option><option value="admin.username.change">Admin username changed</option></select></div>
+    <div><label for="auditEntityFilter">Record type</label><select id="auditEntityFilter"><option value="">All record types</option><option value="user">User</option><option value="student">Student</option><option value="fee_charge">Fee charge</option><option value="fee_payment">Fee payment</option><option value="teacher_class_section">Teacher assignment</option></select></div>
+    <button id="applyAuditFilters" type="button">Apply filters</button>
+  </div>
+  <div id="auditMsg" class="notice hidden" role="status" aria-live="polite"></div>
+  <div class="table-wrap"><table><thead><tr><th>Date & time</th><th>Actor</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody id="auditRows"><tr><td colspan="5">Open Audit Log to load activity.</td></tr></tbody></table></div>
+  <div class="row section"><span id="auditPage" aria-live="polite">Page 1</span><div class="actions"><button id="auditPrev" class="secondary" type="button" disabled>Previous</button><button id="auditNext" class="secondary" type="button" disabled>Next</button></div></div>
+  <p class="section">This viewer is read-only. Retention and deletion rules require a separate school-approved policy; no automatic log deletion is enabled.</p>
 </section>
 <section id="feesTab" class="panel hidden" role="tabpanel" aria-labelledby="feesTabButton" tabindex="0">
   <div class="row"><div><h2>Fees Management</h2><p>Create regular, registration, trip and manual extra charges for a class or section.</p></div><button id="refreshFees" class="secondary" type="button">Refresh fees</button></div>
@@ -675,8 +687,39 @@ $("adminProfileForm").addEventListener("submit",async event=>{
 });
 const adminTabs=Array.from(document.querySelectorAll("[data-tab]"));
 document.querySelector(".tabs").addEventListener("keydown",e=>{if(!["ArrowRight","ArrowLeft","Home","End"].includes(e.key))return;const current=adminTabs.indexOf(document.activeElement);if(current<0)return;e.preventDefault();const next=e.key==="Home"?0:e.key==="End"?adminTabs.length-1:(current+(e.key==="ArrowRight"?1:-1)+adminTabs.length)%adminTabs.length;adminTabs[next].focus();adminTabs[next].click()});
-adminTabs.forEach(b=>b.addEventListener("click",()=>{adminTabs.forEach(t=>{t.setAttribute("aria-selected",String(t===b));t.setAttribute("tabindex",t===b?"0":"-1")});$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");$("accountsTab").classList.toggle("hidden",b.dataset.tab!=="accounts");$("feesTab").classList.toggle("hidden",b.dataset.tab!=="fees");if(b.dataset.tab==="fees"){populateFeeClassOptions();loadFees()}$("profileTab").classList.toggle("hidden",b.dataset.tab!=="profile");if(b.dataset.tab==="profile")loadAdminProfile();if(b.dataset.tab==="import")loadImportHistory(true);if(b.dataset.tab==="accounts"){loadAccounts();loadTeacherAssignments()}}));
+adminTabs.forEach(b=>b.addEventListener("click",()=>{adminTabs.forEach(t=>{t.setAttribute("aria-selected",String(t===b));t.setAttribute("tabindex",t===b?"0":"-1")});$("studentsTab").classList.toggle("hidden",b.dataset.tab!=="students");$("classesTab").classList.toggle("hidden",b.dataset.tab!=="classes");$("importTab").classList.toggle("hidden",b.dataset.tab!=="import");$("accountsTab").classList.toggle("hidden",b.dataset.tab!=="accounts");$("feesTab").classList.toggle("hidden",b.dataset.tab!=="fees");if(b.dataset.tab==="fees"){populateFeeClassOptions();loadFees()}$("profileTab").classList.toggle("hidden",b.dataset.tab!=="profile");$("auditTab").classList.toggle("hidden",b.dataset.tab!=="audit");if(b.dataset.tab==="profile")loadAdminProfile();if(b.dataset.tab==="audit")loadAuditLogs(true);if(b.dataset.tab==="import")loadImportHistory(true);if(b.dataset.tab==="accounts"){loadAccounts();loadTeacherAssignments()}}));
 
+let auditOffset=0,auditHasMore=false,auditLoading=false,auditRequest=0;
+async function loadAuditLogs(reset){
+  if(auditLoading)return;
+  if(reset)auditOffset=0;
+  const request=++auditRequest,limit=50,action=$("auditActionFilter").value,entityType=$("auditEntityFilter").value;
+  auditLoading=true;$("auditRows").innerHTML='<tr><td colspan="5">Loading activity…</td></tr>';hide("auditMsg");
+  $("auditPrev").disabled=true;$("auditNext").disabled=true;
+  try{
+    const params=new URLSearchParams({limit:String(limit),offset:String(auditOffset)});
+    if(action)params.set("action",action);if(entityType)params.set("entityType",entityType);
+    const data=await api("/admin/audit-logs?"+params.toString());
+    if(request!==auditRequest)return;
+    const logs=Array.isArray(data.logs)?data.logs:[];
+    auditHasMore=Boolean(data.hasMore);
+    $("auditRows").innerHTML=logs.length?logs.map(item=>{
+      const details=item.details&&typeof item.details==="object"?JSON.stringify(item.details):"—";
+      const stamp=item.createdAt?new Date(item.createdAt).toLocaleString():"—";
+      return "<tr><td>"+esc(stamp)+"</td><td>"+esc(item.actorUsername||"System")+"</td><td><strong>"+esc(item.action)+"</strong></td><td>"+esc(item.entityType||"—")+"<br><small>"+esc(item.entityId||"")+"</small></td><td><details><summary>View details</summary><small>"+esc(details)+"</small></details></td></tr>";
+    }).join(""):'<tr><td colspan="5">No activity matches these filters.</td></tr>';
+    $("auditPage").textContent="Page "+(Math.floor(auditOffset/limit)+1)+" · "+logs.length+" entries";
+    $("auditPrev").disabled=auditOffset===0;$("auditNext").disabled=!auditHasMore;
+  }catch(error){
+    if(request!==auditRequest)return;
+    auditHasMore=false;$("auditRows").innerHTML='<tr><td colspan="5">Activity could not be loaded.</td></tr>';
+    msg("auditMsg",error.message+" Select Refresh to retry.","error");
+  }finally{if(request===auditRequest)auditLoading=false}
+}
+$("refreshAudit").addEventListener("click",()=>loadAuditLogs(false));
+$("applyAuditFilters").addEventListener("click",()=>loadAuditLogs(true));
+$("auditPrev").addEventListener("click",()=>{if(auditLoading||auditOffset===0)return;auditOffset=Math.max(0,auditOffset-50);loadAuditLogs(false)});
+$("auditNext").addEventListener("click",()=>{if(auditLoading||!auditHasMore)return;auditOffset+=50;loadAuditLogs(false)});
 let accountSearchTimer=null,accountStudentResults=[],accountStudentRequest=0;
 function updateAccountRole(){
   const role=$("accountRole").value;
