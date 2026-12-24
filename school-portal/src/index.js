@@ -399,17 +399,28 @@ async function handleAdminFeeReceipt(request, env, paymentId) {
 }
 
 
-async function hmacSha256Hex(secret, message) {
+async function hmacSha256Base64(secret, message) {
   const key = await crypto.subtle.importKey(
     "raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
   );
   const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, encoder.encode(message)));
-  return [...signature].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  let binary = "";
+  for (const byte of signature) binary += String.fromCharCode(byte);
+  return btoa(binary);
 }
 
-async function razorpayAuth(env) {
-  if (env.RAZORPAY_MODE !== "test" || !env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) return null;
-  return "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET);
+async function cashfreeConfig(env) {
+  if (env.CASHFREE_MODE !== "sandbox" || !env.CASHFREE_APP_ID || !env.CASHFREE_SECRET_KEY) return null;
+  return {
+    baseUrl: "https://sandbox.cashfree.com/pg",
+    headers: {
+      "x-client-id": env.CASHFREE_APP_ID,
+      "x-client-secret": env.CASHFREE_SECRET_KEY,
+      "x-api-version": "2025-01-01",
+      "content-type": "application/json",
+      accept: "application/json",
+    },
+  };
 }
 
 async function handleParentFeeCheckout(request, env, chargeId) {
@@ -419,13 +430,17 @@ async function handleParentFeeCheckout(request, env, chargeId) {
   if (!isSameOrigin(request) || !(await requireCsrf(request, auth.session))) {
     return json({ error: "Security token check failed." }, 403);
   }
-  const authorization = await razorpayAuth(env);
-  if (!authorization) return json({ error: "Online payments are not configured yet. Please contact the school office." }, 503);
+  const provider = await cashfreeConfig(env);
+  if (!provider) return json({ error: "Cashfree Sandbox is not configured yet. Please contact the school office." }, 503);
   const guardian = await env.DB.prepare(
-    "SELECT gp.id FROM guardian_profiles gp JOIN users u ON u.id = gp.user_id " +
+    "SELECT gp.id, gp.full_name AS fullName, gp.phone, gp.email FROM guardian_profiles gp JOIN users u ON u.id = gp.user_id " +
     "WHERE gp.user_id = ? AND u.is_active = 1 AND u.role = 'parent' LIMIT 1",
   ).bind(auth.session.user_id).first();
   if (!guardian) return json({ error: "Parent profile is inactive or unavailable." }, 403);
+  const phone = String(guardian.phone || "").replace(/[^\d]/g, "");
+  if (!/^\d{10,15}$/.test(phone)) {
+    return json({ error: "Please ask the school office to update the parent mobile number before online payment." }, 409);
+  }
   const charge = await env.DB.prepare(
     "SELECT c.id, c.title, c.amount_paise AS amountPaise, c.status, s.full_name AS childName, " +
     "COALESCE((SELECT SUM(p.amount_paise) FROM fee_payments p WHERE p.charge_id = c.id AND p.status = 'success'), 0) AS paidPaise " +
@@ -442,69 +457,75 @@ async function handleParentFeeCheckout(request, env, chargeId) {
 
   const existingPending = await env.DB.prepare(
     "SELECT id AS paymentId, provider_order_id AS orderId, amount_paise AS amountPaise " +
-    "FROM fee_payments WHERE charge_id = ? AND provider = 'razorpay' AND status = 'created' " +
+    "FROM fee_payments WHERE charge_id = ? AND provider = 'cashfree' AND status = 'created' " +
     "AND provider_order_id IS NOT NULL ORDER BY created_at DESC LIMIT 1",
   ).bind(chargeId).first();
   if (existingPending) {
     if (Number(existingPending.amountPaise) !== amountPaise) {
-      return json({
-        error: "An earlier online payment order is still open for a different balance. Please contact the school office before making another payment.",
-      }, 409);
+      return json({ error: "An earlier Cashfree order is still open for a different balance. Please contact the school office." }, 409);
+    }
+    const lookup = await fetch(provider.baseUrl + "/orders/" + encodeURIComponent(existingPending.orderId), { headers: provider.headers });
+    const order = await lookup.json().catch(() => ({}));
+    if (!lookup.ok || typeof order.payment_session_id !== "string") {
+      return json({ error: "The existing Cashfree order could not be resumed. Please contact the school office." }, 502);
     }
     return json({
       paymentId: existingPending.paymentId, orderId: existingPending.orderId,
-      amountPaise: Number(existingPending.amountPaise), currency: "INR",
-      keyId: env.RAZORPAY_KEY_ID, schoolName: "K.P. Rose Valley School", description: charge.title,
+      paymentSessionId: order.payment_session_id, amountPaise,
+      mode: "sandbox", description: charge.title,
     }, 200);
   }
 
   const paymentId = crypto.randomUUID();
   const created = await env.DB.prepare(
     "INSERT INTO fee_payments (id, charge_id, provider, amount_paise, status, initiated_by) " +
-    "SELECT ?, ?, 'razorpay', ?, 'created', ? WHERE NOT EXISTS (" +
-    "SELECT 1 FROM fee_payments WHERE charge_id = ? AND provider = 'razorpay' AND status = 'created')",
+    "SELECT ?, ?, 'cashfree', ?, 'created', ? WHERE NOT EXISTS (" +
+    "SELECT 1 FROM fee_payments WHERE charge_id = ? AND provider = 'cashfree' AND status = 'created')",
   ).bind(paymentId, chargeId, amountPaise, auth.session.user_id, chargeId).run();
   if (Number(created.meta?.changes || 0) !== 1) {
-    const pending = await env.DB.prepare(
-      "SELECT id AS paymentId, provider_order_id AS orderId, amount_paise AS amountPaise " +
-      "FROM fee_payments WHERE charge_id = ? AND provider = 'razorpay' AND status = 'created' LIMIT 1",
-    ).bind(chargeId).first();
-    if (pending?.orderId) return json({
-      paymentId: pending.paymentId, orderId: pending.orderId, amountPaise: Number(pending.amountPaise),
-      currency: "INR", keyId: env.RAZORPAY_KEY_ID, schoolName: "K.P. Rose Valley School", description: charge.title,
-    }, 200);
-    return json({ error: "A payment attempt is already being prepared. Please refresh in a moment." }, 409);
+    return json({ error: "A Cashfree payment order is already being prepared. Please refresh in a moment." }, 409);
   }
 
-  let orderResponse;
+  const orderId = "kprv_" + paymentId.replace(/-/g, "");
+  const origin = new URL(request.url).origin;
+  let response;
   try {
-    orderResponse = await fetch("https://api.razorpay.com/v1/orders", {
+    response = await fetch(provider.baseUrl + "/orders", {
       method: "POST",
-      headers: { Authorization: authorization, "Content-Type": "application/json" },
+      headers: provider.headers,
       body: JSON.stringify({
-        amount: amountPaise, currency: "INR", receipt: "kprv_" + paymentId.replace(/-/g, ""),
-        notes: { fee_payment_id: paymentId, fee_charge_id: chargeId },
+        order_id: orderId,
+        order_amount: Number((amountPaise / 100).toFixed(2)),
+        order_currency: "INR",
+        customer_details: {
+          customer_id: "parent_" + guardian.id.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40),
+          customer_name: String(guardian.fullName || "Parent").slice(0, 100),
+          customer_phone: phone,
+          ...(guardian.email ? { customer_email: String(guardian.email).slice(0, 100) } : {}),
+        },
+        order_note: ("School fee: " + charge.title).slice(0, 250),
+        order_meta: {
+          return_url: origin + "/school-portal/parent.html?payment_return=1&fee_payment_id=" + paymentId + "&order_id={order_id}",
+        },
       }),
     });
   } catch {
     await env.DB.prepare("UPDATE fee_payments SET status = 'failed' WHERE id = ? AND status = 'created'").bind(paymentId).run();
-    return json({ error: "Payment provider is temporarily unavailable. Please try again." }, 502);
+    return json({ error: "Cashfree is temporarily unavailable. Please try again." }, 502);
   }
-  const order = await orderResponse.json().catch(() => ({}));
-  if (!orderResponse.ok || typeof order.id !== "string" || order.amount !== amountPaise || order.currency !== "INR") {
+  const order = await response.json().catch(() => ({}));
+  if (!response.ok || order.order_id !== orderId || typeof order.payment_session_id !== "string" ||
+      Number((Number(order.order_amount) * 100).toFixed(0)) !== amountPaise || order.order_currency !== "INR") {
     await env.DB.prepare("UPDATE fee_payments SET status = 'failed' WHERE id = ? AND status = 'created'").bind(paymentId).run();
-    return json({ error: "Could not create a secure payment order. Please try again." }, 502);
+    return json({ error: "Cashfree could not create a valid payment session. Please try again." }, 502);
   }
-  const linkedOrder = await env.DB.prepare(
-    "UPDATE fee_payments SET provider_order_id = ? WHERE id = ? AND status = 'created'",
-  ).bind(order.id, paymentId).run();
-  if (Number(linkedOrder.meta?.changes || 0) !== 1) {
-    return json({ error: "The payment order could not be linked safely. Please contact the school office." }, 409);
+  const linked = await env.DB.prepare(
+    "UPDATE fee_payments SET provider_order_id = ? WHERE id = ? AND provider = 'cashfree' AND status = 'created'",
+  ).bind(orderId, paymentId).run();
+  if (Number(linked.meta?.changes || 0) !== 1) {
+    return json({ error: "The Cashfree order could not be linked safely. Please contact the school office." }, 409);
   }
-  return json({
-    paymentId, orderId: order.id, amountPaise, currency: "INR",
-    keyId: env.RAZORPAY_KEY_ID, schoolName: "K.P. Rose Valley School", description: charge.title,
-  }, 201);
+  return json({ paymentId, orderId, paymentSessionId: order.payment_session_id, amountPaise, mode: "sandbox", description: charge.title }, 201);
 }
 
 async function handleParentFeeVerify(request, env) {
@@ -514,16 +535,14 @@ async function handleParentFeeVerify(request, env) {
   if (!isSameOrigin(request) || !(await requireCsrf(request, auth.session))) {
     return json({ error: "Security token check failed." }, 403);
   }
-  const authorization = await razorpayAuth(env);
-  if (!authorization) return json({ error: "Online payments are not configured yet." }, 503);
+  const provider = await cashfreeConfig(env);
+  if (!provider) return json({ error: "Cashfree Sandbox is not configured yet." }, 503);
   let body;
   try { body = await readJson(request); } catch { return json({ error: "Invalid payment response." }, 400); }
   const feePaymentId = typeof body.feePaymentId === "string" ? body.feePaymentId : "";
-  const paymentId = typeof body.paymentId === "string" ? body.paymentId : "";
   const orderId = typeof body.orderId === "string" ? body.orderId : "";
-  const signature = typeof body.signature === "string" ? body.signature : "";
-  if (!/^[A-Fa-f0-9-]{36}$/.test(feePaymentId) || !/^pay_[A-Za-z0-9]+$/.test(paymentId) || !/^order_[A-Za-z0-9]+$/.test(orderId) || !/^[a-f0-9]{64}$/i.test(signature)) {
-    return json({ error: "Payment verification details are invalid." }, 400);
+  if (!/^[A-Fa-f0-9-]{36}$/.test(feePaymentId) || !/^kprv_[a-f0-9]{32}$/.test(orderId)) {
+    return json({ error: "Cashfree payment order details are invalid." }, 400);
   }
   const guardian = await env.DB.prepare(
     "SELECT gp.id FROM guardian_profiles gp WHERE gp.user_id = ? LIMIT 1",
@@ -534,40 +553,41 @@ async function handleParentFeeVerify(request, env) {
     "fp.provider_payment_id AS providerPaymentId, fp.status " +
     "FROM fee_payments fp JOIN fee_charges c ON c.id = fp.charge_id " +
     "JOIN students s ON s.id = c.student_id JOIN student_guardians sg ON sg.student_id = s.id " +
-    "WHERE fp.provider = 'razorpay' AND fp.id = ? AND fp.provider_order_id = ? AND sg.guardian_id = ? LIMIT 1",
+    "WHERE fp.provider = 'cashfree' AND fp.id = ? AND fp.provider_order_id = ? AND sg.guardian_id = ? LIMIT 1",
   ).bind(feePaymentId, orderId, guardian.id).first();
-  if (!pending) return json({ error: "This payment order does not belong to your account." }, 404);
-  const expectedSignature = await hmacSha256Hex(env.RAZORPAY_KEY_SECRET, orderId + "|" + paymentId);
-  if (!constantTimeEqual(expectedSignature, signature.toLowerCase())) {
-    return json({ error: "Payment signature could not be verified." }, 400);
-  }
-  if (pending.status === "success") {
-    if (pending.providerPaymentId !== paymentId) return json({ error: "A different payment has already been recorded for this order." }, 409);
-    return json({ success: true, alreadyVerified: true });
-  }
-  let providerPayment;
+  if (!pending) return json({ error: "This Cashfree order does not belong to your account." }, 404);
+  if (pending.status === "success") return json({ success: true, alreadyVerified: true });
+
+  let order;
+  let payments;
   try {
-    const response = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
-      headers: { Authorization: authorization },
-    });
-    providerPayment = await response.json().catch(() => ({}));
-    if (!response.ok) return json({ error: "Payment status could not yet be confirmed. Please refresh in a moment." }, 502);
+    const [orderResponse, paymentsResponse] = await Promise.all([
+      fetch(provider.baseUrl + "/orders/" + encodeURIComponent(orderId), { headers: provider.headers }),
+      fetch(provider.baseUrl + "/orders/" + encodeURIComponent(orderId) + "/payments", { headers: provider.headers }),
+    ]);
+    order = await orderResponse.json().catch(() => ({}));
+    payments = await paymentsResponse.json().catch(() => []);
+    if (!orderResponse.ok || !paymentsResponse.ok) return json({ error: "Cashfree payment status could not yet be confirmed. Please refresh in a moment." }, 502);
   } catch {
-    return json({ error: "Payment status could not yet be confirmed. Please refresh in a moment." }, 502);
+    return json({ error: "Cashfree payment status could not yet be confirmed. Please refresh in a moment." }, 502);
   }
-  if (providerPayment.status !== "captured" || providerPayment.order_id !== orderId ||
-      Number(providerPayment.amount) !== Number(pending.amountPaise) || providerPayment.currency !== "INR") {
-    return json({ error: "The provider has not confirmed a captured payment for this exact fee amount yet." }, 409);
+  const paid = Array.isArray(payments) ? payments.find((item) => item.payment_status === "SUCCESS") : null;
+  if (order.order_status !== "PAID" || order.order_id !== orderId || order.order_currency !== "INR" ||
+      Number((Number(order.order_amount) * 100).toFixed(0)) !== Number(pending.amountPaise) ||
+      !paid || Number((Number(paid.payment_amount) * 100).toFixed(0)) !== Number(pending.amountPaise)) {
+    return json({ error: "Cashfree has not confirmed a successful payment for this exact fee amount yet. Do not retry if money was debited; refresh or contact the school office." }, 409);
   }
+  const providerPaymentId = String(paid.cf_payment_id || "");
+  if (!/^\d{1,30}$/.test(providerPaymentId)) return json({ error: "Cashfree payment reference is not valid yet." }, 409);
   const receiptNumber = "KPRV-" + new Date().getFullYear() + "-" + crypto.randomUUID().slice(0, 8).toUpperCase();
   const verifiedAt = new Date().toISOString();
   const update = await env.DB.prepare(
     "UPDATE fee_payments SET provider_payment_id = ?, status = 'success', receipt_number = ?, verified_at = ? " +
-    "WHERE id = ? AND provider = 'razorpay' AND provider_order_id = ? AND status = 'created' AND amount_paise = ?",
-  ).bind(paymentId, receiptNumber, verifiedAt, pending.id, orderId, Number(pending.amountPaise)).run();
+    "WHERE id = ? AND provider = 'cashfree' AND provider_order_id = ? AND status = 'created' AND amount_paise = ?",
+  ).bind(providerPaymentId, receiptNumber, verifiedAt, pending.id, orderId, Number(pending.amountPaise)).run();
   if (Number(update.meta?.changes || 0) !== 1) {
     const current = await env.DB.prepare("SELECT status, provider_payment_id FROM fee_payments WHERE id = ?").bind(pending.id).first();
-    if (current?.status !== "success" || current.provider_payment_id !== paymentId) {
+    if (current?.status !== "success" || current.provider_payment_id !== providerPaymentId) {
       return json({ error: "Payment record changed. Please refresh the fee overview." }, 409);
     }
   } else {
@@ -575,59 +595,60 @@ async function handleParentFeeVerify(request, env) {
       "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) " +
       "VALUES (?, ?, 'fee.payment.online', 'fee_payment', ?, ?)",
     ).bind(crypto.randomUUID(), auth.session.user_id, pending.id,
-      JSON.stringify({ chargeId: pending.chargeId, amountPaise: Number(pending.amountPaise), provider: "razorpay", receiptNumber })).run();
+      JSON.stringify({ chargeId: pending.chargeId, amountPaise: Number(pending.amountPaise), provider: "cashfree", receiptNumber })).run();
   }
   return json({ success: true, receiptNumber });
 }
 
-async function handleRazorpayWebhook(request, env) {
+async function handleCashfreeWebhook(request, env) {
   if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "POST" });
-  if (!env.RAZORPAY_WEBHOOK_SECRET) return json({ error: "Webhook is not configured." }, 503);
+  if (!env.CASHFREE_WEBHOOK_SECRET) return json({ error: "Webhook is not configured." }, 503);
   const rawBody = await request.text();
   if (encoder.encode(rawBody).byteLength > 1048576) return json({ error: "Payload too large." }, 413);
-  const signature = request.headers.get("X-Razorpay-Signature") || "";
-  const expected = await hmacSha256Hex(env.RAZORPAY_WEBHOOK_SECRET, rawBody);
-  if (!/^[a-f0-9]{64}$/i.test(signature) || !constantTimeEqual(expected, signature.toLowerCase())) {
-    return json({ error: "Invalid webhook signature." }, 401);
+  const signature = request.headers.get("x-webhook-signature") || "";
+  const timestamp = request.headers.get("x-webhook-timestamp") || "";
+  const expected = await hmacSha256Base64(env.CASHFREE_WEBHOOK_SECRET, timestamp + rawBody);
+  if (!timestamp || !/^\d{10,16}$/.test(timestamp) || !signature || !constantTimeEqual(expected, signature)) {
+    return json({ error: "Invalid Cashfree webhook signature." }, 401);
   }
   let event;
   try { event = JSON.parse(rawBody); } catch { return json({ error: "Invalid webhook payload." }, 400); }
-  const eventId = request.headers.get("x-razorpay-event-id") || "";
-  if (!eventId || eventId.length > 200 || typeof event.event !== "string") {
+  const eventId = request.headers.get("x-idempotency-key") || (timestamp + ":" + signature);
+  if (eventId.length > 200 || typeof event.type !== "string") {
     return json({ error: "Webhook event metadata is missing." }, 400);
   }
   const prior = await env.DB.prepare(
-    "SELECT id, processed_at AS processedAt FROM payment_webhook_events WHERE provider = 'razorpay' AND provider_event_id = ? LIMIT 1",
+    "SELECT id, processed_at AS processedAt FROM payment_webhook_events WHERE provider = 'cashfree' AND provider_event_id = ? LIMIT 1",
   ).bind(eventId).first();
   if (prior?.processedAt) return json({ received: true, duplicate: true });
   await env.DB.prepare(
-    "INSERT OR IGNORE INTO payment_webhook_events (id, provider, provider_event_id, event_type) VALUES (?, 'razorpay', ?, ?)",
-  ).bind(crypto.randomUUID(), eventId, event.event).run();
+    "INSERT OR IGNORE INTO payment_webhook_events (id, provider, provider_event_id, event_type) VALUES (?, 'cashfree', ?, ?)",
+  ).bind(crypto.randomUUID(), eventId, event.type).run();
 
-  const payment = event.payload?.payment?.entity;
-  if (payment && typeof payment.order_id === "string" && typeof payment.id === "string") {
-    if (event.event === "payment.captured" && payment.currency === "INR") {
-      const receiptNumber = "KPRV-" + new Date().getFullYear() + "-" + crypto.randomUUID().slice(0, 8).toUpperCase();
-      const verifiedAt = new Date().toISOString();
-      const update = await env.DB.prepare(
-        "UPDATE fee_payments SET provider_payment_id = ?, status = 'success', receipt_number = ?, verified_at = ? " +
-        "WHERE provider = 'razorpay' AND provider_order_id = ? AND amount_paise = ? AND status = 'created'",
-      ).bind(payment.id, receiptNumber, verifiedAt, payment.order_id, Number(payment.amount)).run();
-      if (Number(update.meta?.changes || 0) === 1) {
-        const row = await env.DB.prepare("SELECT id, charge_id AS chargeId, initiated_by AS actorId FROM fee_payments WHERE provider_payment_id = ?").bind(payment.id).first();
-        if (row) await env.DB.prepare(
-          "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'fee.payment.online', 'fee_payment', ?, ?)",
-        ).bind(crypto.randomUUID(), row.actorId, row.id,
-          JSON.stringify({ chargeId: row.chargeId, amountPaise: Number(payment.amount), provider: "razorpay", receiptNumber, source: "webhook" })).run();
-      }
-    } else if (event.event === "payment.failed") {
-      // A failed attempt does not close the Razorpay order: the parent may retry
-      // another payment attempt against the same order. Keep the fee attempt open
-      // until a captured payment is verified or the school resolves it manually.
+  const orderId = event.data?.order?.order_id;
+  const payment = event.data?.payment;
+  if (event.type === "PAYMENT_SUCCESS_WEBHOOK" && typeof orderId === "string" && payment?.payment_status === "SUCCESS") {
+    const amountPaise = Math.round(Number(payment.payment_amount) * 100);
+    const providerPaymentId = String(payment.cf_payment_id || "");
+    if (!Number.isSafeInteger(amountPaise) || amountPaise < 100 || !/^\d{1,30}$/.test(providerPaymentId)) {
+      return json({ error: "Cashfree payment details are invalid." }, 400);
+    }
+    const receiptNumber = "KPRV-" + new Date().getFullYear() + "-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    const verifiedAt = new Date().toISOString();
+    const update = await env.DB.prepare(
+      "UPDATE fee_payments SET provider_payment_id = ?, status = 'success', receipt_number = ?, verified_at = ? " +
+      "WHERE provider = 'cashfree' AND provider_order_id = ? AND amount_paise = ? AND status = 'created'",
+    ).bind(providerPaymentId, receiptNumber, verifiedAt, orderId, amountPaise).run();
+    if (Number(update.meta?.changes || 0) === 1) {
+      const row = await env.DB.prepare("SELECT id, charge_id AS chargeId, initiated_by AS actorId FROM fee_payments WHERE provider_payment_id = ?").bind(providerPaymentId).first();
+      if (row) await env.DB.prepare(
+        "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'fee.payment.online', 'fee_payment', ?, ?)",
+      ).bind(crypto.randomUUID(), row.actorId, row.id,
+        JSON.stringify({ chargeId: row.chargeId, amountPaise, provider: "cashfree", receiptNumber, source: "webhook" })).run();
     }
   }
   await env.DB.prepare(
-    "UPDATE payment_webhook_events SET processed_at = ? WHERE provider = 'razorpay' AND provider_event_id = ?",
+    "UPDATE payment_webhook_events SET processed_at = ? WHERE provider = 'cashfree' AND provider_event_id = ?",
   ).bind(new Date().toISOString(), eventId).run();
   return json({ received: true });
 }
@@ -1844,7 +1865,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/teacher/assignments") return await handleTeacherAssignments(request, env);
       if (request.method === "GET" && url.pathname === "/api/student/profile") return await handleStudentProfile(request, env);
       if (request.method === "GET" && url.pathname === "/api/parent/children") return await handleParentChildren(request, env);
-      if (url.pathname === "/api/webhooks/razorpay") return await handleRazorpayWebhook(request, env);
+      if (url.pathname === "/api/webhooks/cashfree") return await handleCashfreeWebhook(request, env);
       const parentCheckoutPath = url.pathname.match(/^\/api\/parent\/fees\/([A-Za-z0-9-]{36})\/checkout$/);
       if (parentCheckoutPath) return await handleParentFeeCheckout(request, env, parentCheckoutPath[1]);
       if (url.pathname === "/api/parent/fees/verify") return await handleParentFeeVerify(request, env);
