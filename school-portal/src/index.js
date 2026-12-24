@@ -490,9 +490,12 @@ async function handleParentFeeCheckout(request, env, chargeId) {
     await env.DB.prepare("UPDATE fee_payments SET status = 'failed' WHERE id = ? AND status = 'created'").bind(paymentId).run();
     return json({ error: "Could not create a secure payment order. Please try again." }, 502);
   }
-  await env.DB.prepare(
+  const linkedOrder = await env.DB.prepare(
     "UPDATE fee_payments SET provider_order_id = ? WHERE id = ? AND status = 'created'",
   ).bind(order.id, paymentId).run();
+  if (Number(linkedOrder.meta?.changes || 0) !== 1) {
+    return json({ error: "The payment order could not be linked safely. Please contact the school office." }, 409);
+  }
   return json({
     paymentId, orderId: order.id, amountPaise, currency: "INR",
     keyId: env.RAZORPAY_KEY_ID, schoolName: "K.P. Rose Valley School", description: charge.title,
@@ -522,7 +525,8 @@ async function handleParentFeeVerify(request, env) {
   ).bind(auth.session.user_id).first();
   if (!guardian) return json({ error: "Parent profile is unavailable." }, 403);
   const pending = await env.DB.prepare(
-    "SELECT fp.id, fp.charge_id AS chargeId, fp.amount_paise AS amountPaise, fp.provider_order_id AS orderId, fp.status " +
+    "SELECT fp.id, fp.charge_id AS chargeId, fp.amount_paise AS amountPaise, fp.provider_order_id AS orderId, " +
+    "fp.provider_payment_id AS providerPaymentId, fp.status " +
     "FROM fee_payments fp JOIN fee_charges c ON c.id = fp.charge_id " +
     "JOIN students s ON s.id = c.student_id JOIN student_guardians sg ON sg.student_id = s.id " +
     "WHERE fp.provider = 'razorpay' AND fp.id = ? AND fp.provider_order_id = ? AND sg.guardian_id = ? LIMIT 1",
@@ -532,7 +536,10 @@ async function handleParentFeeVerify(request, env) {
   if (!constantTimeEqual(expectedSignature, signature.toLowerCase())) {
     return json({ error: "Payment signature could not be verified." }, 400);
   }
-  if (pending.status === "success") return json({ success: true, alreadyVerified: true });
+  if (pending.status === "success") {
+    if (pending.providerPaymentId !== paymentId) return json({ error: "A different payment has already been recorded for this order." }, 409);
+    return json({ success: true, alreadyVerified: true });
+  }
   let providerPayment;
   try {
     const response = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(paymentId), {
