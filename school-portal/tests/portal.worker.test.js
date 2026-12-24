@@ -142,6 +142,40 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     }
   });
 
+  it("rejects unauthenticated access across every protected role and Admin API group", async () => {
+    const protectedRequests = [
+      ["GET", "/api/auth/me"],
+      ["POST", "/api/auth/logout"],
+      ["POST", "/api/auth/change-password"],
+      ["GET", "/api/teacher/assignments"],
+      ["GET", "/api/student/profile"],
+      ["GET", "/api/parent/children"],
+      ["GET", "/api/parent/fees"],
+      ["POST", "/api/parent/fees/00000000-0000-4000-8000-000000000000/checkout"],
+      ["POST", "/api/parent/fees/verify"],
+      ["GET", "/api/parent/fees/payments/00000000-0000-4000-8000-000000000000/receipt"],
+      ["GET", "/api/admin/profile"],
+      ["GET", "/api/admin/audit-logs"],
+      ["GET", "/api/admin/fees/charges"],
+      ["POST", "/api/admin/fees/charges"],
+      ["GET", "/api/admin/fees/payments/00000000-0000-4000-8000-000000000000/receipt"],
+      ["GET", "/api/admin/teacher-assignments"],
+      ["GET", "/api/admin/accounts"],
+      ["POST", "/api/admin/accounts"],
+      ["GET", "/api/admin/students"],
+      ["POST", "/api/admin/students"],
+      ["POST", "/api/admin/students/import/preview"],
+      ["GET", "/api/admin/students/import/history"],
+      ["POST", "/api/admin/students/import/commit"],
+      ["GET", "/api/admin/class-sections"],
+      ["POST", "/api/admin/class-sections"],
+    ];
+    for (const [method, path] of protectedRequests) {
+      const response = await call(path, { method, body: method === "GET" ? undefined : {} });
+      expect(response.status).toBe(401);
+    }
+  });
+
   it("requires CSRF for Admin account create and update routes", async () => {
     const create = await call("/api/admin/accounts", {
       method: "POST",
