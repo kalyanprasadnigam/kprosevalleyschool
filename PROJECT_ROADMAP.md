@@ -176,11 +176,12 @@ Working branch: `website-premium-upgrade`
 - [x] Role-based access controls, PBKDF2 password hashing, Secure/HttpOnly session cookies, session expiry/revocation, and persistent D1 login lockout (5 failed attempts per username/IP within 15 minutes; 15-minute lock). Baseline tests passed in run `51383749472`.
 - [x] Same-origin CSRF validation for protected writes and baseline security headers (CSP, frame/content-type protections, referrer policy, and no-store API responses).
 - [x] Record and verify audit events for bootstrap, account create/update, student create/update, class-section create/update, teacher assignment create/deactivate, import preview/commit, fee charge creation, and manual fee payment.
-- [x] Add a paginated Admin-only read API for audit events with optional action/entity filters; it returns safe event metadata and excludes credential/session hashes. Dashboard viewer and retention policy remain pending.
+- [x] Add a paginated Admin-only read API for audit events with optional action/entity filters; it returns safe event metadata and excludes credential/session hashes. New API source and Worker integration tests are added but awaiting CI.
 - [x] Add `school-portal/BACKUP_AND_RECOVERY.md` with approval-gated D1 export, checksum, isolated restore-drill and recovery steps. No production export or restore drill has been run.
-- [x] Make D1 login-failure counting atomic under concurrent requests; sequential and concurrent lockout tests passed in run `51388613130`.
-- [x] Automated source regression, Worker + local D1 integration tests, mocked Admin browser checks, and shared Login/role portal browser checks passed in run `51388613130`.
-- [ ] Cross-device, accessibility, and performance review.
+- [x] Make D1 login-failure counting atomic under concurrent requests; sequential and concurrent lockout tests passed in run `51389071987`.
+- [x] Existing source regression, Worker + local D1 integration tests, mocked Admin browser checks, and shared Login/role portal browser checks passed in run `51389071987`. The new audit API tests and added 768/390/360px plus reduced-motion role-browser assertions are awaiting CI.
+- [ ] Add an Admin dashboard audit-log viewer and agree an audit-log retention policy.
+- [ ] Cross-device, accessibility, and performance review on actual devices.
 
 ## Phase 7 — Preview & Final Verification
 **Status: Blocked on shareable hosted preview URL**
