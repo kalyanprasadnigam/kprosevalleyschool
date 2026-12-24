@@ -739,7 +739,9 @@ async function handleAdminProfile(request, env) {
     return json({ profile: { username: profile.username } });
   }
   if (request.method === "PATCH") {
-    if (!isSameOrigin(request)) return json({ error: "Request origin rejected." }, 403);
+    if (!isSameOrigin(request) || !(await requireCsrf(request, auth.session))) {
+      return json({ error: "Security token check failed." }, 403);
+    }
     let body;
     try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
     const username = typeof body.username === "string" ? body.username.trim() : "";
