@@ -812,3 +812,10 @@ test("Parent fee table offers Pay now only for an outstanding non-waived balance
   assert.match(parentPage, /razorpay_payment_id/);
   assert.match(parentPage, /If money was debited, do not pay again/);
 });
+
+
+test("Razorpay checkout reuses one open order per fee charge to prevent concurrent duplicate attempts", () => {
+  assert.match(source, /existingPending[\s\S]*?provider_order_id IS NOT NULL[\s\S]*?WHERE NOT EXISTS[\s\S]*?provider = 'razorpay' AND status = 'created'/);
+  assert.match(source, /A payment attempt is already being prepared/);
+  assert.match(source, /provider_payment_id = \?, status = 'success'/);
+});
