@@ -10,7 +10,7 @@ This folder contains the in-progress school portal: a Cloudflare Worker API usin
 - Teacher-scoped assigned class/section overview.
 - Student-scoped, view-only admission profile.
 - Parent-scoped view of active children linked to the authenticated guardian.
-- Razorpay Standard Checkout integration scaffold for parent fee payments: server-created INR orders, server-side signature and captured-status verification, signed webhook processing, duplicate-event protection, and Pay now controls. Requires school-owned Razorpay Test Mode credentials before it can be exercised.
+- Cashfree Standard Checkout integration scaffold for parent fee payments: server-created INR orders, server-side signature and captured-status verification, signed webhook processing, duplicate-event protection, and Pay now controls. Requires school-owned Cashfree Test Mode credentials before it can be exercised.
 - Secure, HttpOnly session cookie and a separate CSRF token cookie.
 - Same-origin checks on state-changing requests.
 - Session expiry and logout/revocation.
@@ -22,7 +22,7 @@ Attendance is intentionally not part of this schema.
 
 ## Not ready for production
 
-This remains a development build, not a production-ready school portal. Source regression tests, Worker + local D1 integration tests, mocked Admin browser checks, and shared Login/Teacher/Student/Parent browser checks passed in GitHub Actions run `51388613130`, including responsive overflow checks at desktop, tablet, mobile and narrow-mobile widths. Remaining work includes bulk student login creation after Excel import, results/document reports, the Admin audit-log dashboard and retention policy, operational backup/restore drills, live Razorpay Test Mode credentials and end-to-end checkout/webhook test, refund workflow, mandatory password-change/logout browser coverage, final Admin Fees mobile/print checks, physical-device review, a verified shareable preview URL, and deployment configuration. See [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md) for the approval-gated backup runbook. Do not enter real student or parent data.
+This remains a development build, not a production-ready school portal. Source regression tests, Worker + local D1 integration tests, mocked Admin browser checks, and shared Login/Teacher/Student/Parent browser checks passed in GitHub Actions run `51388613130`, including responsive overflow checks at desktop, tablet, mobile and narrow-mobile widths. Remaining work includes bulk student login creation after Excel import, results/document reports, the Admin audit-log dashboard and retention policy, operational backup/restore drills, live Cashfree Test Mode credentials and end-to-end checkout/webhook test, refund workflow, mandatory password-change/logout browser coverage, final Admin Fees mobile/print checks, physical-device review, a verified shareable preview URL, and deployment configuration. See [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md) for the approval-gated backup runbook. Do not enter real student or parent data.
 
 Do not upload real student records or use real parent credentials during development. No default admin account or password is created by the migration. The first administrator must be created once through `/api/setup/bootstrap-admin` after setting a high-entropy `ADMIN_BOOTSTRAP_TOKEN` as a Cloudflare Worker secret. The endpoint refuses to create another admin once one exists. Remove the secret after successful setup.
 
@@ -48,9 +48,9 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - POST /api/auth/change-password
 - GET /api/teacher/assignments (teacher session required; returns only the signed-in teacher’s active assigned class/sections and active student counts)
 - GET /api/parent/children and GET /api/parent/fees (parent session required; both are scoped to active children linked to the authenticated guardian)
-- POST /api/parent/fees/:chargeId/checkout and POST /api/parent/fees/verify (parent session + same-origin CSRF; Razorpay order creation and server-side payment verification)
+- POST /api/parent/fees/:chargeId/checkout and POST /api/parent/fees/verify (parent session + same-origin CSRF; Cashfree order creation and server-side payment verification)
 - GET /api/parent/fees/payments/:id/receipt (parent session required; receipt restricted to an active child linked to that guardian)
-- POST /api/webhooks/razorpay (Razorpay HMAC-verified webhook; configure this exact path in the provider dashboard)
+- POST /api/webhooks/Cashfree (Cashfree HMAC-verified webhook; configure this exact path in the provider dashboard)
 - GET /api/admin/fees/charges (Admin session required; searchable fee register and calculated paid/outstanding balances)
 - POST /api/admin/fees/charges (Admin session + CSRF; create a fee charge for one or more active students or an entire class/section, up to 500 students)
 - POST /api/admin/fees/charges/:id/payments (Admin session + CSRF; record a manual payment against the outstanding balance and issue a unique receipt number)
@@ -96,19 +96,23 @@ The page calls the API at the same origin under `/api`. Before publishing the fr
 The dashboard has not yet been connected to a deployed Worker or a live D1 database. Use only a temporary local database and test accounts until the automated tests and security review are complete.
 
 
-## Online fee payments — Razorpay integration
+## Online fee payments — Cashfree integration
 
-The Parent Fee Overview now contains a **Pay now** action for a non-waived outstanding balance. The Worker creates one Razorpay order per attempt using the server-calculated outstanding amount in INR paise. The browser receives only the public Key ID and order details; the Key Secret is never sent to the browser. The server verifies the Checkout HMAC signature, fetches the payment from Razorpay, and records it only when the provider reports the exact amount/order as `captured`. The signed webhook endpoint handles `payment.captured` and `payment.failed` events and deduplicates deliveries by event ID.
+The Parent Fee Overview now contains a **Pay now** action for a non-waived outstanding balance. The Worker creates one Cashfree order per attempt using the server-calculated outstanding amount in INR paise. The browser receives only the public Key ID and order details; the Key Secret is never sent to the browser. The server verifies the Checkout HMAC signature, fetches the payment from Cashfree, and records it only when the provider reports the exact amount/order as `captured`. The signed webhook endpoint handles `payment.captured` and `payment.failed` events and deduplicates deliveries by event ID.
 
-Configure these Worker secrets/variables only after the school has created and authorized its own Razorpay account:
-- `RAZORPAY_MODE=test` — required guard; the current integration deliberately refuses Live Mode.
-- `RAZORPAY_KEY_ID` — Test Mode Key ID for initial testing.
-- `RAZORPAY_KEY_SECRET` — Test Mode Key Secret; secret only, never commit.
-- `RAZORPAY_WEBHOOK_SECRET` — webhook signing secret configured for the Worker webhook URL.
+Configure these Worker secrets/variables only after the school has created and authorized its own Cashfree account:
+- `CASHFREE_MODE=test` — required guard; the current integration deliberately refuses Live Mode.
+- `CASHFREE_KEY_ID` — Test Mode Key ID for initial testing.
+- `CASHFREE_KEY_SECRET` — Test Mode Key Secret; secret only, never commit.
+- `CASHFREE_WEBHOOK_SECRET` — webhook signing secret configured for the Worker webhook URL.
 
-Webhook URL: `https://<approved-worker-host>/api/webhooks/razorpay`. Subscribe to `payment.captured` and `payment.failed`. The Worker deliberately accepts only `RAZORPAY_MODE=test`; it will not call Razorpay unless that value is set. Keep Test Mode credentials until the school approves go-live. This code does not create a Razorpay account, complete KYC, enable Live Mode, perform a live transaction, or configure refunds. Apply migration `0003_razorpay_payment_indexes.sql` to the development D1 before testing. Do not apply remote migrations or deploy without explicit school-owner approval.
+Webhook URL: `https://<approved-worker-host>/api/webhooks/Cashfree`. Subscribe to `payment.captured` and `payment.failed`. The Worker deliberately accepts only `CASHFREE_MODE=test`; it will not call Cashfree unless that value is set. Keep Test Mode credentials until the school approves go-live. This code does not create a Cashfree account, complete KYC, enable Live Mode, perform a live transaction, or configure refunds. Apply migration `0003_Cashfree_payment_indexes.sql` to the development D1 before testing. Do not apply remote migrations or deploy without explicit school-owner approval.
 
 
-Parent receipts are available through a separate parent-authorized endpoint. Receipt page selects the Admin or Parent endpoint based on the authenticated session; the Worker rechecks linked-child ownership before returning any receipt data. Webhook event IDs are considered duplicates only after `processed_at` is set, allowing Razorpay retries to recover from transient processing failures.
+Parent receipts are available through a separate parent-authorized endpoint. Receipt page selects the Admin or Parent endpoint based on the authenticated session; the Worker rechecks linked-child ownership before returning any receipt data. Webhook event IDs are considered duplicates only after `processed_at` is set, allowing Cashfree retries to recover from transient processing failures.
 
-A single failed Razorpay payment attempt does not close its order; parents may retry another attempt against the same order. If the outstanding fee balance changes while an order remains open (for example, an office-recorded payment), checkout refuses to reuse that stale amount and asks the parent to contact the school office.
+A single failed Cashfree payment attempt does not close its order; parents may retry another attempt against the same order. If the outstanding fee balance changes while an order remains open (for example, an office-recorded payment), checkout refuses to reuse that stale amount and asks the parent to contact the school office.
+
+## Cashfree online fee payments
+
+The Parent Portal uses Cashfree Hosted Checkout in **Sandbox mode only**. Worker secrets required for development are `CASHFREE_MODE=sandbox`, `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, and `CASHFREE_WEBHOOK_SECRET`. Configure the Cashfree webhook endpoint as `/api/webhooks/cashfree` and subscribe to payment-success events. The Worker creates orders server-side, verifies the order and successful payment server-side, verifies webhook signatures over the exact raw request body, and records a receipt only after provider confirmation. Parent mobile number must be present in the guardian profile. Production mode is intentionally not enabled.
