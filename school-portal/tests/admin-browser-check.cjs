@@ -239,6 +239,7 @@ async function mockApi(page, admin = true) {
     if (failures.length) throw new Error("Browser page errors: " + failures.join("; "));
 
     const nonAdmin = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await nonAdmin.addInitScript(() => { const original = window.matchMedia.bind(window); window.matchMedia = query => query === "(pointer: fine)" ? { matches: true, media: query, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {} } : original(query); });
     await mockApi(nonAdmin, false);
     await nonAdmin.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
     await nonAdmin.locator("#loginPanel").waitFor({ state: "visible" });
