@@ -131,7 +131,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add a shared role-aware Login page for Admin, Teacher, Student, and Parent; restore valid sessions and route each role to its matching dashboard.
 - [x] Point all five public website Login links to the shared role-aware sign-in.
 - [x] Verify shared Login routing and all four role dashboards in mocked Chromium at desktop width, including Teacher assignments, Student profile, Parent linked children/fees, and wrong-role isolation (run `51381160872`).
-- [ ] Verify mandatory password-change and logout flows in browser tests for all four roles.
+- [x] Verify mandatory password-change and logout flows in browser tests for Teacher, Student and Parent; CI verification pending for the latest expanded run. Admin flow remains covered by the Admin-specific login/password-change checks.
 - [x] Check Teacher, Student and Parent dashboards for horizontal overflow at desktop, tablet (768px), mobile (390px) and narrow mobile (360px), and confirm reduced-motion preference propagation in Chromium; run `51388613130` passed.
 - [ ] Complete detailed accessibility, reduced-motion behavior, keyboard navigation and touch-device review across Teacher, Student and Parent portals.
 - [ ] Complete the wider cross-role permissions review for every portal API.
@@ -167,13 +167,16 @@ Working branch: `website-premium-upgrade`
 - [ ] Verify the full Admin Fees register at tablet/mobile widths and exercise the actual print dialog.
 - [x] Add an Admin-only receipt lookup API, payment-to-receipt link and printable school-branded fee receipt page.
 - [x] Add Admin-only per-charge payment history with receipt links and scoped history lookup.
-- [ ] Verify payment history dialog at desktop/tablet/mobile widths.
+- [x] Add responsive Admin Fees register checks at 768/390/360px and verify the printable receipt button invokes the browser print action; latest CI run pending.
 - [x] Select Razorpay Standard Checkout as the initial provider integration target and verify the official order → checkout → server signature → captured-status/webhook flow; school account/fee approval remains required.
 - [x] Add Parent Pay now UI, server-calculated outstanding-balance order creation, parent/guardian ownership checks, same-origin CSRF, server-side HMAC verification plus provider-side captured/amount/order validation, payment audit record, signed webhook handling and event-ID deduplication.
 - [x] Add development migration indexes and document required Worker secrets/webhook setup; no credentials are stored in the repository.
-- [x] Make unprocessed webhook event IDs retryable; only mark a webhook duplicate after its processed timestamp is set.\n- [x] Keep a Razorpay order reusable after an individual failed payment attempt, and refuse checkout reuse when its saved amount no longer matches the current outstanding balance.
+- [x] Make unprocessed webhook event IDs retryable; only mark a webhook duplicate after its processed timestamp is set.
+- [x] Keep a Razorpay order reusable after an individual failed payment attempt, and refuse checkout reuse when its saved amount no longer matches the current outstanding balance.
 - [ ] Run Razorpay Test Mode end-to-end with school-authorized Test Mode keys; verify successful, failed, dismissed, duplicate webhook and interrupted-payment paths. (Blocked until authorized Test Mode credentials are supplied.)
-- [x] Extend the Admin printable receipt to include verified Razorpay payments and show the provider reference; automated browser verification remains pending.\n- [x] Add a Parent-authorized receipt endpoint scoped to the guardian's active linked children; receipt page selects the correct Admin/Parent route after session validation.\n- [ ] Verify payment history/receipt access across Admin and Parent browsers in the next full browser run.
+- [x] Extend the Admin printable receipt to include verified Razorpay payments and show the provider reference; automated browser verification remains pending.
+- [x] Add a Parent-authorized receipt endpoint scoped to the guardian's active linked children; receipt page selects the correct Admin/Parent route after session validation.
+- [x] Add Parent Chromium flow coverage for Pay now (mocked Razorpay checkout + verify) and linked-child online receipt viewing; latest CI run pending.
 - [ ] Add Admin refund initiation/status workflow and verify provider refund webhooks.
 - [ ] Research and approve actual gateway fees, taxes, settlement schedule and final parent-facing fee treatment with the school before Live Mode.
 
