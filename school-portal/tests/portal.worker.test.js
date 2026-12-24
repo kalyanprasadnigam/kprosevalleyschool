@@ -1032,6 +1032,103 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       }),
     ]));
 
+    // A second family in the same class must not see this parent's child, fee, or receipt.
+    const classSection = await env.DB.prepare(
+      "SELECT id FROM class_sections WHERE class_name = 'Class 7' AND section_name = 'A' AND academic_year = '2026-2027' AND is_active = 1",
+    ).first();
+    expect(classSection).not.toBeNull();
+    const secondStudentResponse = await call("/api/admin/students", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        admissionNumber: "KPRV-TEST-002",
+        fullName: "Second Family Student",
+        classSectionId: classSection.id,
+        admissionDate: "2026-12-22",
+      },
+    });
+    expect(secondStudentResponse.status).toBe(201);
+    const secondStudent = (await secondStudentResponse.json()).student;
+
+    const secondParentCreated = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        role: "parent",
+        username: "parent-isolation-test",
+        fullName: "Second Family Parent",
+        studentIds: [secondStudent.id],
+      },
+    });
+    expect(secondParentCreated.status).toBe(201);
+    const secondParentPayload = await secondParentCreated.json();
+    const secondParentLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username: secondParentPayload.account.username, password: secondParentPayload.temporaryPassword },
+    });
+    expect(secondParentLogin.status).toBe(200);
+    const secondParentLoginPayload = await secondParentLogin.json();
+    const secondParentSessionMatch = (secondParentLogin.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(secondParentSessionMatch).not.toBeNull();
+    const secondParentCookie = `__Host-kprv_session=${secondParentSessionMatch[1]}; __Host-kprv_csrf=${secondParentLoginPayload.csrfToken}`;
+    const secondParentChanged = await call("/api/auth/change-password", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: secondParentCookie, "X-CSRF-Token": secondParentLoginPayload.csrfToken },
+      body: { currentPassword: secondParentPayload.temporaryPassword, newPassword: "Second-Parent-Changed-123!" },
+    });
+    expect(secondParentChanged.status).toBe(200);
+
+    const isolationChargeCreated = await call("/api/admin/fees/charges", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        feeType: "monthly",
+        title: "Cross-Parent Isolation Fee",
+        academicYear: "2026-2027",
+        periodLabel: "Isolation Test",
+        amountPaise: 20000,
+        classSectionId: classSection.id,
+      },
+    });
+    expect(isolationChargeCreated.status).toBe(201);
+    const isolationCharges = await call("/api/admin/fees/charges?academicYear=2026-2027", {
+      headers: { Cookie: authCookie },
+    });
+    expect(isolationCharges.status).toBe(200);
+    const secondStudentCharge = (await isolationCharges.json()).feeCharges.find((item) =>
+      item.admissionNumber === "KPRV-TEST-002" && item.title === "Cross-Parent Isolation Fee");
+    expect(secondStudentCharge).toBeDefined();
+    const secondStudentPayment = await call("/api/admin/fees/charges/" + secondStudentCharge.id + "/payments", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { amountPaise: 20000 },
+    });
+    expect(secondStudentPayment.status).toBe(201);
+    const secondStudentReceipt = await secondStudentPayment.json();
+
+    const firstParentCannotSeeSecondChild = await call("/api/parent/children", { headers: { Cookie: parentCookie } });
+    expect(firstParentCannotSeeSecondChild.status).toBe(200);
+    expect((await firstParentCannotSeeSecondChild.json()).children).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ admissionNumber: "KPRV-TEST-002" })]),
+    );
+    const firstParentFeesAfterSecondFamily = await call("/api/parent/fees", { headers: { Cookie: parentCookie } });
+    expect(firstParentFeesAfterSecondFamily.status).toBe(200);
+    expect((await firstParentFeesAfterSecondFamily.json()).feeCharges).not.toEqual(
+      expect.arrayContaining([expect.objectContaining({ admissionNumber: "KPRV-TEST-002" })]),
+    );
+    const firstParentCannotReadSecondReceipt = await call(
+      "/api/parent/fees/payments/" + secondStudentReceipt.paymentId + "/receipt",
+      { headers: { Cookie: parentCookie } },
+    );
+    expect(firstParentCannotReadSecondReceipt.status).toBe(404);
+    const secondParentCanReadOwnReceipt = await call(
+      "/api/parent/fees/payments/" + secondStudentReceipt.paymentId + "/receipt",
+      { headers: { Cookie: secondParentCookie } },
+    );
+    expect(secondParentCanReadOwnReceipt.status).toBe(200);
+    expect((await secondParentCanReadOwnReceipt.json()).receipt.admissionNumber).toBe("KPRV-TEST-002");
+
     const paidCharge = ownFeesPayload.feeCharges.find((item) => item.title === "December Monthly Fee");
     expect(paidCharge?.latestPaymentId).toBeTruthy();
     const ownParentReceipt = await call("/api/parent/fees/payments/" + paidCharge.latestPaymentId + "/receipt", {
