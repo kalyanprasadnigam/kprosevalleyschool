@@ -137,6 +137,8 @@ Working branch: `website-premium-upgrade`
 - [x] Verify mandatory password-change and logout flows in browser tests for Teacher, Student and Parent; latest expanded CI run `51498853849` passed. Admin flow is covered by the Admin-specific login/password-change checks.
 - [x] Check Teacher, Student and Parent dashboards for horizontal overflow at desktop, tablet (768px), mobile (390px) and narrow mobile (360px), and confirm reduced-motion preference propagation in Chromium; run `51388613130` passed.
 - [x] Verify visible role-dashboard control names, unique IDs, image alt attributes, exactly one visible H1, and keyboard Tab focus in Teacher/Student/Parent mocked Chromium checks; CI run [51503059522](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51503059522) passed.
+- [x] Strengthen Teacher, Student and Parent browser accessibility checks: verify visible links have accessible names, reject positive `tabindex`, and confirm keyboard focus has a visible outline or shadow; full CI run [51616508059](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51616508059) passed.
+- [x] Add Worker + local D1 cross-role authorization tests: Teacher cannot read Student/Parent data, Student cannot read Teacher/Parent data, and Parent cannot read Teacher/Student data; full CI run [51616604484](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51616604484) passed.
 - [ ] Complete detailed accessibility, reduced-motion behavior, keyboard navigation and touch-device review across Teacher, Student and Parent portals.
 - [ ] Complete the wider cross-role permissions review for every portal API.
 
