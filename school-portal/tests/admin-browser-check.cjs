@@ -166,8 +166,14 @@ async function mockApi(page, admin = true) {
     await page.screenshot({ path: path.join(artifactDir, "admin-fees-mobile-390.png"), fullPage: true });
     await page.locator('[data-fee-history="fee-1"]').click();
     await page.locator("#feeHistoryDialog").waitFor({ state: "visible" });
-    const historyDialogWidth = await page.locator("#feeHistoryDialog .panel").evaluate(node => node.getBoundingClientRect().width);
-    if (historyDialogWidth > 390) throw new Error("Payment history dialog overflows mobile viewport");
+    for (const width of [768, 390, 360]) {
+      await page.setViewportSize({ width, height: 844 });
+      const dialogBounds = await page.locator("#feeHistoryDialog .panel").evaluate(node => {
+        const rect = node.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, width: rect.width, viewport: document.documentElement.clientWidth };
+      });
+      if (dialogBounds.left < -1 || dialogBounds.right > dialogBounds.viewport + 1) throw new Error("Payment history dialog escapes the viewport at " + width + "px: " + JSON.stringify(dialogBounds));
+    }
     await page.locator("#closeFeeHistory").click();
     for (const width of [768, 390, 360]) {
       await page.setViewportSize({ width, height: 844 });
@@ -198,6 +204,26 @@ async function mockApi(page, admin = true) {
     if (await page.locator("#printReceipt").isDisabled()) throw new Error("Printable receipt action did not become available");
     await page.locator("#printReceipt").click();
     if (!(await page.evaluate(() => window.__receiptPrintCalled))) throw new Error("Printable receipt button did not invoke the browser print action");
+    for (const width of [768, 390, 360]) {
+      await page.setViewportSize({ width, height: 844 });
+      const responsiveReceipt = await page.evaluate(() => ({
+        viewport: document.documentElement.clientWidth,
+        document: document.documentElement.scrollWidth,
+        gridColumns: getComputedStyle(document.querySelector(".grid")).gridTemplateColumns.split(" ").length,
+        receiptRight: document.querySelector("#receiptCard").getBoundingClientRect().right
+      }));
+      if (responsiveReceipt.document > responsiveReceipt.viewport + 1 || responsiveReceipt.receiptRight > responsiveReceipt.viewport + 1) throw new Error("Receipt overflows at " + width + "px: " + JSON.stringify(responsiveReceipt));
+      if (responsiveReceipt.gridColumns !== (width <= 520 ? 1 : 2)) throw new Error("Receipt detail grid did not adapt at " + width + "px: " + JSON.stringify(responsiveReceipt));
+    }
+    await page.emulateMedia({ media: "print" });
+    const printLayout = await page.evaluate(() => ({
+      actionsDisplay: getComputedStyle(document.querySelector(".actions")).display,
+      receiptShadow: getComputedStyle(document.querySelector("#receiptCard")).boxShadow,
+      receiptWidth: document.querySelector("#receiptCard").getBoundingClientRect().width,
+      viewport: document.documentElement.clientWidth
+    }));
+    if (printLayout.actionsDisplay !== "none" || printLayout.receiptShadow !== "none" || printLayout.receiptWidth > printLayout.viewport + 1) throw new Error("Receipt print stylesheet did not hide controls and produce a clean page: " + JSON.stringify(printLayout));
+    await page.emulateMedia({ media: "screen" });
     await page.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
     await page.locator("#dashboard").waitFor({ state: "visible" });
     await page.locator('[data-tab="fees"]').click();
