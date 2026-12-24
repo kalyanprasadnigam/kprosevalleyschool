@@ -9,7 +9,8 @@ This folder contains the in-progress school portal: a Cloudflare Worker API usin
 - Separate Admin, Teacher, Student and Parent dashboard entry pages.
 - Teacher-scoped assigned class/section overview.
 - Student-scoped, view-only admission profile.
-- Parent-scoped view of active children linked to the authenticated guardian.\n- Razorpay Standard Checkout integration scaffold for parent fee payments: server-created INR orders, server-side signature and captured-status verification, signed webhook processing, duplicate-event protection, and Pay now controls. Requires school-owned Razorpay Test Mode credentials before it can be exercised.
+- Parent-scoped view of active children linked to the authenticated guardian.
+- Razorpay Standard Checkout integration scaffold for parent fee payments: server-created INR orders, server-side signature and captured-status verification, signed webhook processing, duplicate-event protection, and Pay now controls. Requires school-owned Razorpay Test Mode credentials before it can be exercised.
 - Secure, HttpOnly session cookie and a separate CSRF token cookie.
 - Same-origin checks on state-changing requests.
 - Session expiry and logout/revocation.
@@ -46,7 +47,9 @@ The remote migration and deploy scripts are included for later use only. Do not 
 - POST /api/auth/logout
 - POST /api/auth/change-password
 - GET /api/teacher/assignments (teacher session required; returns only the signed-in teacher’s active assigned class/sections and active student counts)
-- GET /api/parent/children and GET /api/parent/fees (parent session required; both are scoped to active children linked to the authenticated guardian)\n- POST /api/parent/fees/:chargeId/checkout and POST /api/parent/fees/verify (parent session + same-origin CSRF; Razorpay order creation and server-side payment verification)\n- POST /api/webhooks/razorpay (Razorpay HMAC-verified webhook; configure this exact path in the provider dashboard)
+- GET /api/parent/children and GET /api/parent/fees (parent session required; both are scoped to active children linked to the authenticated guardian)
+- POST /api/parent/fees/:chargeId/checkout and POST /api/parent/fees/verify (parent session + same-origin CSRF; Razorpay order creation and server-side payment verification)
+- POST /api/webhooks/razorpay (Razorpay HMAC-verified webhook; configure this exact path in the provider dashboard)
 - GET /api/admin/fees/charges (Admin session required; searchable fee register and calculated paid/outstanding balances)
 - POST /api/admin/fees/charges (Admin session + CSRF; create a fee charge for one or more active students or an entire class/section, up to 500 students)
 - POST /api/admin/fees/charges/:id/payments (Admin session + CSRF; record a manual payment against the outstanding balance and issue a unique receipt number)
@@ -97,7 +100,8 @@ The dashboard has not yet been connected to a deployed Worker or a live D1 datab
 The Parent Fee Overview now contains a **Pay now** action for a non-waived outstanding balance. The Worker creates one Razorpay order per attempt using the server-calculated outstanding amount in INR paise. The browser receives only the public Key ID and order details; the Key Secret is never sent to the browser. The server verifies the Checkout HMAC signature, fetches the payment from Razorpay, and records it only when the provider reports the exact amount/order as `captured`. The signed webhook endpoint handles `payment.captured` and `payment.failed` events and deduplicates deliveries by event ID.
 
 Configure these Worker secrets/variables only after the school has created and authorized its own Razorpay account:
-- `RAZORPAY_MODE=test` — required guard; the current integration deliberately refuses Live Mode.\n- `RAZORPAY_KEY_ID` — Test Mode Key ID for initial testing.
+- `RAZORPAY_MODE=test` — required guard; the current integration deliberately refuses Live Mode.
+- `RAZORPAY_KEY_ID` — Test Mode Key ID for initial testing.
 - `RAZORPAY_KEY_SECRET` — Test Mode Key Secret; secret only, never commit.
 - `RAZORPAY_WEBHOOK_SECRET` — webhook signing secret configured for the Worker webhook URL.
 
