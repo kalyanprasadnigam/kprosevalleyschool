@@ -802,25 +802,26 @@ test("Admin Audit Log viewer uses the protected paginated API and safely renders
 
 
 test("Cashfree parent checkout is parent-scoped, CSRF protected and never trusts browser success alone", () => {
-  assert.match(source, /async function handleParentFeeCheckout\(request, env, chargeId\)[\s\S]*?requireParent\(request, env\)[\s\S]*?requireCsrf\(request, auth\.session\)[\s\S]*?student_guardians sg[\s\S]*?api\.cashfree\.com\/v1\/orders/);
-  assert.match(source, /async function handleParentFeeVerify\(request, env\)[\s\S]*?hmacSha256Hex\(env\.CASHFREE_KEY_SECRET[\s\S]*?api\.cashfree\.com\/v1\/payments\/[\s\S]*?providerPayment\.status !== "captured"/);
-  assert.match(source, /async function handleCashfreeWebhook\(request, env\)[\s\S]*?X-Cashfree-Signature[\s\S]*?payment_webhook_events[\s\S]*?payment\.captured/);
-  assert.match(source, /url\.pathname === "\/api\/webhooks\/cashfree"/);
-  assert.match(source, /parentCheckoutPath[\s\S]*?handleParentFeeCheckout/);
+  assert.match(source, /async function handleParentFeeCheckout\\(request, env, chargeId\\)[\\s\\S]*?requireParent\\(request, env\\)[\\s\\S]*?requireCsrf\\(request, auth\\.session\\)[\\s\\S]*?student_guardians sg[\\s\\S]*?sandbox\\.cashfree\\.com\\/pg\\/orders/);
+  assert.match(source, /async function handleParentFeeVerify\\(request, env\\)[\\s\\S]*?CASHFREE_SECRET_KEY[\\s\\S]*?\\/orders\\/[\\s\\S]*?order\\.order_status !== "PAID"/);
+  assert.match(source, /async function handleCashfreeWebhook\\(request, env\\)[\\s\\S]*?x-webhook-signature[\\s\\S]*?x-webhook-timestamp[\\s\\S]*?payment_webhook_events[\\s\\S]*?PAYMENT_SUCCESS_WEBHOOK/);
+  assert.match(source, /url\\.pathname === "\/api\/webhooks\/cashfree"/);
+  assert.match(source, /parentCheckoutPath[\\s\\S]*?handleParentFeeCheckout/);
+  assert.match(source, /CASHFREE_MODE !== "sandbox"/);
 });
 
 test("Parent fee table offers Pay now only for an outstanding non-waived balance", () => {
   assert.match(parentPage, /<th>Action<\/th>/);
   assert.match(parentPage, /async function payFee\(fee, button\)/);
   assert.match(parentPage, /fee\.balancePaise>0&&fee\.status!=="waived"/);
-  assert.match(parentPage, /cashfree_payment_id/);
+  assert.match(parentPage, /paymentSessionId/);\n  assert.match(parentPage, /window\\.Cashfree/);
   assert.match(parentPage, /If money was debited, do not pay again/);
 });
 
 
 test("Cashfree checkout reuses one open order per fee charge to prevent concurrent duplicate attempts", () => {
   assert.match(source, /existingPending[\s\S]*?provider_order_id IS NOT NULL[\s\S]*?WHERE NOT EXISTS[\s\S]*?provider = 'cashfree' AND status = 'created'/);
-  assert.match(source, /A payment attempt is already being prepared/);
+  assert.match(source, /A Cashfree payment order is already being prepared/);
   assert.match(source, /provider_payment_id = \?, status = 'success'/);
 });
 
