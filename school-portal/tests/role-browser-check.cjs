@@ -86,6 +86,36 @@ const server = createServer(async (req, res) => {
       const documentResponse = await page.goto("http://127.0.0.1:" + address.port + "/school-portal/" + role + ".html");
       console.log("Role document:", selectedRole, "status:", documentResponse?.status(), "title:", await page.title(), "body:", (await page.locator("body").innerText()).slice(0,180));
       try { await page.locator("#dashboard").waitFor({ state: "visible", timeout: 12000 }); } catch (error) { console.error("Role dashboard failed:", selectedRole, "url:", page.url(), "page errors:", errors, "dashboard:", await page.locator("#dashboardMessage").textContent().catch(() => "")); throw error; }
+      const accessibility = await page.evaluate(() => {
+        const visible = element => {
+          const style = getComputedStyle(element);
+          return style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
+        };
+        const duplicateIds = [...document.querySelectorAll("[id]")].map(node => node.id)
+          .filter((id, index, ids) => ids.indexOf(id) !== index);
+        const unnamedControls = [...document.querySelectorAll("input, select, textarea, button")]
+          .filter(visible)
+          .filter(element => {
+            if (element.tagName === "BUTTON") {
+              return !(element.innerText.trim() || element.getAttribute("aria-label") || element.getAttribute("aria-labelledby") || element.getAttribute("title"));
+            }
+            if (element.type === "hidden") return false;
+            return !(element.labels?.length || element.getAttribute("aria-label") || element.getAttribute("aria-labelledby"));
+          })
+          .map(element => element.outerHTML.slice(0, 180));
+        const imagesWithoutAlt = [...document.images].filter(visible)
+          .filter(image => !image.hasAttribute("alt")).map(image => image.src);
+        const headings = [...document.querySelectorAll("h1")].filter(visible).length;
+        return { duplicateIds, unnamedControls, imagesWithoutAlt, headings };
+      });
+      if (accessibility.duplicateIds.length) throw new Error(selectedRole + " portal has duplicate IDs: " + accessibility.duplicateIds.join(", "));
+      if (accessibility.unnamedControls.length) throw new Error(selectedRole + " portal has controls without accessible names: " + accessibility.unnamedControls.join(" | "));
+      if (accessibility.imagesWithoutAlt.length) throw new Error(selectedRole + " portal has images without alt attributes: " + accessibility.imagesWithoutAlt.join(", "));
+      if (accessibility.headings !== 1) throw new Error(selectedRole + " portal should expose exactly one visible H1; found " + accessibility.headings);
+      await page.keyboard.press("Tab");
+      if (!(await page.evaluate(() => document.activeElement && document.activeElement !== document.body))) {
+        throw new Error(selectedRole + " portal did not move keyboard focus on Tab");
+      }
       if (selectedRole === "teacher") {
         await page.getByText("Sample Teacher").waitFor();
         await page.getByText("Class 6").waitFor();
