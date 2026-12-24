@@ -162,6 +162,17 @@ const server = createServer(async (req, res) => {
       role = selectedRole; signedIn = false; forcePasswordChange = true;
       await page.goto("http://127.0.0.1:" + address.port + "/school-portal/" + role + ".html");
       await page.locator("#loginView").waitFor({ state: "visible" });
+      for (const width of [768, 390, 360]) {
+        await page.setViewportSize({ width, height: 844 });
+        const loginBounds = await page.locator("#loginView").evaluate(node => {
+          const rect = node.getBoundingClientRect();
+          return { left: rect.left, right: rect.right, width: rect.width, viewport: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth };
+        });
+        if (loginBounds.left < -1 || loginBounds.right > loginBounds.viewport + 1 || loginBounds.scroll > loginBounds.viewport + 1) {
+          throw new Error(selectedRole + " login panel escapes the viewport at " + width + "px: " + JSON.stringify(loginBounds));
+        }
+      }
+      await page.setViewportSize({ width: 1280, height: 850 });
       await page.locator("#username").fill("browser-" + role);
       await page.locator("#password").fill("Temporary-Password-123!");
       await page.locator("#loginForm button[type=submit]").click();
