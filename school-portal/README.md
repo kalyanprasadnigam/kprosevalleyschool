@@ -22,7 +22,7 @@ Attendance is intentionally not part of this schema.
 
 ## Not ready for production
 
-This remains a development build, not a production-ready school portal. Source regression tests, Worker + local D1 integration tests, mocked Admin browser checks, and shared Login/Teacher/Student/Parent browser checks passed in GitHub Actions run `51388613130`, including responsive overflow checks at desktop, tablet, mobile and narrow-mobile widths. Remaining work includes bulk student login creation after Excel import, results/document reports, the Admin audit-log dashboard and retention policy, operational backup/restore drills, live Cashfree Test Mode credentials and end-to-end checkout/webhook test, refund workflow, mandatory password-change/logout browser coverage, final Admin Fees mobile/print checks, physical-device review, a verified shareable preview URL, and deployment configuration. See [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md) for the approval-gated backup runbook. Do not enter real student or parent data.
+This remains a development build, not a production-ready school portal. The public website has passed Chromium checks for all five pages at desktop, tablet, mobile and narrow-mobile widths, including navigation, search, links, image loading, console errors and responsive overflow. The Admin dashboard now has a unified premium responsive design pass; its expanded browser suite is being re-run in CI with screenshots for Login, forced password change, all seven tabs, and key dialogs. Remaining work is limited to items that require external authorization or separate product decisions: physical-device review, a verified shareable hosted preview URL, authorized Cashfree Sandbox credentials and end-to-end provider tests, refund workflow, approved audit-retention policy, backup/restore drill after a real database exists, optional student login handoff after Excel import, results/document report requirements, and final Admin Fees print review. See [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md) for the approval-gated backup runbook. Do not enter real student or parent data.
 
 Do not upload real student records or use real parent credentials during development. No default admin account or password is created by the migration. The first administrator must be created once through `/api/setup/bootstrap-admin` after setting a high-entropy `ADMIN_BOOTSTRAP_TOKEN` as a Cloudflare Worker secret. The endpoint refuses to create another admin once one exists. Remove the secret after successful setup.
 
@@ -84,7 +84,7 @@ Login requires a same-origin JSON request. Authenticated state-changing requests
 - Add optional student login creation after a successful Admin-only .xlsx import, with one-time credential handoff and per-row reporting.
 - Define academic results/report and student document-generation requirements before implementation.
 - Run Cashfree Sandbox end-to-end tests with school-authorized test credentials; verify success, failure, dismissal, retry, duplicate webhook and receipt flows. Review provider fees, settlement timing and refund workflow before school approval.
-- Verify the site-wide Search overlay and cross-page results; confirm a shareable preview URL without deploying to production.
+- Confirm a shareable hosted preview URL and complete physical-device spot checks; no preview hosting or production deployment is authorized yet.
 - Complete the final release checklist and obtain explicit approval before any production setup or deployment.
 
 ## Admin dashboard frontend
