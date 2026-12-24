@@ -42,7 +42,12 @@
  async function load(){
   const id=new URLSearchParams(window.location.search).get("id");
   if(!id||!/^[A-Za-z0-9-]{36}$/.test(id))throw new Error("A valid receipt reference is required.");
-  const response=await fetch("/api/admin/fees/payments/"+encodeURIComponent(id)+"/receipt",{credentials:"same-origin"});
+  const sessionResponse=await fetch("/api/auth/me",{credentials:"same-origin"});
+  const sessionData=await sessionResponse.json().catch(()=>({}));
+  if(!sessionResponse.ok||!sessionData.user)throw new Error("Please sign in to view this receipt.");
+  const receiptPath=sessionData.user.role==="parent"?"/api/parent/fees/payments/":"/api/admin/fees/payments/";
+  if(sessionData.user.role!=="parent"&&sessionData.user.role!=="admin")throw new Error("This account cannot view fee receipts.");
+  const response=await fetch(receiptPath+encodeURIComponent(id)+"/receipt",{credentials:"same-origin"});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||"Receipt could not be loaded.");
   const r=data.receipt;
