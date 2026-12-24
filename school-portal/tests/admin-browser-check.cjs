@@ -91,6 +91,13 @@ async function mockApi(page, admin = true) {
     await page.locator("#cancel").click();
     if (await page.locator("#loginPanel").isVisible()) throw new Error("Login panel remained visible after mocked Admin session restore");
     if (!(await page.locator("#welcome").textContent()).includes("ci-admin")) throw new Error("Admin identity was not rendered");
+    await page.evaluate(() => document.querySelector("#loginPanel").classList.remove("hidden"));
+    const passwordToggle = page.locator("#loginPanel .password-control button");
+    await passwordToggle.click();
+    if (await page.locator("#password").getAttribute("type") !== "text" || await passwordToggle.getAttribute("aria-pressed") !== "true") throw new Error("Admin login password visibility control did not reveal the password accessibly");
+    await passwordToggle.click();
+    if (await page.locator("#password").getAttribute("type") !== "password") throw new Error("Admin login password visibility control did not hide the password");
+    await page.evaluate(() => document.querySelector("#loginPanel").classList.add("hidden"));
     const desktopWorkspace = await page.evaluate(() => ({
       columns: getComputedStyle(document.querySelector("#dashboard")).gridTemplateColumns.split(" ").length,
       sidebarDirection: getComputedStyle(document.querySelector("#dashboard .tabs")).flexDirection,
