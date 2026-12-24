@@ -46,6 +46,7 @@ async function mockApi(page, admin = true) {
       ], limit: 50, offset, hasMore: false };
     }
     else if (pathname === "/api/admin/profile" && route.request().method() === "PATCH") body = { success: true, profile: { username: "admin-updated" }, message: "Administrator username updated successfully." };
+    else if (pathname === "/api/admin/class-sections/class-1" && route.request().method() === "PATCH") body = { success: true, classSection: { ...sampleClass, className: "Class 7" } };
     else if (pathname === "/api/admin/fees/charges" && route.request().method() === "GET") body = { feeCharges: [sampleFee], hasMore: false };
     else if (pathname === "/api/admin/fees/charges" && route.request().method() === "POST") body = { success: true, createdCount: 1, chargeIds: ["fee-new"] };
     else if (/^\/api\/admin\/fees\/charges\/[^/]+\/payments$/.test(pathname) && route.request().method() === "GET") body = { charge: { id: "fee-1", title: "Monthly fee", studentName: "Sample Student", admissionNumber: "KPRV-001" }, payments: [{ paymentId: "00000000-0000-4000-8000-000000000001", provider: "manual", amountPaise: 45000, status: "success", receiptNumber: "KPRV-2026-AB12CD34", verifiedAt: "2026-12-23T10:00:00.000Z" }] };
@@ -114,6 +115,12 @@ async function mockApi(page, admin = true) {
     if (desktopWorkspace.columns !== 2 || desktopWorkspace.sidebarDirection !== "column" || desktopWorkspace.panelColumn !== "2") throw new Error("Desktop Admin workspace did not render the two-column sidebar layout");
     await page.locator('[data-tab="classes"]').click();
     await page.screenshot({ path: path.join(artifactDir, "admin-classes-desktop.png"), fullPage: true });
+    await page.locator('#classRows [data-class-edit="class-1"]').click();
+    await page.locator("#classSectionDialog").waitFor({ state: "visible" });
+    await page.locator("#editClassName").fill("Class 7");
+    await page.locator("#classSectionEditForm button:not(.secondary)").click();
+    await page.locator("#classSectionDialog").waitFor({ state: "hidden" });
+    await page.locator("#classMsg").getByText("Class / section updated.").waitFor();
     if (await page.locator("#classSectionCount").textContent() !== "1" || await page.locator("#classYearCount").textContent() !== "1") throw new Error("Class overview metrics did not reflect active sections and academic years");
     await page.locator('[data-tab="import"]').click();
     await page.screenshot({ path: path.join(artifactDir, "admin-excel-import-desktop.png"), fullPage: true });
@@ -202,6 +209,9 @@ async function mockApi(page, admin = true) {
     await page.locator("#adminProfileForm button[type=submit]").click();
     await page.locator("#adminProfileMsg").getByText("Administrator username updated successfully.").waitFor();
     if (await page.locator("#adminCurrentUsername").textContent() !== "admin-updated") throw new Error("Admin username was not updated in the profile panel");
+    await page.locator("#logout").click();
+    await page.locator("#loginPanel").waitFor({ state: "visible" });
+    if (!(await page.locator("#loginMsg").textContent()).includes("signed out")) throw new Error("Admin logout did not return to the sign-in screen");
 
 
     await page.locator('[data-tab="students"]').click();
