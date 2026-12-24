@@ -83,6 +83,22 @@ async function mockApi(page, admin = true) {
     await page.evaluate(() => document.querySelector("#passwordPanel").classList.add("hidden"));
     try { await page.locator("#dashboard").waitFor({ state: "visible", timeout: 12000 }); } catch (error) { console.error("Admin page errors:", failures); console.error("Login message:", await page.locator("#loginMsg").textContent().catch(() => "unavailable")); throw error; }
     await page.getByText("Sample Student").waitFor();
+    const adminA11y = await page.evaluate(() => {
+      const visible = node => !!(node.getClientRects().length && getComputedStyle(node).visibility !== "hidden");
+      const controls = [...document.querySelectorAll("button,input,select,textarea")].filter(node => visible(node) && !node.disabled && node.type !== "hidden");
+      const unnamed = controls.filter(node => {
+        const text = (node.innerText || node.value || "").trim();
+        const labelled = node.getAttribute("aria-label") || node.getAttribute("title") || node.labels?.length || node.getAttribute("aria-labelledby");
+        return !text && !labelled;
+      }).map(node => ({ tag: node.tagName, id: node.id, type: node.type || "" }));
+      const ids = [...document.querySelectorAll("[id]")].map(node => node.id);
+      const duplicates = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
+      const visibleHeadings = [...document.querySelectorAll("h1")].filter(visible).length;
+      return { unnamed, duplicates, visibleHeadings };
+    });
+    if (adminA11y.unnamed.length) throw new Error("Admin dashboard has visible controls without accessible names: " + JSON.stringify(adminA11y.unnamed));
+    if (adminA11y.duplicates.length) throw new Error("Admin dashboard has duplicate IDs: " + adminA11y.duplicates.join(", "));
+    if (adminA11y.visibleHeadings !== 1) throw new Error("Admin dashboard should expose exactly one visible H1, found " + adminA11y.visibleHeadings);
     await page.screenshot({ path: path.join(artifactDir, "admin-students-desktop.png"), fullPage: true });
     await page.getByText("Archived Student").waitFor();
     const studentSummary = await page.evaluate(() => ({
