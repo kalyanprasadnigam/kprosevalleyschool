@@ -610,9 +610,14 @@ async function handleCashfreeWebhook(request, env) {
   const signature = request.headers.get("x-webhook-signature") || "";
   const timestamp = request.headers.get("x-webhook-timestamp") || "";
   const webhookVersion = request.headers.get("x-webhook-version") || "";
+  const parsedWebhookVersion = /^\d{4}-\d{2}-\d{2}$/.test(webhookVersion)
+    ? new Date(webhookVersion + "T00:00:00.000Z")
+    : null;
+  const validWebhookVersion = parsedWebhookVersion &&
+    Number.isFinite(parsedWebhookVersion.getTime()) &&
+    parsedWebhookVersion.toISOString().slice(0, 10) === webhookVersion;
   const expected = await hmacSha256Base64(env.CASHFREE_SECRET_KEY, timestamp + rawBody);
-  if (!timestamp || !/^\d{10,16}$/.test(timestamp) ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(webhookVersion) ||
+  if (!timestamp || !/^\d{10,16}$/.test(timestamp) || !validWebhookVersion ||
       !signature || !constantTimeEqual(expected, signature)) {
     return json({ error: "Invalid Cashfree webhook signature." }, 401);
   }
