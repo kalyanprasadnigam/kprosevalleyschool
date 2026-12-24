@@ -63,6 +63,13 @@ The remote migration and deploy scripts are included for later use only. Do not 
 
 Login requires a same-origin JSON request. Authenticated state-changing requests require the CSRF token in the X-CSRF-Token header. Passwords are never stored in plaintext.
 
+## Security and operations status
+
+- Login failures are tracked in D1 with an atomic upsert to avoid lost increments during concurrent attempts. Five failures in a rolling 15-minute window trigger a 15-minute lockout.
+- The Admin-only `GET /api/admin/audit-logs` endpoint returns a bounded, paginated event list. It does not expose password hashes, session tokens or CSRF tokens.
+- See [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md) for the approval-gated D1 backup and isolated restore-drill runbook. No production backup or restore has been performed.
+- The new audit endpoint, concurrent lockout path and responsive/reduced-motion browser checks must pass the current GitHub Actions run before being treated as verified.
+
 ## Important next steps
 
 - Verify mandatory password-change and logout flows in browser tests for all four roles; complete Teacher, Student and Parent tablet/mobile, accessibility, keyboard and reduced-motion review.
