@@ -173,11 +173,29 @@ async function mockApi(page, admin = true) {
 
 
     const studentsTab = page.locator('[data-tab="students"]');
+    const classesTab = page.locator('[data-tab="classes"]');
+    const feesTab = page.locator('[data-tab="fees"]');
+    const auditTab = page.locator('[data-tab="audit"]');
     await studentsTab.focus();
     await page.keyboard.press("ArrowRight");
-    if (await page.locator('[data-tab="classes"]').getAttribute("aria-selected") !== "true") throw new Error("ArrowRight did not activate Classes tab");
+    if (await classesTab.getAttribute("aria-selected") !== "true" || await classesTab.getAttribute("tabindex") !== "0" || await studentsTab.getAttribute("tabindex") !== "-1") throw new Error("ArrowRight did not activate Classes or update roving tab focus");
+    await page.keyboard.press("ArrowLeft");
+    if (await studentsTab.getAttribute("aria-selected") !== "true") throw new Error("ArrowLeft did not return to Students tab");
     await page.keyboard.press("End");
-    if (await page.locator('[data-tab="audit"]').getAttribute("aria-selected") !== "true") throw new Error("End did not activate the final Audit Log tab");
+    if (await auditTab.getAttribute("aria-selected") !== "true") throw new Error("End did not activate the final Audit Log tab");
+    await page.keyboard.press("Home");
+    if (await studentsTab.getAttribute("aria-selected") !== "true") throw new Error("Home did not return to the first Students tab");
+    await feesTab.focus();
+    await page.keyboard.press("Space");
+    if (await feesTab.getAttribute("aria-selected") !== "true") throw new Error("Space did not activate the focused Fees tab");
+    const tabSemantics = await page.evaluate(() => {
+      const tabs = [...document.querySelectorAll('#dashboard [role="tab"]')];
+      return tabs.every(tab => {
+        const panel = document.getElementById(tab.getAttribute("aria-controls"));
+        return panel && panel.getAttribute("role") === "tabpanel" && panel.getAttribute("aria-labelledby") === tab.id;
+      });
+    });
+    if (!tabSemantics) throw new Error("Admin tab and tabpanel ARIA relationships are inconsistent");
     await page.locator('[data-tab="profile"]').click();
     await page.screenshot({ path: path.join(artifactDir, "admin-profile-desktop.png"), fullPage: true });
     await page.locator("#adminCurrentUsername").getByText("integration-admin").waitFor();
