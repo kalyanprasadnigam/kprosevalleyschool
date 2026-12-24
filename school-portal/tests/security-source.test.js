@@ -780,3 +780,18 @@ test("Admin profile username change requires re-authentication and is audit logg
   assert.ok(adminPage.includes('id="adminCurrentPassword"'));
   assert.ok(adminPage.includes('/admin/profile'));
 });
+
+
+test("Admin Audit Log viewer uses the protected paginated API and safely renders event metadata", () => {
+  for (const marker of ['data-tab="audit"', 'id="auditTab"', 'id="auditRows"', 'id="auditActionFilter"',
+    'id="auditEntityFilter"', 'id="auditPrev"', 'id="auditNext"', 'id="refreshAudit"']) {
+    assert.ok(adminPage.includes(marker), "Missing Audit Log viewer marker: " + marker);
+  }
+  const script = adminPage.slice(adminPage.indexOf("<script>") + 8, adminPage.indexOf("</script>"));
+  assert.doesNotThrow(() => new Script(script, { filename: "admin.html" }));
+  assert.match(script, /async function loadAuditLogs\(reset\)/);
+  assert.match(script, /api\("\/admin\/audit-logs\?/);
+  assert.match(script, /esc\(details\)/);
+  assert.match(script, /auditOffset\+=50/);
+  assert.match(source, /async function handleAdminAuditLogs\(request, env\)[\s\S]*?requireAdmin\(request, env\)/);
+});
