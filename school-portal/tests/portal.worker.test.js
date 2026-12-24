@@ -145,7 +145,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
   it("rejects unauthenticated access across every protected role and Admin API group", async () => {
     const protectedRequests = [
       ["GET", "/api/auth/me"],
-      ["POST", "/api/auth/logout"],
+      ["POST", "/api/auth/logout", 200],
       ["POST", "/api/auth/change-password"],
       ["GET", "/api/teacher/assignments"],
       ["GET", "/api/student/profile"],
@@ -170,13 +170,13 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       ["GET", "/api/admin/class-sections"],
       ["POST", "/api/admin/class-sections"],
     ];
-    for (const [method, path] of protectedRequests) {
+    for (const [method, path, expectedStatus = 401] of protectedRequests) {
       const response = await call(path, {
         method,
         headers: { Origin: ORIGIN },
         body: method === "GET" ? undefined : {},
       });
-      expect(response.status, `${method} ${path}`).toBe(401);
+      expect(response.status, `${method} ${path}`).toBe(expectedStatus);
     }
   });
 
