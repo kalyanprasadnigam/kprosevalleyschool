@@ -408,7 +408,7 @@ async function hmacSha256Hex(secret, message) {
 }
 
 async function razorpayAuth(env) {
-  if (!env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) return null;
+  if (env.RAZORPAY_MODE !== "test" || !env.RAZORPAY_KEY_ID || !env.RAZORPAY_KEY_SECRET) return null;
   return "Basic " + btoa(env.RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET);
 }
 
@@ -485,10 +485,11 @@ async function handleParentFeeVerify(request, env) {
   if (!authorization) return json({ error: "Online payments are not configured yet." }, 503);
   let body;
   try { body = await readJson(request); } catch { return json({ error: "Invalid payment response." }, 400); }
+  const feePaymentId = typeof body.feePaymentId === "string" ? body.feePaymentId : "";
   const paymentId = typeof body.paymentId === "string" ? body.paymentId : "";
   const orderId = typeof body.orderId === "string" ? body.orderId : "";
   const signature = typeof body.signature === "string" ? body.signature : "";
-  if (!/^pay_[A-Za-z0-9]+$/.test(paymentId) || !/^order_[A-Za-z0-9]+$/.test(orderId) || !/^[a-f0-9]{64}$/i.test(signature)) {
+  if (!/^[A-Fa-f0-9-]{36}$/.test(feePaymentId) || !/^pay_[A-Za-z0-9]+$/.test(paymentId) || !/^order_[A-Za-z0-9]+$/.test(orderId) || !/^[a-f0-9]{64}$/i.test(signature)) {
     return json({ error: "Payment verification details are invalid." }, 400);
   }
   const guardian = await env.DB.prepare(
@@ -500,7 +501,7 @@ async function handleParentFeeVerify(request, env) {
     "FROM fee_payments fp JOIN fee_charges c ON c.id = fp.charge_id " +
     "JOIN students s ON s.id = c.student_id JOIN student_guardians sg ON sg.student_id = s.id " +
     "WHERE fp.provider = 'razorpay' AND fp.id = ? AND fp.provider_order_id = ? AND sg.guardian_id = ? LIMIT 1",
-  ).bind(body.feePaymentId, orderId, guardian.id).first();
+  ).bind(feePaymentId, orderId, guardian.id).first();
   if (!pending) return json({ error: "This payment order does not belong to your account." }, 404);
   const expectedSignature = await hmacSha256Hex(env.RAZORPAY_KEY_SECRET, orderId + "|" + paymentId);
   if (!constantTimeEqual(expectedSignature, signature.toLowerCase())) {
@@ -1779,7 +1780,7 @@ export default {
       if (request.method === "GET" && url.pathname === "/api/student/profile") return await handleStudentProfile(request, env);
       if (request.method === "GET" && url.pathname === "/api/parent/children") return await handleParentChildren(request, env);
       if (url.pathname === "/api/webhooks/razorpay") return await handleRazorpayWebhook(request, env);
-      const parentCheckoutPath = url.pathname.match(/^\\/api\\/parent\\/fees\\/([A-Za-z0-9-]{36})\\/checkout$/);
+      const parentCheckoutPath = url.pathname.match(/^\/api\/parent\/fees\/([A-Za-z0-9-]{36})\/checkout$/);
       if (parentCheckoutPath) return await handleParentFeeCheckout(request, env, parentCheckoutPath[1]);
       if (url.pathname === "/api/parent/fees/verify") return await handleParentFeeVerify(request, env);
       if (request.method === "GET" && url.pathname === "/api/parent/fees") return await handleParentFees(request, env);
