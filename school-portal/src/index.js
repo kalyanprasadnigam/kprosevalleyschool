@@ -592,9 +592,9 @@ async function handleRazorpayWebhook(request, env) {
     return json({ error: "Webhook event metadata is missing." }, 400);
   }
   const prior = await env.DB.prepare(
-    "SELECT id FROM payment_webhook_events WHERE provider = 'razorpay' AND provider_event_id = ? LIMIT 1",
+    "SELECT id, processed_at AS processedAt FROM payment_webhook_events WHERE provider = 'razorpay' AND provider_event_id = ? LIMIT 1",
   ).bind(eventId).first();
-  if (prior) return json({ received: true, duplicate: true });
+  if (prior?.processedAt) return json({ received: true, duplicate: true });
   await env.DB.prepare(
     "INSERT OR IGNORE INTO payment_webhook_events (id, provider, provider_event_id, event_type) VALUES (?, 'razorpay', ?, ?)",
   ).bind(crypto.randomUUID(), eventId, event.event).run();
@@ -627,6 +627,33 @@ async function handleRazorpayWebhook(request, env) {
   return json({ received: true });
 }
 
+
+async function handleParentFeeReceipt(request, env, paymentId) {
+  const auth = await requireParent(request, env);
+  if (auth.error) return auth.error;
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
+  const guardian = await env.DB.prepare(
+    "SELECT gp.id FROM guardian_profiles gp JOIN users u ON u.id = gp.user_id " +
+    "WHERE gp.user_id = ? AND u.is_active = 1 AND u.role = 'parent' LIMIT 1",
+  ).bind(auth.session.user_id).first();
+  if (!guardian) return json({ error: "Parent profile is inactive or unavailable." }, 403);
+  const receipt = await env.DB.prepare(
+    "SELECT p.id AS paymentId, p.receipt_number AS receiptNumber, p.amount_paise AS amountPaise, " +
+    "p.provider AS paymentProvider, p.provider_payment_id AS providerPaymentId, p.verified_at AS issuedAt, " +
+    "c.title AS feeTitle, c.academic_year AS academicYear, c.period_label AS periodLabel, " +
+    "c.amount_paise AS chargeAmountPaise, c.due_date AS dueDate, ft.label AS feeTypeLabel, " +
+    "s.full_name AS studentName, s.admission_number AS admissionNumber, " +
+    "cs.class_name AS className, cs.section_name AS sectionName " +
+    "FROM fee_payments p JOIN fee_charges c ON c.id = p.charge_id " +
+    "JOIN students s ON s.id = c.student_id AND s.is_active = 1 " +
+    "JOIN student_guardians sg ON sg.student_id = s.id AND sg.guardian_id = ? " +
+    "JOIN fee_types ft ON ft.id = c.fee_type_id LEFT JOIN class_sections cs ON cs.id = s.class_section_id " +
+    "WHERE p.id = ? AND p.status = 'success' LIMIT 1",
+  ).bind(guardian.id, paymentId).first();
+  if (!receipt) return json({ error: "Receipt not found for your linked children." }, 404);
+  return json({ receipt: { ...receipt, amountPaise: Number(receipt.amountPaise), chargeAmountPaise: Number(receipt.chargeAmountPaise) } });
+}
+
 async function handleParentFees(request, env) {
   const auth = await requireParent(request, env);
   if (auth.error) return auth.error;
@@ -640,6 +667,7 @@ async function handleParentFees(request, env) {
     "c.title, c.academic_year AS academicYear, c.period_label AS periodLabel, " +
     "c.amount_paise AS amountPaise, c.due_date AS dueDate, ft.label AS feeTypeLabel, " +
     "COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) AS paidPaise, " +
+    "(SELECT fp.id FROM fee_payments fp WHERE fp.charge_id = c.id AND fp.status = 'success' ORDER BY fp.verified_at DESC LIMIT 1) AS latestPaymentId, " +
     "CASE WHEN c.status = 'waived' THEN 'waived' " +
     "WHEN COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) >= c.amount_paise THEN 'paid' " +
     "WHEN COALESCE(SUM(CASE WHEN p.status = 'success' THEN p.amount_paise ELSE 0 END), 0) > 0 THEN 'part_paid' ELSE 'pending' END AS status " +
@@ -1815,6 +1843,8 @@ export default {
       const parentCheckoutPath = url.pathname.match(/^\/api\/parent\/fees\/([A-Za-z0-9-]{36})\/checkout$/);
       if (parentCheckoutPath) return await handleParentFeeCheckout(request, env, parentCheckoutPath[1]);
       if (url.pathname === "/api/parent/fees/verify") return await handleParentFeeVerify(request, env);
+      const parentReceiptPath = url.pathname.match(/^\/api\/parent\/fees\/payments\/([A-Za-z0-9-]{36})\/receipt$/);
+      if (parentReceiptPath) return await handleParentFeeReceipt(request, env, parentReceiptPath[1]);
       if (request.method === "GET" && url.pathname === "/api/parent/fees") return await handleParentFees(request, env);
       if (request.method === "GET" && url.pathname === "/api/auth/me") return await handleMe(request, env);
       if (request.method === "POST" && url.pathname === "/api/auth/logout") return await handleLogout(request, env);
