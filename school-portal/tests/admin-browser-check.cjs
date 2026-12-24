@@ -35,6 +35,16 @@ async function mockApi(page, admin = true) {
     else if (pathname === "/api/admin/teacher-assignments") body = { assignments: [] };
     else if (pathname === "/api/admin/students/import/history") body = { batches: [], hasMore: false };
     else if (pathname === "/api/admin/profile" && route.request().method() === "GET") body = { profile: { username: "integration-admin" } };
+    else if (pathname === "/api/admin/audit-logs") {
+      const query = new URL(route.request().url()).searchParams;
+      const offset = Number(query.get("offset") || 0);
+      body = offset === 0 ? { logs: [
+        { id: "audit-1", actorUsername: "integration-admin", action: "student.create", entityType: "student", entityId: "student-1", details: { fullName: "<Sample Student>" }, createdAt: "2026-12-24T01:00:00.000Z" },
+        { id: "audit-2", actorUsername: "System", action: "admin.bootstrap", entityType: "user", entityId: "admin-1", details: { username: "integration-admin" }, createdAt: "2026-12-23T01:00:00.000Z" }
+      ], limit: 50, offset: 0, hasMore: true } : { logs: [
+        { id: "audit-3", actorUsername: "integration-admin", action: "fee.payment.manual", entityType: "fee_payment", entityId: "payment-1", details: { amountPaise: 90000 }, createdAt: "2026-12-22T01:00:00.000Z" }
+      ], limit: 50, offset, hasMore: false };
+    }
     else if (pathname === "/api/admin/profile" && route.request().method() === "PATCH") body = { success: true, profile: { username: "admin-updated" }, message: "Administrator username updated successfully." };
     else if (pathname === "/api/admin/fees/charges" && route.request().method() === "GET") body = { feeCharges: [sampleFee], hasMore: false };
     else if (pathname === "/api/admin/fees/charges" && route.request().method() === "POST") body = { success: true, createdCount: 1, chargeIds: ["fee-new"] };
@@ -100,8 +110,17 @@ async function mockApi(page, admin = true) {
     await page.keyboard.press("ArrowRight");
     if (await page.locator('[data-tab="classes"]').getAttribute("aria-selected") !== "true") throw new Error("ArrowRight did not activate Classes tab");
     await page.keyboard.press("End");
-    if (await page.locator('[data-tab="profile"]').getAttribute("aria-selected") !== "true") throw new Error("End did not activate Profile Settings tab");
+    if (await page.locator('[data-tab="audit"]').getAttribute("aria-selected") !== "true") throw new Error("End did not activate the final Audit Log tab");
+    await page.locator('[data-tab="profile"]').click();
     await page.locator("#adminCurrentUsername").getByText("integration-admin").waitFor();
+    await page.locator('[data-tab="audit"]').click();
+    await page.locator("#auditRows").getByText("student.create").waitFor();
+    if (!(await page.locator("#auditRows").textContent()).includes("<Sample Student>")) throw new Error("Audit details were not safely displayed as text");
+    await page.locator("#auditNext").click();
+    await page.locator("#auditRows").getByText("fee.payment.manual").waitFor();
+    if (await page.locator("#auditPage").textContent() !== "Page 2 · 1 entries") throw new Error("Audit Log pagination did not advance correctly");
+    await page.locator("#auditPrev").click();
+    await page.locator("#auditRows").getByText("student.create").waitFor();
     await page.locator('[data-tab="fees"]').click();
     await page.locator("#feeRows").getByText("Sample Student").waitFor();
     await page.locator('[data-fee-history="fee-1"]').click();
