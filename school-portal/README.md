@@ -104,7 +104,7 @@ Configure these Worker secrets/variables only after the school has created and a
 - `CASHFREE_MODE=test` — required guard; the current integration deliberately refuses Live Mode.
 - `CASHFREE_KEY_ID` — Test Mode Key ID for initial testing.
 - `CASHFREE_KEY_SECRET` — Test Mode Key Secret; secret only, never commit.
-- `CASHFREE_WEBHOOK_SECRET` — webhook signing secret configured for the Worker webhook URL.
+- `CASHFREE_SECRET_KEY` (same Cashfree PG secret key is used to verify webhook signatures) — webhook signing secret configured for the Worker webhook URL.
 
 Webhook URL: `https://<approved-worker-host>/api/webhooks/Cashfree`. Subscribe to `payment.captured` and `payment.failed`. The Worker deliberately accepts only `CASHFREE_MODE=test`; it will not call Cashfree unless that value is set. Keep Test Mode credentials until the school approves go-live. This code does not create a Cashfree account, complete KYC, enable Live Mode, perform a live transaction, or configure refunds. Apply migration `0003_Cashfree_payment_indexes.sql` to the development D1 before testing. Do not apply remote migrations or deploy without explicit school-owner approval.
 
@@ -115,4 +115,4 @@ A single failed Cashfree payment attempt does not close its order; parents may r
 
 ## Cashfree online fee payments
 
-The Parent Portal uses Cashfree Hosted Checkout in **Sandbox mode only**. Worker secrets required for development are `CASHFREE_MODE=sandbox`, `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, and `CASHFREE_WEBHOOK_SECRET`. Configure the Cashfree webhook endpoint as `/api/webhooks/cashfree` and subscribe to payment-success events. The Worker creates orders server-side, verifies the order and successful payment server-side, verifies webhook signatures over the exact raw request body, and records a receipt only after provider confirmation. Parent mobile number must be present in the guardian profile. Production mode is intentionally not enabled.
+The Parent Portal uses Cashfree Hosted Checkout in **Sandbox mode only**. Worker secrets required for development are `CASHFREE_MODE=sandbox`, `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY`, and `CASHFREE_WEBHOOK_SECRET`. Whitelist the hosted website domain in Cashfree, then configure the webhook endpoint as `/api/webhooks/cashfree` and subscribe to payment-success events. Cashfree signs webhook messages with the PG secret key; the Worker verifies the timestamp plus exact raw body. The Worker creates orders server-side, verifies the order and successful payment server-side, verifies webhook signatures over the exact raw request body, and records a receipt only after provider confirmation. Parent mobile number must be present in the guardian profile. Production mode is intentionally not enabled.
