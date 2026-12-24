@@ -35,9 +35,9 @@ const server = createServer(async (req, res) => {
     let forcePasswordChange = false;
     let parentCheckoutRequests = 0;
     let parentVerifyRequests = 0;
-    await page.route("https://checkout.razorpay.com/v1/checkout.js", route => route.fulfill({
+    await page.route("https://sdk.cashfree.com/js/v3/cashfree.js", route => route.fulfill({
       status: 200, contentType: "application/javascript",
-      body: 'window.Razorpay = class { constructor(options) { this.options = options; } on() {} open() { this.options.handler({ razorpay_order_id: "order_test123", razorpay_payment_id: "pay_test123", razorpay_signature: "' + "a".repeat(64) + '" }); } };'
+      body: 'window.Cashfree = function () { return { checkout: async function () { return { paymentDetails: { paymentMessage: "SUCCESS" } }; } }; };'
     }));
     await page.route("**/api/**", async route => {
       const request = route.request();
@@ -70,8 +70,14 @@ const server = createServer(async (req, res) => {
       } else if (pathname === "/api/parent/fees/verify" && request.method() === "POST") {
         parentVerifyRequests++;
         body = { success: true, receiptNumber: "KPRV-2026-ONLINE123" };
+      } else if (pathname === "/api/parent/fees/00000000-0000-4000-8000-000000000002/checkout" && request.method() === "POST") {
+        parentCheckoutRequests++;
+        body = { paymentId: "00000000-0000-4000-8000-000000000003", orderId: "kprv_00000000000040008000000000000003", paymentSessionId: "cashfree_session_test", amountPaise: 45000, mode: "sandbox" };
+      } else if (pathname === "/api/parent/fees/verify" && request.method() === "POST") {
+        parentVerifyRequests++;
+        body = { success: true, receiptNumber: "KPRV-2026-CF123456" };
       } else if (pathname === "/api/parent/fees/payments/00000000-0000-4000-8000-000000000001/receipt") {
-        body = { receipt: { receiptNumber: "KPRV-2026-AB12CD34", studentName: "Sample Child", admissionNumber: "KPRV-002", className: "Class 5", sectionName: "B", feeTitle: "Monthly fee", feeTypeLabel: "Regular / Monthly Fee", academicYear: "2026-2027", periodLabel: "December 2026", chargeAmountPaise: 90000, amountPaise: 45000, paymentProvider: "razorpay", providerPaymentId: "pay_test123", issuedAt: "2026-12-23T10:00:00.000Z" } };
+        body = { receipt: { receiptNumber: "KPRV-2026-AB12CD34", studentName: "Sample Child", admissionNumber: "KPRV-002", className: "Class 5", sectionName: "B", feeTitle: "Monthly fee", feeTypeLabel: "Regular / Monthly Fee", academicYear: "2026-2027", periodLabel: "December 2026", chargeAmountPaise: 90000, amountPaise: 45000, paymentProvider: "cashfree", providerPaymentId: "123456789", issuedAt: "2026-12-23T10:00:00.000Z" } };
       } else if (pathname === "/api/parent/fees") {
         body = { feeCharges: [
           { id: "00000000-0000-4000-8000-000000000002", latestPaymentId: "00000000-0000-4000-8000-000000000001", childName: "Sample Child", title: "Monthly fee", periodLabel: "December 2026", amountPaise: 90000, paidPaise: 45000, balancePaise: 45000, status: "part_paid", dueDate: "2026-12-31" }
@@ -104,7 +110,10 @@ const server = createServer(async (req, res) => {
         await page.locator("#parentFeeRows a.fee-receipt").click();
         await page.locator("#receiptCard").waitFor({ state: "visible" });
         if ((await page.locator("#paymentMode").textContent()) !== "Online · Razorpay") throw new Error("Parent online receipt payment mode did not render");
-        if ((await page.locator("#paymentReference").textContent()) !== "pay_test123") throw new Error("Parent online receipt reference did not render");
+        if ((await page.locator("#paymentReference").textContent()) !== "123456789") throw new Error("Parent online receipt reference did not render");
+        await page.locator("#parentFeeRows button.fee-pay").click();
+        await page.getByText("Cashfree payment verified successfully.", { exact: false }).waitFor();
+        if (parentCheckoutRequests !== 1 || parentVerifyRequests !== 1) throw new Error("Cashfree checkout or verification API was not called exactly once");
       }
       for (const width of [768, 390, 360]) {
         await page.setViewportSize({ width, height: 844 });
