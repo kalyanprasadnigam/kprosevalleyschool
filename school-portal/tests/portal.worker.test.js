@@ -1546,6 +1546,23 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(current.status).toBe(200);
     expect((await current.json()).profile.username).toBe(ADMIN_USERNAME);
 
+    const missingCsrf = await call("/api/admin/profile", {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie },
+      body: { username: "csrf-missing-profile", currentPassword: ADMIN_PASSWORD },
+    });
+    expect(missingCsrf.status).toBe(403);
+
+    const incorrectCsrf = await call("/api/admin/profile", {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": "incorrect-csrf-token" },
+      body: { username: "csrf-invalid-profile", currentPassword: ADMIN_PASSWORD },
+    });
+    expect(incorrectCsrf.status).toBe(403);
+
+    const unchanged = await call("/api/admin/profile", { headers: { Cookie: authCookie } });
+    expect((await unchanged.json()).profile.username).toBe(ADMIN_USERNAME);
+
     const invalid = await call("/api/admin/profile", {
       method: "PATCH",
       headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
