@@ -56,9 +56,11 @@ const server = createServer(async (req, res) => {
         body = { parent: { fullName: "Sample Parent" }, children: [
           { fullName: "Sample Child", admissionNumber: "KPRV-002", className: "Class 5", sectionName: "B", academicYear: "2026-2027", admissionDate: "2026-04-02" }
         ] };
+      } else if (pathname === "/api/parent/fees/payments/00000000-0000-4000-8000-000000000001/receipt") {
+        body = { receipt: { receiptNumber: "KPRV-2026-AB12CD34", studentName: "Sample Child", admissionNumber: "KPRV-002", className: "Class 5", sectionName: "B", feeTitle: "Monthly fee", feeTypeLabel: "Regular / Monthly Fee", academicYear: "2026-2027", periodLabel: "December 2026", chargeAmountPaise: 90000, amountPaise: 45000, paymentProvider: "razorpay", providerPaymentId: "pay_test123", issuedAt: "2026-12-23T10:00:00.000Z" } };
       } else if (pathname === "/api/parent/fees") {
         body = { feeCharges: [
-          { childName: "Sample Child", title: "Monthly fee", periodLabel: "December 2026", amountPaise: 90000, paidPaise: 45000, balancePaise: 45000, status: "part_paid", dueDate: "2026-12-31" }
+          { id: "fee-1", latestPaymentId: "00000000-0000-4000-8000-000000000001", childName: "Sample Child", title: "Monthly fee", periodLabel: "December 2026", amountPaise: 90000, paidPaise: 45000, balancePaise: 45000, status: "part_paid", dueDate: "2026-12-31" }
         ] };
       }
       console.log("API mock:", request.method(), pathname, "=>", status, "role:", role, "signedIn:", signedIn);
@@ -80,6 +82,12 @@ const server = createServer(async (req, res) => {
         await page.getByText("Sample Child").first().waitFor();
         await page.locator("#parentFeeRows").getByText("Monthly fee").waitFor();
         if (!(await page.locator("#parentFeeRows").textContent()).includes("450.00")) throw new Error("Parent fee balance did not render");
+        await page.locator("#parentFeeRows a.fee-receipt").waitFor();
+        if (!(await page.locator("#parentFeeRows a.fee-receipt").getAttribute("href")).includes("00000000-0000-4000-8000-000000000001")) throw new Error("Parent receipt link was not scoped to the latest verified payment");
+        await page.locator("#parentFeeRows a.fee-receipt").click();
+        await page.locator("#receiptCard").waitFor({ state: "visible" });
+        if ((await page.locator("#paymentMode").textContent()) !== "Online · Razorpay") throw new Error("Parent online receipt payment mode did not render");
+        if ((await page.locator("#paymentReference").textContent()) !== "pay_test123") throw new Error("Parent online receipt reference did not render");
       }
       for (const width of [768, 390, 360]) {
         await page.setViewportSize({ width, height: 844 });
