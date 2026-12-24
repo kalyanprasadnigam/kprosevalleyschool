@@ -897,12 +897,12 @@ test("Cashfree webhook validates signature metadata, INR currency, amount and pe
 });
 
 test("Cashfree webhook records provider event identity and marks it processed after handling", () => {
-  const webhook = source.match(/async function handleCashfreeWebhook\\(request, env\\)[\\s\\S]*?(?=\\nasync function handleParentFeeReceipt)/)?.[0] || "";
+  const webhook = source.match(/async function handleCashfreeWebhook\(request, env\)[\s\S]*?(?=\nasync function handleParentFeeReceipt)/)?.[0] || "";
   assert.ok(webhook, "Cashfree webhook handler must exist");
-  assert.match(webhook, /request\\.headers\\.get\\("x-idempotency-key"\\)/);
-  assert.match(webhook, /eventId\\.length > 200/);
+  assert.match(webhook, /request\.headers\.get\("x-idempotency-key"\)/);
+  assert.match(webhook, /eventId\.length > 200/);
   assert.match(webhook, /INSERT OR IGNORE INTO payment_webhook_events/);
-  assert.match(webhook, /UPDATE payment_webhook_events SET processed_at = \\?/);
+  assert.match(webhook, /UPDATE payment_webhook_events SET processed_at = \?/);
   assert.ok(webhook.indexOf("INSERT OR IGNORE INTO payment_webhook_events") < webhook.indexOf("UPDATE payment_webhook_events SET processed_at"));
   assert.match(webhook, /status = 'created'/);
 });
