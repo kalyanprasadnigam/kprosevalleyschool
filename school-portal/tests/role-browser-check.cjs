@@ -105,16 +105,35 @@ const server = createServer(async (req, res) => {
           .map(element => element.outerHTML.slice(0, 180));
         const imagesWithoutAlt = [...document.images].filter(visible)
           .filter(image => !image.hasAttribute("alt")).map(image => image.src);
+        const unnamedLinks = [...document.querySelectorAll("a[href]")].filter(visible)
+          .filter(link => !(link.innerText.trim() || link.getAttribute("aria-label") || link.getAttribute("aria-labelledby") || link.title))
+          .map(link => link.outerHTML.slice(0, 180));
+        const positiveTabindex = [...document.querySelectorAll("[tabindex]")]
+          .filter(element => Number(element.getAttribute("tabindex")) > 0)
+          .map(element => element.outerHTML.slice(0, 180));
         const headings = [...document.querySelectorAll("h1")].filter(visible).length;
-        return { duplicateIds, unnamedControls, imagesWithoutAlt, headings };
+        return { duplicateIds, unnamedControls, imagesWithoutAlt, unnamedLinks, positiveTabindex, headings };
       });
       if (accessibility.duplicateIds.length) throw new Error(selectedRole + " portal has duplicate IDs: " + accessibility.duplicateIds.join(", "));
       if (accessibility.unnamedControls.length) throw new Error(selectedRole + " portal has controls without accessible names: " + accessibility.unnamedControls.join(" | "));
       if (accessibility.imagesWithoutAlt.length) throw new Error(selectedRole + " portal has images without alt attributes: " + accessibility.imagesWithoutAlt.join(", "));
+      if (accessibility.unnamedLinks.length) throw new Error(selectedRole + " portal has links without accessible names: " + accessibility.unnamedLinks.join(" | "));
+      if (accessibility.positiveTabindex.length) throw new Error(selectedRole + " portal uses positive tabindex values: " + accessibility.positiveTabindex.join(" | "));
       if (accessibility.headings !== 1) throw new Error(selectedRole + " portal should expose exactly one visible H1; found " + accessibility.headings);
       await page.keyboard.press("Tab");
-      if (!(await page.evaluate(() => document.activeElement && document.activeElement !== document.body))) {
-        throw new Error(selectedRole + " portal did not move keyboard focus on Tab");
+      const keyboardFocus = await page.evaluate(() => {
+        const active = document.activeElement;
+        const style = active ? getComputedStyle(active) : null;
+        return {
+          moved: Boolean(active && active !== document.body),
+          outlineStyle: style?.outlineStyle || "none",
+          outlineWidth: Number.parseFloat(style?.outlineWidth || "0"),
+          boxShadow: style?.boxShadow || "none"
+        };
+      });
+      if (!keyboardFocus.moved) throw new Error(selectedRole + " portal did not move keyboard focus on Tab");
+      if (!(keyboardFocus.outlineWidth > 0 && keyboardFocus.outlineStyle !== "none") && keyboardFocus.boxShadow === "none") {
+        throw new Error(selectedRole + " portal keyboard focus has no visible outline or shadow: " + JSON.stringify(keyboardFocus));
       }
       if (selectedRole === "teacher") {
         await page.getByText("Sample Teacher").waitFor();
