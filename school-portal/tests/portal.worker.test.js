@@ -550,8 +550,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
 
   it("previews XLSX rows, flags duplicates and does not create students", async () => {
     const workbookFiles = {
-      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
-      "xl/worksheets/sheet1.xml": strToU8(
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/_rels/workbook.xml.rels": strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+            "xl/worksheets/sheet1.xml": strToU8(
         '<worksheet><sheetData>' +
         '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
         '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-IMPORT-001</t></is></c><c r="B2" t="inlineStr"><is><t>Preview Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
@@ -619,8 +620,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(section).toBeDefined();
 
     const workbookFiles = {
-      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
-      "xl/worksheets/sheet1.xml": strToU8(
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/_rels/workbook.xml.rels": strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+            "xl/worksheets/sheet1.xml": strToU8(
         '<worksheet><sheetData>' +
         '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
         '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-STALE-COMMIT-001</t></is></c><c r="B2" t="inlineStr"><is><t>Stale Preview Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
@@ -676,8 +678,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(section).toBeDefined();
 
     const workbookFiles = {
-      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
-      "xl/worksheets/sheet1.xml": strToU8(
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/_rels/workbook.xml.rels": strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+            "xl/worksheets/sheet1.xml": strToU8(
         '<worksheet><sheetData>' +
         '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
         '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-EXPIRED-001</t></is></c><c r="B2" t="inlineStr"><is><t>Expired Preview Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
@@ -735,8 +738,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
 
   it("keeps import history, CSV reports and commits private to the creating Admin", async () => {
     const workbookFiles = {
-      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
-      "xl/worksheets/sheet1.xml": strToU8(
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/_rels/workbook.xml.rels": strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+            "xl/worksheets/sheet1.xml": strToU8(
         '<worksheet><sheetData>' +
         '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
         '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-OWNER-PRIVATE-001</t></is></c><c r="B2" t="inlineStr"><is><t>Private Import Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
@@ -801,8 +805,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
 
   it("commits a valid XLSX preview once and prevents a second import", async () => {
     const workbookFiles = {
-      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
-      "xl/worksheets/sheet1.xml": strToU8(
+      "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+      "xl/_rels/workbook.xml.rels": strToU8('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
+            "xl/worksheets/sheet1.xml": strToU8(
         '<worksheet><sheetData>' +
         '<row r="1"><c r="A1" t="inlineStr"><is><t>Admission No</t></is></c><c r="B1" t="inlineStr"><is><t>Full Name</t></is></c><c r="C1" t="inlineStr"><is><t>Class</t></is></c><c r="D1" t="inlineStr"><is><t>Section</t></is></c></row>' +
         '<row r="2"><c r="A2" t="inlineStr"><is><t>KPRV-IMPORT-COMMIT-001</t></is></c><c r="B2" t="inlineStr"><is><t>Commit Test Student</t></is></c><c r="C2" t="inlineStr"><is><t>Class 7</t></is></c><c r="D2" t="inlineStr"><is><t>A</t></is></c></row>' +
