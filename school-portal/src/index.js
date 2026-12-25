@@ -1580,11 +1580,16 @@ async function handleAdminAccounts(request, env) {
       }
     }
 
+    const requestedUsername = body.username === undefined ? null :
+      (typeof body.username === "string" ? body.username.trim() : "");
+    if (requestedUsername !== null && !/^[a-zA-Z0-9._-]{3,40}$/.test(requestedUsername)) {
+      return json({ error: "User ID must be 3-40 characters using letters, numbers, dot, underscore or hyphen." }, 400);
+    }
     const resetPassword = body.resetPassword === true;
     const temporaryPassword = resetPassword ? randomToken(18) : null;
     const statements = [
-      env.DB.prepare("UPDATE users SET is_active = ?, updated_at = ? WHERE id = ?")
-        .bind(isActive, new Date().toISOString(), userId),
+      env.DB.prepare("UPDATE users SET username = COALESCE(?, username), is_active = ?, updated_at = ? WHERE id = ?")
+        .bind(requestedUsername, isActive, new Date().toISOString(), userId),
     ];
     if (existing.role === "teacher") {
       statements.push(env.DB.prepare(
@@ -1623,7 +1628,7 @@ async function handleAdminAccounts(request, env) {
     statements.push(env.DB.prepare(
       "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'account.update', 'user', ?, ?)",
     ).bind(crypto.randomUUID(), auth.session.user_id, userId,
-      JSON.stringify({ role: existing.role, isActive, nameChanged: fullName !== null, passwordReset: resetPassword, parentLinksUpdated: studentIds !== null })));
+      JSON.stringify({ role: existing.role, isActive, nameChanged: fullName !== null, usernameChanged: requestedUsername !== null, passwordReset: resetPassword, parentLinksUpdated: studentIds !== null })));
     try {
       await env.DB.batch(statements);
     } catch {
@@ -1631,7 +1636,7 @@ async function handleAdminAccounts(request, env) {
     }
     return json({
       success: true,
-      account: { id: userId, role: existing.role, isActive: Boolean(isActive), mustChangePassword: resetPassword || undefined },
+      account: { id: userId, role: existing.role, username: requestedUsername || undefined, isActive: Boolean(isActive), mustChangePassword: resetPassword || undefined },
       ...(temporaryPassword ? { temporaryPassword } : {}),
       message: temporaryPassword
         ? "Password reset. Share the temporary password securely; the user must change it at next login."
