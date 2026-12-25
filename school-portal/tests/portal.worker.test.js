@@ -1404,6 +1404,8 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       body: { isActive: false },
     });
     expect(deactivateParent.status).toBe(200);
+    const inactiveParentSession = await call("/api/auth/me", { headers: { Cookie: parentCookie } });
+    expect(inactiveParentSession.status).toBe(401);
     const inactiveParentChildren = await call("/api/parent/children", { headers: { Cookie: parentCookie } });
     expect(inactiveParentChildren.status).toBe(401);
     const inactiveParentFees = await call("/api/parent/fees", { headers: { Cookie: parentCookie } });
