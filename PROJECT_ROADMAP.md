@@ -144,7 +144,7 @@ Working branch: `website-premium-upgrade`
 - [ ] Complete the wider cross-role permissions review for every portal API.
 - [x] Expand authenticated Student/Parent cross-role denial coverage across all Admin, Teacher, and opposite-role API groups; full CI run [51718323995](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51718323995) passed.
 - [x] Expand authenticated Teacher cross-role denial coverage across all Admin, Student, and Parent API groups; full CI run [51721402660](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51721402660) passed.
-- [ ] Extend Student/Teacher/Parent cross-role denial tests to Admin and Parent receipt endpoints; test commit `336e171337ce47b15e31d2d32c2542d1b453bc9b`, CI pending.
+- [x] Extend Student/Teacher/Parent cross-role denial tests to Admin and Parent receipt endpoints; test commit `336e171337ce47b15e31d2d32c2542d1b453bc9b`; full source regression, Worker + local D1 integration, mocked Admin browser, shared Login/role browser, and screenshot-artifact CI run [51741862846](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51741862846) passed.
 
 
 ## Phase 4 — Academic & Student Administration
