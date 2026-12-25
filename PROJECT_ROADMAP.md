@@ -206,10 +206,11 @@ Working branch: `website-premium-upgrade`
 - [ ] Cross-device, accessibility, and performance review on actual devices.
 
 ## Phase 7 — Preview & Final Verification
-**Status: Public browser CI passed; portal/Admin regression CI in progress; hosted preview URL remains blocked**
+**Status: Public and Portal browser CI passed; hosted preview URL and physical-device review remain pending**
 - [ ] Confirm exact working preview URL (no active Codespaces port-forward URL verified; Vercel build-rate-limit status prevents its preview; Cloudflare deployment access is not available in this workflow. No deployment made).
 - [x] Latest public website browser suite passed after compact-tablet search test correction: run `51712719750` on commit `d815920f1f4d88adde71da017b078cec24d4cb37`.
 - [x] Add authenticated Admin deep-link browser coverage for Students, Fees, and Accounts; verify tab restoration after sign-in and URL hash retention (test commit `dba79d47e48c87a250dde6fb629a309130f6efac`; CI result pending).
+- [x] Full Portal CI passed on commit `dba79d47e48c87a250dde6fb629a309130f6efac`, run `51712928484`: source regression, Worker + local D1 integration, mocked Admin browser smoke, Admin Students/Fees/Accounts deep links, shared Login, Teacher/Student/Parent flows, wrong-role isolation, forced password change, logout, and Admin visual artifact upload.
 - [x] Earlier baseline: all five public pages passed 20/20 Chromium page-viewport checks in run `51120415509`; mocked Admin/Login and Teacher/Student/Parent portal flows passed in run `51498853849`. These are historical baselines, not proof that the latest browser suite passes.
 - [x] Automated responsive checks passed for public pages and role portals at 1440/768/390/360px; role-browser checks include wrong-role isolation. [ ] Physical-device review and deeper accessibility/security review remain pending.
 - [ ] Prepare release checklist and report unresolved issues.
