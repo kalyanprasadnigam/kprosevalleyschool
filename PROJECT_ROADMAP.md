@@ -215,8 +215,9 @@ Working branch: `website-premium-upgrade`
 - [x] Existing source regression, Worker + local D1 integration tests, mocked Admin browser checks, shared Login/role portal browser checks, new audit API tests, and added 768/390/360px plus reduced-motion role-browser assertions passed in run `51484739062`.
 - [x] Build a read-only Admin dashboard Audit Log viewer with action/entity filters for recorded event types, safe escaped metadata rendering, pagination, loading/error states and refresh.
 - [x] Verify the Audit Log viewer, safe details rendering and Previous/Next pagination in the mocked Admin browser suite; run `51487898571` passed. The expanded action/entity filter choices also passed source regression in run `51487971658`.
-- [ ] Harden malformed cookie parsing: ignore invalid percent-encoded cookie values rather than allowing `decodeURIComponent` to throw; Worker + local D1 regression verifies malformed session/CSRF cookies return 401 rather than 500 (implementation `d4a15285d701fdfe2cca96b6881a548e484e345a`, test `96f048661411720e1a955fc2718c795b8c058212`; CI pending).
+- [x] Harden malformed cookie parsing: ignore invalid percent-encoded cookie values rather than allowing `decodeURIComponent` to throw; Worker + local D1 regression verifies malformed session/CSRF cookies return 401 rather than 500 (implementation `d4a15285d701fdfe2cca96b6881a548e484e345a`, test `96f048661411720e1a955fc2718c795b8c058212`; CI run `51758854949` passed).
 - [ ] Agree a school-approved audit-log retention policy; no automatic deletion is enabled.
+- [ ] Add source regression coverage for explicit allowed-method guards on Parent payment, Cashfree webhook, Parent receipt, Admin teacher-assignment and GET-only role API routes; test commit `1e461d244d9e7f43379205f24a8c3f652095da55`, CI run `51759193257` pending.
 - [ ] Cross-device, accessibility, and performance review on actual devices.
 
 ## Phase 7 — Preview & Final Verification
