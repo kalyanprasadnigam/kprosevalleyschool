@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1b31">
+<meta name="description" content="Unified responsive preview hub for K.P. Rose Valley School public website and secure role workspaces.">
+<title>Full Website Preview | K.P. Rose Valley School</title>
+<link rel="icon" href="../logo.png" type="image/png">
+<style>
+:root{color-scheme:dark;--bg:#081626;--panel:#10243a;--line:#29445f;--ink:#eff6ff;--muted:#a7bacd;--aqua:#78e1d5;--gold:#f0c878}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 8% 0%,#1e57704d,transparent 34%),radial-gradient(ellipse at 94% 12%,#6654a52b,transparent 32%),var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+.shell{width:min(1500px,calc(100% - 36px));margin:auto;padding:26px 0 42px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;align-items:center;gap:13px;text-decoration:none}.brand img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 6px 15px #0008)}.brand strong{display:block;font-size:17px}.brand small{display:block;color:var(--muted);font-size:12px}.back{font-size:13px;color:#c8d9e9;text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:9px 13px}
+.hero{padding:clamp(23px,4vw,42px);border:1px solid #42617a88;border-radius:26px;background:linear-gradient(115deg,#102a45ed,#163b59dd 58%,#233a5b);box-shadow:0 24px 70px #0003;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:300px;height:300px;border:1px solid #ffffff18;border-radius:50%;right:-90px;top:-160px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff05;pointer-events:none}.eyebrow{font-size:11px;font-weight:800;letter-spacing:.17em;color:var(--aqua);text-transform:uppercase}.hero h1{font-size:clamp(29px,5vw,49px);letter-spacing:-.05em;line-height:1.08;margin:12px 0}.hero p{max-width:760px;color:#c4d5e5;margin:0}.stats{display:flex;flex-wrap:wrap;gap:9px;margin-top:22px}.stats span{padding:7px 11px;border-radius:99px;border:1px solid #ffffff24;background:#ffffff0b;color:#e3edf7;font-size:12px;font-weight:700}
+.layout{display:grid;grid-template-columns:290px minmax(0,1fr);gap:18px;margin-top:18px;align-items:start}.side,.stage-card{border:1px solid var(--line);border-radius:20px;background:#0d2034e8;box-shadow:0 18px 45px #0002}.side{padding:17px;position:sticky;top:16px}.side h2{font-size:15px;margin:0 0 5px}.hint{font-size:12px;color:var(--muted);margin:0 0 15px}.group-title{font-size:10px;letter-spacing:.15em;color:#89a7c2;font-weight:850;margin:17px 0 8px}.pick{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:11px 12px;border:1px solid transparent;border-radius:11px;background:transparent;color:#dce8f4;margin:3px 0;transition:background .18s,border-color .18s,transform .18s}.pick:hover{background:#ffffff0a;transform:translateX(2px)}.pick[aria-pressed=true]{background:linear-gradient(110deg,#1d5570,#22466b);border-color:#4c8797;color:white;box-shadow:inset 3px 0 var(--aqua)}.pick small{font-size:10px;color:#9fb4c8}
+.stage-card{min-width:0;overflow:hidden}.stage-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:15px 17px;border-bottom:1px solid var(--line)}.stage-title strong{display:block;font-size:15px}.stage-title span{font-size:11px;color:var(--muted)}.tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.device{border:1px solid #3a5670;border-radius:9px;padding:8px 10px;background:#122a42;color:#dce9f6;font-size:12px;font-weight:750}.device[aria-pressed=true]{border-color:#79d8d0;background:#17465a;color:#fff}.open{font-size:12px;font-weight:800;text-decoration:none;padding:8px 11px;border-radius:9px;background:var(--gold);color:#1b2a39}.viewport{min-height:620px;padding:18px;background:radial-gradient(ellipse at 50% 0%,#1a3651,#091827 72%);display:flex;justify-content:center;align-items:flex-start;overflow:auto}.frame-wrap{width:100%;max-width:100%;height:760px;border-radius:12px;overflow:hidden;background:#f5f7fa;box-shadow:0 18px 55px #0008;transition:width .25s ease;flex:0 0 auto}.frame-wrap.tablet{width:768px;max-width:100%}.frame-wrap.mobile{width:390px;max-width:100%;height:760px;border:7px solid #17283b;border-radius:28px}.frame-wrap iframe{display:block;width:100%;height:100%;border:0;background:white}.note{padding:12px 17px;border-top:1px solid var(--line);font-size:11px;color:#a9bdd0}.note strong{color:#e7f0f8}.footer{color:#829bb2;text-align:center;font-size:11px;margin-top:18px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.side{position:static}.pick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.viewport{min-height:500px;padding:10px}.frame-wrap{height:680px}.frame-wrap.mobile{height:680px}}
+@media(max-width:560px){.shell{width:calc(100% - 22px);padding-top:14px}.top{margin-bottom:14px}.brand img{width:43px;height:43px}.brand strong{font-size:14px}.back{font-size:11px;padding:8px 10px}.hero{border-radius:19px}.layout{gap:12px}.side{padding:13px}.pick-grid{grid-template-columns:1fr 1fr}.pick{font-size:12px;padding:10px 8px}.stage-head{padding:12px}.tools{width:100%}.device{flex:1}.open{flex:1;text-align:center}.viewport{min-height:450px}.frame-wrap{height:620px}.frame-wrap.mobile{height:620px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><a class="brand" href="index.html"><img src="../logo.png" alt=""><span><strong>K.P. Rose Valley School</strong><small>Complete website preview workspace</small></span></a><a class="back" href="index.html">← Public website</a></header>
+<section class="hero"><div class="eyebrow">Unified preview · Desktop · Tablet · Mobile</div><h1>Explore the complete school experience.</h1><p>Preview all five public pages and the shared Login plus Admin, Teacher, Student and Parent workspaces from one place. Choose a page, then switch the preview frame between screen sizes.</p><div class="stats"><span>5 Public Pages</span><span>1 Shared Login</span><span>4 Role Workspaces</span><span>Responsive Preview</span></div></section>
+<div class="layout">
+<aside class="side" aria-label="Preview page selector"><h2>Website sections</h2><p class="hint">Select any page to load it in the preview window.</p>
+<div class="group-title">PUBLIC WEBSITE</div><div class="pick-grid" id="publicChoices">
+<button class="pick" data-page="index.html" data-title="Home" aria-pressed="true">Home <small>Public</small></button>
+<button class="pick" data-page="about.html" data-title="About" aria-pressed="false">About <small>Public</small></button>
+<button class="pick" data-page="admission.html" data-title="Admissions" aria-pressed="false">Admissions <small>Public</small></button>
+<button class="pick" data-page="gallery.html" data-title="Gallery" aria-pressed="false">Gallery <small>Public</small></button>
+<button class="pick" data-page="contact.html" data-title="Contact" aria-pressed="false">Contact <small>Public</small></button>
+</div>
+<div class="group-title">SCHOOL PORTAL</div><div class="pick-grid" id="portalChoices">
+<button class="pick" data-page="../school-portal/login.html" data-title="Shared Login" aria-pressed="false">Shared Login <small>Portal</small></button>
+<button class="pick" data-page="../school-portal/admin.html" data-title="Admin Dashboard" aria-pressed="false">Admin Dashboard <small>Portal</small></button>
+<button class="pick" data-page="../school-portal/teacher.html" data-title="Teacher Dashboard" aria-pressed="false">Teacher Dashboard <small>Portal</small></button>
+<button class="pick" data-page="../school-portal/student.html" data-title="Student Dashboard" aria-pressed="false">Student Dashboard <small>Portal</small></button>
+<button class="pick" data-page="../school-portal/parent.html" data-title="Parent Dashboard" aria-pressed="false">Parent Dashboard <small>Portal</small></button>
+</div></aside>
+<section class="stage-card" aria-label="Responsive website preview">
+<div class="stage-head"><div class="stage-title"><strong id="previewTitle">Home</strong><span id="previewPath">upgrade-preview/index.html</span></div><div class="tools" role="group" aria-label="Preview screen size"><button class="device" data-size="desktop" aria-pressed="true">Desktop</button><button class="device" data-size="tablet" aria-pressed="false">Tablet</button><button class="device" data-size="mobile" aria-pressed="false">Mobile</button><a class="open" id="openPage" href="index.html" target="_blank" rel="noopener">Open page ↗</a></div></div>
+<div class="viewport"><div class="frame-wrap" id="frameWrap"><iframe id="siteFrame" title="K.P. Rose Valley School Home preview" src="index.html"></iframe></div></div>
+<div class="note"><strong>Portal note:</strong> Secure dashboards require a valid school account and a configured Worker/API session. This preview does not bypass authentication or create demo credentials.</div>
+</section>
+</div>
+<footer class="footer">Preview workspace for the website upgrade branch · No production changes are made here.</footer>
+</main>
+<script>
+(() => {
+ const frame=document.getElementById("siteFrame"),wrap=document.getElementById("frameWrap"),title=document.getElementById("previewTitle"),path=document.getElementById("previewPath"),open=document.getElementById("openPage");
+ const choices=[...document.querySelectorAll(".pick")],devices=[...document.querySelectorAll(".device")];
+ function choose(button){choices.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));const page=button.dataset.page,name=button.dataset.title;frame.src=page;frame.title="K.P. Rose Valley School "+name+" preview";title.textContent=name;path.textContent=page.startsWith("../")?"school-portal/"+page.split("/").pop():"upgrade-preview/"+page;open.href=page;}
+ choices.forEach(button=>button.addEventListener("click",()=>choose(button)));
+ devices.forEach(button=>button.addEventListener("click",()=>{devices.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));wrap.classList.remove("tablet","mobile");if(button.dataset.size!=="desktop")wrap.classList.add(button.dataset.size);}));
+})();
+</script>
+</body></html>
