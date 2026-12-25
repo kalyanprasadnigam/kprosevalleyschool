@@ -232,5 +232,6 @@ Working branch: `website-premium-upgrade`
 - [x] Add a single responsive preview hub at `upgrade-preview/preview.html` linking Home, About, Admissions, Gallery, Contact, shared Login, Admin, Teacher, Student, and Parent pages.
 - [x] Add Desktop, Tablet, and Mobile preview-frame controls plus direct-open links for each selected page.
 - [x] Explain that secure role dashboards still require valid school authentication and a configured Worker/API; the hub does not bypass access controls.
-- [x] Add a Playwright regression test for all ten destinations and three responsive modes; wire it into the public website browser workflow.
-- [ ] Wait for GitHub Actions browser workflow to pass; then review its report/artifacts. Hosted preview URL and physical-device review remain pending.
+- [x] Add a Playwright regression test for all thirteen destinations and three responsive modes; wire it into the public website browser workflow. Include direct Admin Student, Fees, and Accounts deep links.
+- [x] Add URL-hash navigation to Admin Students, Fees, and Accounts tabs; restore the requested tab after successful Admin sign-in while preserving role authentication.
+- [ ] Wait for latest GitHub Actions public-browser and portal test workflows to pass; then review their reports/artifacts. Hosted preview URL and physical-device review remain pending.
