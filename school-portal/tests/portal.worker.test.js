@@ -1421,6 +1421,28 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     ).bind(account.id, "account.update").first();
     expect(JSON.parse(renameAudit.details_json).usernameChanged).toBe(true);
 
+    const secondAccountResponse = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { role: "teacher", username: "rename-conflict-account", fullName: "Rename Conflict Account", staffCode: "R-CONFLICT-01" },
+    });
+    expect(secondAccountResponse.status).toBe(201);
+    const conflictAccount = (await secondAccountResponse.json()).account;
+    const collision = await call("/api/admin/accounts/" + account.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { username: conflictAccount.username },
+    });
+    expect(collision.status).toBe(409);
+    const invalidUserId = await call("/api/admin/accounts/" + account.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { username: "x" },
+    });
+    expect(invalidUserId.status).toBe(400);
+    const unchangedAccount = await env.DB.prepare("SELECT username FROM users WHERE id = ?").bind(account.id).first();
+    expect(unchangedAccount.username).toBe("password-reset-renamed");
+
     const reset = await call("/api/admin/accounts/" + account.id, {
       method: "PATCH",
       headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
