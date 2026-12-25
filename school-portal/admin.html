@@ -450,7 +450,16 @@ dialog{max-width:min(720px,calc(100vw - 24px));border:1px solid rgba(255,255,255
   <div id="importMsg" class="notice hidden" role="status"></div>
   <div id="importSummary" class="notice hidden"></div>
   <div id="importPreview" class="table-wrap section hidden"><table><thead><tr><th>Excel row</th><th>Admission No.</th><th>Student</th><th>Class / Section</th><th>Admission date</th><th>Validation</th></tr></thead><tbody id="importRows"></tbody></table></div>
-  <div id="importCommitWrap" class="form-actions hidden"><button id="commitImport" type="button" disabled>Confirm import</button></div>
+  <div id="importCommitWrap" class="section hidden">
+    <label class="check-row"><input id="createStudentAccounts" type="checkbox"><span><strong>Create Student login accounts</strong><small>Optional. Creates secure accounts for up to 20 students per import. Each student must change the temporary password at first login.</small></span></label>
+    <div class="form-actions"><button id="commitImport" type="button" disabled>Confirm import</button></div>
+  </div>
+  <div id="importCredentials" class="notice success hidden" role="status" aria-live="polite">
+    <strong>One-time Student login details</strong>
+    <p>These temporary passwords are shown only now and are not saved in import history. Verify each student's identity before sharing credentials privately.</p>
+    <textarea id="importCredentialText" rows="8" readonly aria-label="New Student login credentials"></textarea>
+    <button id="copyImportCredentials" class="secondary" type="button">Copy login details</button>
+  </div>
   <p class="section">Nothing is added to the Student Register until you review the preview and confirm the import. Rows with errors cannot be imported.</p>
   <div class="row section"><div><h2>Import History</h2><p>Recent Excel uploads by this administrator.</p></div><button id="refreshImportHistory" class="secondary" type="button">Refresh history</button></div>
   <div id="importHistoryMsg" class="notice hidden" role="status"></div>
@@ -1006,7 +1015,7 @@ $("importHistoryNext").addEventListener("click",()=>{if(importHistoryLoading||!i
 $("refreshImportHistory").addEventListener("click",()=>loadImportHistory(true));
 function setImportStep(step){[1,2,3].forEach(n=>{const el=$("importStep"+n);el.classList.toggle("is-current",n===step);el.classList.toggle("is-done",n<step)})}
 function clearImport(){
-  importPreviewRequestId++;importBatchId="";importPreview=null;$("importForm").reset();setImportStep(1);hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");$("importRows").innerHTML="";$("commitImport").disabled=true;
+  importPreviewRequestId++;importBatchId="";importPreview=null;$("importForm").reset();setImportStep(1);hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");hide("importCredentials");$("importCredentialText").value="";$("importRows").innerHTML="";$("commitImport").disabled=true;
 }
 $("clearImport").addEventListener("click",clearImport);
 $("importForm").addEventListener("submit",async e=>{
@@ -1030,14 +1039,31 @@ $("importForm").addEventListener("submit",async e=>{
   }catch(x){if(requestId===importPreviewRequestId)msg("importMsg",x.message,"error")}
   finally{button.disabled=false;button.textContent="Upload & preview"}
 });
+$("createStudentAccounts").addEventListener("change",()=>{
+  const tooMany=$("createStudentAccounts").checked&&Number(importPreview?.summary?.validRows||0)>20;
+  if(tooMany)msg("importMsg","Student login creation is limited to 20 accounts per import because each password is securely hashed. Uncheck this option or import accounts in smaller groups.","error");
+});
+$("copyImportCredentials").addEventListener("click",async()=>{
+  try{await navigator.clipboard.writeText($("importCredentialText").value);msg("importMsg","One-time login details copied. Share each student's credentials privately after verifying identity.","success")}
+  catch{msg("importMsg","Clipboard access is unavailable. Select and copy the login details manually.","error")}
+});
 $("commitImport").addEventListener("click",async()=>{
-  if(!importBatchId||!importPreview||importPreview.summary.invalidRows!==0||!confirm("Import "+importPreview.summary.validRows+" student records into the Student Register? This cannot be undone from this screen."))return;
+  const createStudentAccounts=$("createStudentAccounts").checked;
+  if(createStudentAccounts&&Number(importPreview?.summary?.validRows||0)>20){msg("importMsg","Create accounts in groups of up to 20 students.","error");return}
+  const accountNote=createStudentAccounts?" and create "+importPreview.summary.validRows+" Student login accounts":"";
+  if(!importBatchId||!importPreview||importPreview.summary.invalidRows!==0||!confirm("Import "+importPreview.summary.validRows+" student records"+accountNote+"? This cannot be undone from this screen."))return;
   const button=$("commitImport");button.disabled=true;button.textContent="Importing…";
+  hide("importCredentials");
   try{
-    const d=await api("/admin/students/import/commit",{method:"POST",body:JSON.stringify({batchId:importBatchId})});
-    msg("importMsg",d.message+" Imported: "+d.importedCount,"success");setImportStep(3);hide("importCommitWrap");importBatchId="";importPreview=null;
+    const d=await api("/admin/students/import/commit",{method:"POST",body:JSON.stringify({batchId:importBatchId,createStudentAccounts})});
+    msg("importMsg",d.message+" Imported: "+d.importedCount+(d.studentAccountsCreated?" · Login accounts: "+d.studentAccountsCreated:""),"success");
+    if(d.createdAccounts?.length){
+      $("importCredentialText").value="Admission No.\tStudent\tUser ID\tTemporary Password\n"+d.createdAccounts.map(a=>[a.admissionNumber,a.fullName,a.username,a.temporaryPassword].join("\t")).join("\n");
+      $("importCredentials").classList.remove("hidden");
+    }
+    setImportStep(3);hide("importCommitWrap");importBatchId="";importPreview=null;
     await loadStudents(true);
-    document.querySelector('[data-tab="students"]').click();
+    await loadAccounts();
   }catch(x){msg("importMsg",x.message,"error");button.disabled=false}
   finally{button.textContent="Confirm import"}
 });
