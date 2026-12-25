@@ -817,7 +817,7 @@ test("Cashfree parent checkout is parent-scoped, CSRF protected and never trusts
 });
  
 test("Parent fee table offers Pay now only for an outstanding non-waived balance", () => {
-  assert.match(parentPage, /<th(?:\\s+[^>]*)?>Action<\\/th>/);
+  assert.match(parentPage, /<th(?:\s+[^>]*)?>Action<\/th>/);
   assert.match(parentPage, /async function payFee\(fee, button\)/);
   assert.match(parentPage, /fee\.balancePaise>0&&fee\.status!=="waived"/);
   assert.match(parentPage, /paymentSessionId/);
