@@ -234,6 +234,7 @@ Working branch: `website-premium-upgrade`
 - [x] Explain that secure role dashboards still require valid school authentication and a configured Worker/API; the hub does not bypass access controls.
 - [x] Add a Playwright regression test for all thirteen destinations and three responsive modes; wire it into the public website browser workflow. Include direct Admin Student, Fees, and Accounts deep links.
 - [x] Add URL-hash navigation to Admin Students, Fees, and Accounts tabs; restore the requested tab after successful Admin sign-in while preserving role authentication.
+- [x] Extend mocked Admin Chromium coverage to open direct Students, Fees, and Accounts deep links and verify the authenticated dashboard restores the requested tab and retains the URL hash; CI result pending.
 - [x] Latest portal CI run `51711110094` passed, including Admin tab deep-link restoration after login.
 - [x] Diagnose latest public-browser failure: tablet-width search control is intentionally hidden, but the test attempted to click it. Updated `upgrade-preview/tests/browser-check.cjs` to exercise search only when visible and validate compact-tablet behavior otherwise (commit `d815920f1f4d88adde71da017b078cec24d4cb37`).
 - [ ] Re-run and pass the public-browser workflow with the correction; review the new report/artifacts. Hosted preview URL, authenticated hosted E2E, and physical-device review remain pending.
