@@ -801,7 +801,7 @@ function renderAccountRows(){
   });
   $("accountRows").innerHTML=filtered.length?filtered.map(a=>{
     const active=Number(a.isActive)===1;
-    return '<tr><td>'+esc(a.role)+'</td><td>'+esc(a.username)+'</td><td>'+esc(a.fullName||"—")+'</td><td><span class="pill '+(active?"":"off")+'">'+(active?"Active":"Inactive")+'</span></td><td><div class="actions">'+(a.role==="parent"?'<button class="secondary" type="button" data-account-links="'+esc(a.id)+'">Edit children</button>':"")+'<button class="secondary" type="button" data-account-toggle="'+esc(a.id)+'" data-active="'+(active?"1":"0")+'">'+(active?"Deactivate":"Reactivate")+'</button><button class="secondary" type="button" data-account-reset="'+esc(a.id)+'">Reset password</button></div></td></tr>';
+    return '<tr><td>'+esc(a.role)+'</td><td><strong>'+esc(a.username)+'</strong><small class="muted" style="display:block">Account ID: '+esc(a.id)+'</small></td><td>'+esc(a.fullName||"—")+'</td><td><span class="pill '+(active?"":"off")+'">'+(active?"Active":"Inactive")+'</span></td><td><div class="actions">'+(a.role==="parent"?'<button class="secondary" type="button" data-account-links="'+esc(a.id)+'">Edit children</button>':"")+'<button class="secondary" type="button" data-account-username="'+esc(a.id)+'">Change User ID</button><button class="secondary" type="button" data-account-toggle="'+esc(a.id)+'" data-active="'+(active?"1":"0")+'">'+(active?"Deactivate":"Reactivate")+'</button><button class="secondary" type="button" data-account-reset="'+esc(a.id)+'">Reset password</button></div></td></tr>';
   }).join(""):'<tr><td colspan="5">No matching accounts. Try changing the search or filters.</td></tr>';
   $("accountListSummary").textContent="Showing "+filtered.length+" of "+rows.length+" accounts"+(q||role!=="all"||status!=="all"?" (filters applied).":".");
 }
@@ -897,7 +897,17 @@ $("parentLinksForm").addEventListener("submit",async e=>{
   finally{parentLinksSaving=false;save.disabled=false;save.textContent="Save child links"}
 });
 $("accountRows").addEventListener("click",async e=>{
-  const links=e.target.closest("[data-account-links]"),toggle=e.target.closest("[data-account-toggle]"),reset=e.target.closest("[data-account-reset]");
+  const links=e.target.closest("[data-account-links]"),toggle=e.target.closest("[data-account-toggle]"),reset=e.target.closest("[data-account-reset]"),changeUsername=e.target.closest("[data-account-username]");
+  if(changeUsername){
+    const account=(window.currentAccounts||[]).find(a=>a.id===changeUsername.dataset.accountUsername);
+    if(!account)return;
+    const next=prompt("Enter the new login User ID (3-40 letters, numbers, dot, underscore or hyphen):",account.username);
+    if(next===null)return;
+    try{
+      await api("/admin/accounts/"+encodeURIComponent(account.id),{method:"PATCH",body:JSON.stringify({username:next.trim()})});
+      msg("accountMsg","User ID updated. Share the new ID privately with the verified account holder.","success");await loadAccounts();
+    }catch(x){msg("accountMsg",x.message,"error")}
+  }
   if(links){
     editingParentAccount=(window.currentAccounts||[]).find(a=>a.id===links.dataset.accountLinks);
     if(!editingParentAccount)return;
