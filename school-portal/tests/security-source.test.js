@@ -986,7 +986,7 @@ test("password change revokes every other active session but preserves the curre
 test("JSON request parsing requires JSON content type and enforces the 16 KiB body limit", () => {
   const parser = source.slice(source.indexOf("async function readJson"), source.indexOf("async function getSession"));
   assert.match(parser, /Content-Type/);
-  assert.match(parser, /application\/json/);
+  assert.ok(parser.includes("application/json"));
   assert.match(parser, /await request\.text\(\)/);
   assert.match(parser, /encoder\.encode\(raw\)\.byteLength > 16384/);
   assert.match(parser, /throw new Error\("Request is too large\."\)/);
@@ -995,8 +995,8 @@ test("JSON request parsing requires JSON content type and enforces the 16 KiB bo
 
 test("authentication and bootstrap handlers fail closed when JSON parsing rejects a request", () => {
   for (const name of ["handleLogin", "handleBootstrapAdmin", "handleChangePassword"]) {
-    const start = source.indexOf(\`async function \${name}\`);
-    assert.notEqual(start, -1, \`Missing handler: \${name}\`);
+    const start = source.indexOf("async function " + name);
+    assert.notEqual(start, -1, "Missing handler: " + name);
     const next = source.indexOf("\nasync function ", start + 1);
     const handler = source.slice(start, next === -1 ? source.length : next);
     assert.match(handler, /try \{ body = await readJson\(request\); \} catch \{/);
