@@ -831,18 +831,39 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const committed = await call("/api/admin/students/import/commit", {
       method: "POST",
       headers: commitHeaders,
-      body: { batchId: preview.batchId },
+      body: { batchId: preview.batchId, createStudentAccounts: true },
     });
     expect(committed.status).toBe(200);
-    expect(await committed.json()).toMatchObject({ success: true, importedCount: 1 });
+    const committedPayload = await committed.json();
+    expect(committedPayload).toMatchObject({ success: true, importedCount: 1, studentAccountsCreated: 1 });
+    expect(committedPayload.createdAccounts).toHaveLength(1);
+    expect(committedPayload.createdAccounts[0]).toMatchObject({
+      admissionNumber: "KPRV-IMPORT-COMMIT-001",
+      fullName: "Commit Test Student",
+    });
+    expect(committedPayload.createdAccounts[0].username).toMatch(/^stu-/);
+    expect(committedPayload.createdAccounts[0].temporaryPassword).toBeTruthy();
 
     const student = await env.DB.prepare(
-      "SELECT admission_number, full_name FROM students WHERE admission_number = ? COLLATE NOCASE",
+      "SELECT s.id, s.admission_number, s.full_name, s.user_id, u.username, u.role, u.must_change_password, u.password_hash " +
+      "FROM students s LEFT JOIN users u ON u.id = s.user_id WHERE s.admission_number = ? COLLATE NOCASE",
     ).bind("KPRV-IMPORT-COMMIT-001").first();
     expect(student).toMatchObject({
       admission_number: "KPRV-IMPORT-COMMIT-001",
       full_name: "Commit Test Student",
+      username: committedPayload.createdAccounts[0].username,
+      role: "student",
+      must_change_password: 1,
     });
+    expect(student.user_id).toBeTruthy();
+    expect(student.password_hash).not.toBe(committedPayload.createdAccounts[0].temporaryPassword);
+    const studentLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username: committedPayload.createdAccounts[0].username, password: committedPayload.createdAccounts[0].temporaryPassword },
+    });
+    expect(studentLogin.status).toBe(200);
+    expect((await studentLogin.json()).user.mustChangePassword).toBe(true);
 
     const repeated = await call("/api/admin/students/import/commit", {
       method: "POST",
