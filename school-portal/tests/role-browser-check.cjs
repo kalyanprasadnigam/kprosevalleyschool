@@ -139,6 +139,26 @@ const server = createServer(async (req, res) => {
       if (!(keyboardFocus.outlineWidth > 0 && keyboardFocus.outlineStyle !== "none") && keyboardFocus.boxShadow === "none") {
         throw new Error(selectedRole + " portal keyboard focus has no visible outline or shadow: " + JSON.stringify(keyboardFocus));
       }
+      // Walk the keyboard sequence rather than checking only the first focused element.
+      const tabStops = await page.evaluate(() => [...document.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex="0"]'
+      )].filter(element => {
+        const style = getComputedStyle(element);
+        return style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
+      }).length);
+      const visitedTabStops = new Set();
+      for (let step = 0; step < Math.min(tabStops, 12); step++) {
+        await page.keyboard.press("Tab");
+        const focused = await page.evaluate(() => {
+          const element = document.activeElement;
+          if (!element || element === document.body || element === document.documentElement) return null;
+          return element.id || element.getAttribute("aria-label") || (element.tagName + ":" + (element.innerText || element.value || "").trim().slice(0, 40));
+        });
+        if (focused) visitedTabStops.add(focused);
+      }
+      if (visitedTabStops.size < Math.min(3, tabStops)) {
+        throw new Error(selectedRole + " portal keyboard Tab sequence did not reach multiple distinct controls: " + JSON.stringify([...visitedTabStops]));
+      }
       if (selectedRole === "teacher") {
         await page.getByText("Sample Teacher").waitFor();
         await page.getByText("Class 6").waitFor();
