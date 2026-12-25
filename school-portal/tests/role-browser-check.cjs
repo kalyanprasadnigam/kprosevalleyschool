@@ -210,13 +210,18 @@ const server = createServer(async (req, res) => {
         }
       }
       await page.emulateMedia({ reducedMotion: "reduce" });
-      const reducedMotion = await page.evaluate(() => ({
-        preference: matchMedia("(prefers-reduced-motion: reduce)").matches,
-        logoAnimation: getComputedStyle(document.querySelector(".login-logo")).animationName,
-        logoDuration: getComputedStyle(document.querySelector(".login-logo")).animationDuration,
-        buttonTransition: getComputedStyle(document.querySelector("button")).transitionDuration,
-        scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
-      }));
+      const reducedMotion = await page.evaluate(() => {
+        const logo = document.querySelector(".login-logo, .brand img, header img");
+        const button = document.querySelector("button");
+        return {
+          preference: matchMedia("(prefers-reduced-motion: reduce)").matches,
+          logoFound: Boolean(logo),
+          logoAnimation: logo ? getComputedStyle(logo).animationName : "missing",
+          logoDuration: logo ? getComputedStyle(logo).animationDuration : "0s",
+          buttonTransition: button ? getComputedStyle(button).transitionDuration : "0s",
+          scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
+        };
+      });
       if (!reducedMotion.preference) throw new Error(selectedRole + " portal did not receive reduced-motion preference");
       if (reducedMotion.logoAnimation !== "none" || reducedMotion.logoDuration.split(",").some(value => Number.parseFloat(value) > 0)) {
         throw new Error(selectedRole + " portal logo animation remains active under reduced motion: " + JSON.stringify(reducedMotion));
