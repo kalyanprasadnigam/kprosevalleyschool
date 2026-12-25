@@ -227,3 +227,10 @@ Working branch: `website-premium-upgrade`
 - [x] Expand Cashfree source regression coverage for sandbox-only endpoint selection, missing credentials, parent ownership, INR/exact-amount verification, webhook signature metadata, and pending-state-only updates; full CI run [51500955670](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51500955670) passed all source, Worker/D1, Admin browser, and role browser checks.
 - [ ] Configure Cashfree Sandbox credentials and webhook URL; run sandbox successful/failed/dismissed/retry scenarios and receipt verification.
 - [ ] School approval, Cashfree KYC, settlement account confirmation, and explicit authorization required before any production-mode activation. No live payments enabled.
+
+## Full Website Preview Hub — In Progress
+- [x] Add a single responsive preview hub at `upgrade-preview/preview.html` linking Home, About, Admissions, Gallery, Contact, shared Login, Admin, Teacher, Student, and Parent pages.
+- [x] Add Desktop, Tablet, and Mobile preview-frame controls plus direct-open links for each selected page.
+- [x] Explain that secure role dashboards still require valid school authentication and a configured Worker/API; the hub does not bypass access controls.
+- [x] Add a Playwright regression test for all ten destinations and three responsive modes; wire it into the public website browser workflow.
+- [ ] Wait for GitHub Actions browser workflow to pass; then review its report/artifacts. Hosted preview URL and physical-device review remain pending.
