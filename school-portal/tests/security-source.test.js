@@ -940,3 +940,26 @@ test("read-only role endpoints are dispatched only for GET requests", () => {
     assert.ok(source.includes(route + ") return await " + handler), path + " must be GET-only at dispatch");
   }
 });
+
+test("session and CSRF cookies retain the required host-only security attributes", () => {
+  const cookieBuilder = source.slice(source.indexOf("function cookie("), source.indexOf("function clearCookie("));
+  assert.ok(source.includes('const SESSION_COOKIE = "__Host-kprv_session"'));
+  assert.ok(source.includes('const CSRF_COOKIE = "__Host-kprv_csrf"'));
+  assert.ok(cookieBuilder.includes('"Path=/"'));
+  assert.ok(cookieBuilder.includes('"Secure"'));
+  assert.ok(cookieBuilder.includes('"SameSite=Lax"'));
+  assert.ok(cookieBuilder.includes('if (options.httpOnly) parts.push("HttpOnly")'));
+  assert.ok(cookieBuilder.includes('if (options.maxAge !== undefined) parts.push(`Max-Age=${options.maxAge}`)'));
+  const login = source.slice(source.indexOf("async function handleLogin"), source.indexOf("async function handleMe"));
+  assert.ok(login.includes('cookie(SESSION_COOKIE, sessionToken, { httpOnly: true, maxAge: SESSION_SECONDS })'));
+  assert.ok(login.includes('cookie(CSRF_COOKIE, csrfToken, { maxAge: SESSION_SECONDS })'));
+});
+
+test("logout validates origin and CSRF, revokes the current session, and clears both cookies", () => {
+  const logout = source.slice(source.indexOf("async function handleLogout"), source.indexOf("async function handleChangePassword"));
+  assert.ok(logout.includes("if (!isSameOrigin(request))"));
+  assert.ok(logout.includes("if (!(await requireCsrf(request, session)))"));
+  assert.ok(logout.includes('UPDATE sessions SET revoked_at = ? WHERE id = ?'));
+  assert.ok(logout.includes("clearCookie(SESSION_COOKIE, true)"));
+  assert.ok(logout.includes("clearCookie(CSRF_COOKIE)"));
+});
