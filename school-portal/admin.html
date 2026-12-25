@@ -451,7 +451,7 @@ dialog{max-width:min(720px,calc(100vw - 24px));border:1px solid rgba(255,255,255
   <div id="importSummary" class="notice hidden"></div>
   <div id="importPreview" class="table-wrap section hidden"><table><thead><tr><th>Excel row</th><th>Admission No.</th><th>Student</th><th>Class / Section</th><th>Admission date</th><th>Validation</th></tr></thead><tbody id="importRows"></tbody></table></div>
   <div id="importCommitWrap" class="section hidden">
-    <label class="check-row"><input id="createStudentAccounts" type="checkbox"><span><strong>Create Student login accounts</strong><small>Optional. Creates secure accounts for up to 20 students per import. Each student must change the temporary password at first login.</small></span></label>
+    <label for="createStudentAccounts" class="check-row"><input id="createStudentAccounts" type="checkbox"><span><strong>Create Student login accounts</strong><small>Optional. Creates secure accounts for up to 20 students per import. Each student must change the temporary password at first login.</small></span></label>
     <div class="form-actions"><button id="commitImport" type="button" disabled>Confirm import</button></div>
   </div>
   <div id="importCredentials" class="notice success hidden" role="status" aria-live="polite">
