@@ -1445,14 +1445,52 @@ async function handleAdminStudentImportCommit(request, env) {
     });
   }
 
+  const createStudentAccounts = body.createStudentAccounts === true;
+  if (createStudentAccounts && prepared.length > 20) {
+    return json({ error: "For security and reliable password hashing, create Student login accounts in batches of up to 20 students. Import the student records first, then create accounts in smaller groups." }, 400);
+  }
+  const createdAccounts = [];
+  if (createStudentAccounts) {
+    const reservedUsernames = new Set();
+    for (const student of prepared) {
+      const slug = student.admissionNumber.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 20) || "student";
+      let username = "";
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const candidate = "stu-" + slug + "-" + randomToken(5).slice(0, 6);
+        if (reservedUsernames.has(candidate)) continue;
+        const existing = await env.DB.prepare("SELECT id FROM users WHERE username = ? COLLATE NOCASE").bind(candidate).first();
+        if (!existing) { username = candidate; reservedUsernames.add(candidate); break; }
+      }
+      if (!username) return json({ error: "A unique Student User ID could not be generated. Please retry this import." }, 409);
+      const temporaryPassword = randomToken(18);
+      createdAccounts.push({
+        studentId: student.id,
+        admissionNumber: student.admissionNumber,
+        fullName: student.fullName,
+        userId: crypto.randomUUID(),
+        username,
+        temporaryPassword,
+        passwordHash: await hashPassword(temporaryPassword),
+      });
+    }
+  }
+  const accountsByStudent = new Map(createdAccounts.map((account) => [account.studentId, account]));
   const statements = [
     env.DB.prepare(
       "UPDATE import_batches SET status = 'importing' WHERE id = ? AND created_by = ? AND status = 'validated'",
     ).bind(batchId, auth.session.user_id),
-    ...prepared.map((student) => env.DB.prepare(
-      "INSERT INTO students (id, admission_number, full_name, class_section_id, admission_date) " +
-      "SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM import_batches WHERE id = ? AND status = 'importing')",
-    ).bind(student.id, student.admissionNumber, student.fullName, student.classSectionId, student.admissionDate, batchId)),
+    ...createdAccounts.map((account) => env.DB.prepare(
+      "INSERT INTO users (id, username, password_hash, role, is_active, must_change_password) " +
+      "SELECT ?, ?, ?, 'student', 1, 1 WHERE EXISTS (SELECT 1 FROM import_batches WHERE id = ? AND status = 'importing')",
+    ).bind(account.userId, account.username, account.passwordHash, batchId)),
+    ...prepared.map((student) => {
+      const account = accountsByStudent.get(student.id);
+      return env.DB.prepare(
+        "INSERT INTO students (id, admission_number, full_name, class_section_id, admission_date, user_id) " +
+        "SELECT ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM import_batches WHERE id = ? AND status = 'importing')",
+      ).bind(student.id, student.admissionNumber, student.fullName, student.classSectionId, student.admissionDate,
+        account?.userId || null, batchId);
+    }),
     env.DB.prepare(
       "UPDATE import_rows SET status = 'imported', student_id = (" +
       "SELECT s.id FROM students s WHERE s.admission_number = json_extract(import_rows.row_data_json, '$.admissionNumber') COLLATE NOCASE" +
@@ -1464,7 +1502,7 @@ async function handleAdminStudentImportCommit(request, env) {
       "SELECT ?, ?, 'student_import.commit', 'import_batch', ?, ? " +
       "WHERE EXISTS (SELECT 1 FROM import_batches WHERE id = ? AND status = 'importing')",
     ).bind(crypto.randomUUID(), auth.session.user_id, batchId,
-      JSON.stringify({ importedCount: prepared.length }), batchId),
+      JSON.stringify({ importedCount: prepared.length, studentAccountsCreated: createdAccounts.length }), batchId),
     env.DB.prepare(
       "UPDATE import_batches SET status = 'completed', completed_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') " +
       "WHERE id = ? AND status = 'importing'",
@@ -1480,7 +1518,7 @@ async function handleAdminStudentImportCommit(request, env) {
     return json({ error: "Import could not be completed. No partial student import was saved; create a fresh preview and try again." }, 409);
   }
 
-  return json({ success: true, batchId, importedCount: prepared.length, message: "Student records imported successfully." });
+  return json({ success: true, batchId, importedCount: prepared.length, studentAccountsCreated: createdAccounts.length, createdAccounts: createdAccounts.map(({ admissionNumber, fullName, username, temporaryPassword }) => ({ admissionNumber, fullName, username, temporaryPassword })), message: "Student records imported successfully." });
 }
 
 
