@@ -331,6 +331,17 @@ async function mockApi(page, admin = true) {
     }));
     if (!loginMotion.logo.includes("logo.png")) throw new Error("Admin sign-in does not display the approved school logo");
     if (!loginMotion.spotlight || loginMotion.orbit !== "kprv-orbit" || loginMotion.aurora !== "kprv-aurora") throw new Error("Premium spotlight / ambient motion layer did not initialize");
+    // Verify direct Admin deep links survive an authenticated page load and restore the requested tab.
+    const deepLinkPage = await browser.newPage({ viewport: { width: 1280, height: 850 } });
+    await mockApi(deepLinkPage, true);
+    for (const tabName of ["students", "fees", "accounts"]) {
+      await deepLinkPage.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html#${tabName}`);
+      await deepLinkPage.locator("#dashboard").waitFor({ state: "visible" });
+      await deepLinkPage.locator(`#dashboard > .tabs button[data-tab="${tabName}"][aria-selected="true"]`).waitFor();
+      await deepLinkPage.locator(`#${tabName}Tab`).waitFor({ state: "visible" });
+      if (new URL(deepLinkPage.url()).hash !== "#" + tabName) throw new Error("Admin " + tabName + " deep link did not preserve its URL hash");
+    }
+
     const motionMedia = await nonAdmin.evaluate(() => ({
       fine: window.matchMedia("(pointer: fine)").matches,
       reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches
