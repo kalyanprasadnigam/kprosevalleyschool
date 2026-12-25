@@ -26,7 +26,7 @@ function u32(bytes, offset) {
   return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
 }
 
-// Inspect the ZIP central directory before inflation to reject oversized or suspicious archives.
+// Inspect local headers and the central directory before inflation.
 function inspectZip(bytes) {
   if (!(bytes instanceof Uint8Array) || bytes.byteLength < 22 || bytes.byteLength > MAX_UPLOAD_BYTES) {
     fail("The Excel file is empty or exceeds the 2 MB upload limit.");
@@ -39,17 +39,24 @@ function inspectZip(bytes) {
   if (eocd < 0 || u16(bytes, eocd + 4) !== 0 || u16(bytes, eocd + 6) !== 0) {
     fail("This Excel file is not a supported standard .xlsx archive.");
   }
+  const diskEntries = u16(bytes, eocd + 8);
   const entries = u16(bytes, eocd + 10);
   const centralSize = u32(bytes, eocd + 12);
   const centralOffset = u32(bytes, eocd + 16);
-  if (entries < 1 || entries > MAX_ZIP_ENTRIES || centralOffset + centralSize > eocd) {
+  const commentLength = u16(bytes, eocd + 20);
+  if (commentLength !== bytes.length - eocd - 22 ||
+      entries < 1 || entries > MAX_ZIP_ENTRIES || diskEntries !== entries ||
+      entries === 0xffff || centralSize === 0xffffffff || centralOffset === 0xffffffff ||
+      centralOffset + centralSize !== eocd) {
     fail("The Excel archive contains too many or invalid entries.");
   }
+
   let cursor = centralOffset;
   let expandedTotal = 0;
   const names = new Set();
+  const localRanges = [];
   for (let i = 0; i < entries; i += 1) {
-    if (cursor + 46 > bytes.length || u32(bytes, cursor) !== 0x02014b50) {
+    if (cursor + 46 > eocd || u32(bytes, cursor) !== 0x02014b50) {
       fail("The Excel archive directory is invalid.");
     }
     const flags = u16(bytes, cursor + 8);
@@ -58,10 +65,13 @@ function inspectZip(bytes) {
     const expanded = u32(bytes, cursor + 24);
     const nameLength = u16(bytes, cursor + 28);
     const extraLength = u16(bytes, cursor + 30);
-    const commentLength = u16(bytes, cursor + 32);
-    const end = cursor + 46 + nameLength + extraLength + commentLength;
-    if (end > bytes.length || (flags & 1) !== 0 || (method !== 0 && method !== 8)) {
-      fail("The Excel archive uses an unsupported or encrypted entry.");
+    const commentBytes = u16(bytes, cursor + 32);
+    const localOffset = u32(bytes, cursor + 42);
+    const end = cursor + 46 + nameLength + extraLength + commentBytes;
+    if (end > eocd || (flags & 1) !== 0 || (method !== 0 && method !== 8) ||
+        compressed === 0xffffffff || expanded === 0xffffffff || localOffset === 0xffffffff ||
+        localOffset + 30 > centralOffset || u32(bytes, localOffset) !== 0x04034b50) {
+      fail("The Excel archive uses an unsupported, encrypted, or invalid entry.");
     }
     let name;
     try { name = decoder.decode(bytes.subarray(cursor + 46, cursor + 46 + nameLength)); }
@@ -69,6 +79,22 @@ function inspectZip(bytes) {
     if (!name || name.startsWith("/") || name.includes("\\") || name.split("/").includes("..") || names.has(name)) {
       fail("The Excel archive contains an unsafe or duplicate path.");
     }
+
+    const localFlags = u16(bytes, localOffset + 6);
+    const localMethod = u16(bytes, localOffset + 8);
+    const localNameLength = u16(bytes, localOffset + 26);
+    const localExtraLength = u16(bytes, localOffset + 28);
+    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    let localName;
+    try { localName = decoder.decode(bytes.subarray(localOffset + 30, localOffset + 30 + localNameLength)); }
+    catch { fail("The Excel archive contains an invalid local file name."); }
+    if (localFlags !== flags || localMethod !== method || localName !== name ||
+        dataStart > centralOffset || dataStart + compressed > centralOffset ||
+        ((flags & 8) === 0 &&
+          (u32(bytes, localOffset + 18) !== compressed || u32(bytes, localOffset + 22) !== expanded))) {
+      fail("The Excel archive local file headers are inconsistent.");
+    }
+    localRanges.push([localOffset, dataStart + compressed]);
     names.add(name);
     expandedTotal += expanded;
     if (expandedTotal > MAX_EXPANDED_BYTES || (expanded > 0 && (compressed === 0 || expanded / compressed > 200))) {
@@ -77,6 +103,10 @@ function inspectZip(bytes) {
     cursor = end;
   }
   if (cursor !== centralOffset + centralSize) fail("The Excel archive directory is inconsistent.");
+  localRanges.sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < localRanges.length; i += 1) {
+    if (localRanges[i][0] < localRanges[i - 1][1]) fail("The Excel archive contains overlapping file entries.");
+  }
 }
 
 function asArray(value) {
