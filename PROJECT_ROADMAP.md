@@ -206,9 +206,9 @@ Working branch: `website-premium-upgrade`
 - [ ] Cross-device, accessibility, and performance review on actual devices.
 
 ## Phase 7 — Preview & Final Verification
-**Status: Automated browser verification passed; hosted preview URL remains blocked**
+**Status: Automated verification in progress; tablet browser-test correction committed; hosted preview URL remains blocked**
 - [ ] Confirm exact working preview URL (no active Codespaces port-forward URL verified; Vercel build-rate-limit status prevents its preview; Cloudflare deployment access is not available in this workflow. No deployment made).
-- [x] Test all five public pages in Chromium at desktop/tablet/mobile/narrow-mobile sizes (20/20 page-viewport checks passed in run `51120415509`); test Admin plus shared Login and Teacher/Student/Parent portal flows in mocked Chromium (run `51498853849`). Real hosted end-to-end testing remains pending.
+- [x] Earlier baseline: all five public pages passed 20/20 Chromium page-viewport checks in run `51120415509`; mocked Admin/Login and Teacher/Student/Parent portal flows passed in run `51498853849`. These are historical baselines, not proof that the latest browser suite passes.
 - [x] Automated responsive checks passed for public pages and role portals at 1440/768/390/360px; role-browser checks include wrong-role isolation. [ ] Physical-device review and deeper accessibility/security review remain pending.
 - [ ] Prepare release checklist and report unresolved issues.
 
@@ -234,4 +234,6 @@ Working branch: `website-premium-upgrade`
 - [x] Explain that secure role dashboards still require valid school authentication and a configured Worker/API; the hub does not bypass access controls.
 - [x] Add a Playwright regression test for all thirteen destinations and three responsive modes; wire it into the public website browser workflow. Include direct Admin Student, Fees, and Accounts deep links.
 - [x] Add URL-hash navigation to Admin Students, Fees, and Accounts tabs; restore the requested tab after successful Admin sign-in while preserving role authentication.
-- [ ] Wait for latest GitHub Actions public-browser and portal test workflows to pass; then review their reports/artifacts. Hosted preview URL and physical-device review remain pending.
+- [x] Latest portal CI run `51711110094` passed, including Admin tab deep-link restoration after login.
+- [x] Diagnose latest public-browser failure: tablet-width search control is intentionally hidden, but the test attempted to click it. Updated `upgrade-preview/tests/browser-check.cjs` to exercise search only when visible and validate compact-tablet behavior otherwise (commit `d815920f1f4d88adde71da017b078cec24d4cb37`).
+- [ ] Re-run and pass the public-browser workflow with the correction; review the new report/artifacts. Hosted preview URL, authenticated hosted E2E, and physical-device review remain pending.
