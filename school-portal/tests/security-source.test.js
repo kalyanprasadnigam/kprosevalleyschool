@@ -1003,3 +1003,23 @@ test("authentication and bootstrap handlers fail closed when JSON parsing reject
     assert.match(handler, /return json\(\{ error: "Invalid request\." \}, 400\)/);
   }
 });
+
+
+test("Admin profile reads expose only the active administrator username", () => {
+  const handler = source.slice(source.indexOf("async function handleAdminProfile"), source.indexOf("async function handleAdminAuditLogs"));
+  assert.ok(handler.includes("requireAdmin(request, env)"));
+  assert.match(handler, /request\.method === "GET"[\s\S]*?SELECT username FROM users WHERE id = \? AND role = 'admin' AND is_active = 1/);
+  assert.match(handler, /return json\(\{ profile: \{ username: profile\.username \} \}\)/);
+  assert.doesNotMatch(handler, /password_hash|token_hash|csrf_token_hash|passwordHash/);
+});
+
+test("Admin profile username changes require CSRF, password reauthentication, uniqueness and audit logging", () => {
+  const handler = source.slice(source.indexOf("async function handleAdminProfile"), source.indexOf("async function handleAdminAuditLogs"));
+  assert.match(handler, /request\.method === "PATCH"[\s\S]*?isSameOrigin\(request\)[\s\S]*?requireCsrf\(request, auth\.session\)/);
+  assert.match(handler, /verifyPassword\(currentPassword, current\.passwordHash\)/);
+  assert.match(handler, /SELECT id FROM users WHERE username = \? COLLATE NOCASE AND id <> \?/);
+  assert.match(handler, /UPDATE users SET username = \?, updated_at = \? WHERE id = \? AND role = 'admin'/);
+  assert.match(handler, /admin\.username\.change/);
+  assert.match(handler, /previousUsername: current\.username, newUsername: username/);
+  assert.match(handler, /allow: "GET, PATCH"/);
+});
