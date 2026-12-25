@@ -963,3 +963,21 @@ test("logout validates origin and CSRF, revokes the current session, and clears 
   assert.ok(logout.includes("clearCookie(SESSION_COOKIE, true)"));
   assert.ok(logout.includes("clearCookie(CSRF_COOKIE)"));
 });
+
+test("password change requires same-origin CSRF, current-password reauthentication and strong length", () => {
+  const handler = source.slice(source.indexOf("async function handleChangePassword"), source.indexOf("async function handleBootstrapAdmin"));
+  assert.ok(handler.includes("if (!isSameOrigin(request))"));
+  assert.ok(handler.includes("if (!session) return json({ error: \"Authentication required.\" }, 401)"));
+  assert.ok(handler.includes("if (!(await requireCsrf(request, session)))"));
+  assert.ok(handler.includes('newPassword.length < 12 || newPassword.length > 256'));
+  assert.ok(handler.includes('verifyPassword(currentPassword, user.password_hash)'));
+  assert.ok(handler.includes("const passwordHash = await hashPassword(newPassword)"));
+  assert.ok(handler.includes("must_change_password = 0"));
+});
+
+test("password change revokes every other active session but preserves the current session", () => {
+  const handler = source.slice(source.indexOf("async function handleChangePassword"), source.indexOf("async function handleBootstrapAdmin"));
+  assert.ok(handler.includes("UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND id <> ? AND revoked_at IS NULL"));
+  assert.ok(handler.includes(".bind(new Date().toISOString(), session.user_id, session.session_id)"));
+  assert.ok(handler.includes("env.DB.batch(["));
+});
