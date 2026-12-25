@@ -1015,7 +1015,7 @@ $("importHistoryNext").addEventListener("click",()=>{if(importHistoryLoading||!i
 $("refreshImportHistory").addEventListener("click",()=>loadImportHistory(true));
 function setImportStep(step){[1,2,3].forEach(n=>{const el=$("importStep"+n);el.classList.toggle("is-current",n===step);el.classList.toggle("is-done",n<step)})}
 function clearImport(){
-  importPreviewRequestId++;importBatchId="";importPreview=null;$("importForm").reset();setImportStep(1);hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");hide("importCredentials");$("importCredentialText").value="";$("importRows").innerHTML="";$("commitImport").disabled=true;
+  importPreviewRequestId++;importBatchId="";importPreview=null;$("importForm").reset();setImportStep(1);hide("importMsg");hide("importSummary");hide("importPreview");hide("importCommitWrap");hide("importCredentials");$("importCredentialText").value="";$("createStudentAccounts").checked=false;$("importRows").innerHTML="";$("commitImport").disabled=true;
 }
 $("clearImport").addEventListener("click",clearImport);
 $("importForm").addEventListener("submit",async e=>{
