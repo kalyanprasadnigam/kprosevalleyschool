@@ -910,3 +910,33 @@ test("Cashfree webhook records provider event identity and marks it processed af
   assert.ok(webhook.indexOf("INSERT OR IGNORE INTO payment_webhook_events") < webhook.indexOf("UPDATE payment_webhook_events SET processed_at"));
   assert.match(webhook, /status = 'created'/);
 });
+
+
+test("sensitive payment and assignment handlers reject unsupported HTTP methods", () => {
+  const handlers = [
+    ["Parent checkout", /async function handleParentFeeCheckout\(request, env, chargeId\)[\s\S]*?(?=\nasync function )/, "POST"],
+    ["Parent payment verification", /async function handleParentFeeVerify\(request, env\)[\s\S]*?(?=\nasync function )/, "POST"],
+    ["Cashfree webhook", /async function handleCashfreeWebhook\(request, env\)[\s\S]*?(?=\nasync function )/, "POST"],
+    ["Parent receipt", /async function handleParentFeeReceipt\(request, env, paymentId\)[\s\S]*?(?=\nasync function )/, "GET"],
+    ["Admin teacher assignments", /async function handleAdminTeacherAssignments\(request, env\)[\s\S]*?(?=\nexport default)/, "GET, POST, DELETE"],
+  ];
+  for (const [label, pattern, allowed] of handlers) {
+    const handler = source.match(pattern)?.[0] || "";
+    assert.ok(handler, label + " handler must exist");
+    assert.match(handler, /Method not allowed/);
+    assert.ok(handler.includes('allow: "' + allowed + '"'), label + " must advertise its allowed methods");
+  }
+});
+
+test("read-only role endpoints are dispatched only for GET requests", () => {
+  for (const [path, handler] of [
+    ["/api/teacher/assignments", "handleTeacherAssignments"],
+    ["/api/student/profile", "handleStudentProfile"],
+    ["/api/parent/children", "handleParentChildren"],
+    ["/api/parent/fees", "handleParentFees"],
+    ["/api/auth/me", "handleMe"],
+  ]) {
+    const route = 'request.method === "GET" && url.pathname === "' + path + '"';
+    assert.ok(source.includes(route + ") return await " + handler), path + " must be GET-only at dispatch");
+  }
+});
