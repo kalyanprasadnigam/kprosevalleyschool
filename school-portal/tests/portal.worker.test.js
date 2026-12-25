@@ -857,6 +857,15 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     });
     expect(student.user_id).toBeTruthy();
     expect(student.password_hash).not.toBe(committedPayload.createdAccounts[0].temporaryPassword);
+    const accountDirectory = await call("/api/admin/accounts", { headers: { Cookie: authCookie } });
+    expect(accountDirectory.status).toBe(200);
+    const directoryEntry = (await accountDirectory.json()).accounts.find((item) => item.id === student.user_id);
+    expect(directoryEntry).toMatchObject({
+      username: committedPayload.createdAccounts[0].username,
+      admissionNumber: "KPRV-IMPORT-COMMIT-001",
+      className: "Class 7",
+      sectionName: "A",
+    });
     const studentLogin = await call("/api/auth/login", {
       method: "POST",
       headers: { Origin: ORIGIN },
