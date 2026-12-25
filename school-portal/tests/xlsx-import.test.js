@@ -6,6 +6,7 @@ import { parseStudentXlsx } from "../src/xlsx-import.js";
 function workbook(sheetXml, sharedStringsXml = "") {
   const files = {
     "xl/workbook.xml": strToU8('<?xml version="1.0"?><workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+    "xl/_rels/workbook.xml.rels": strToU8('<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'),
     "xl/worksheets/sheet1.xml": strToU8(sheetXml),
   };
   if (sharedStringsXml) files["xl/sharedStrings.xml"] = strToU8(sharedStringsXml);
@@ -89,4 +90,22 @@ test("rejects ZIP end records with inconsistent per-disk entry counts", () => {
   const view = new DataView(tampered.buffer, tampered.byteOffset, tampered.byteLength);
   view.setUint16(eocd + 8, view.getUint16(eocd + 8, true) - 1, true);
   assert.throws(() => parseStudentXlsx(tampered), /too many or invalid entries/i);
+});
+
+test("imports the workbook's first listed worksheet, not the lowest sheet filename", () => {
+  const bytes = zipSync({
+    "xl/workbook.xml": strToU8('<workbook><sheets><sheet name="Admissions" sheetId="2" r:id="rId2"/><sheet name="Archive" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+    "xl/_rels/workbook.xml.rels": strToU8('<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>'),
+    "xl/worksheets/sheet1.xml": strToU8('<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>OLD-ROW</t></is></c></row></sheetData></worksheet>'),
+    "xl/worksheets/sheet2.xml": strToU8('<worksheet><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>FIRST-ROW</t></is></c></row></sheetData></worksheet>'),
+  });
+  assert.equal(parseStudentXlsx(bytes)[0].cells[0], "FIRST-ROW");
+});
+
+test("rejects an external first worksheet relationship", () => {
+  const bytes = zipSync({
+    "xl/workbook.xml": strToU8('<workbook><sheets><sheet name="Students" sheetId="1" r:id="rId1"/></sheets></workbook>'),
+    "xl/_rels/workbook.xml.rels": strToU8('<Relationships><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="https://example.invalid/sheet.xml" TargetMode="External"/></Relationships>'),
+  });
+  assert.throws(() => parseStudentXlsx(bytes), /relationship is invalid/i);
 });
