@@ -112,7 +112,9 @@ const server = createServer(async (req, res) => {
           .filter(element => Number(element.getAttribute("tabindex")) > 0)
           .map(element => element.outerHTML.slice(0, 180));
         const headings = [...document.querySelectorAll("h1")].filter(visible).length;
-        return { duplicateIds, unnamedControls, imagesWithoutAlt, unnamedLinks, positiveTabindex, headings };
+        const mainLandmarks = [...document.querySelectorAll("main,[role=" + JSON.stringify("main") + "]")].filter(visible).length;
+        const documentTitle = document.title.trim();
+        return { duplicateIds, unnamedControls, imagesWithoutAlt, unnamedLinks, positiveTabindex, headings, mainLandmarks, documentTitle };
       });
       if (accessibility.duplicateIds.length) throw new Error(selectedRole + " portal has duplicate IDs: " + accessibility.duplicateIds.join(", "));
       if (accessibility.unnamedControls.length) throw new Error(selectedRole + " portal has controls without accessible names: " + accessibility.unnamedControls.join(" | "));
@@ -120,6 +122,8 @@ const server = createServer(async (req, res) => {
       if (accessibility.unnamedLinks.length) throw new Error(selectedRole + " portal has links without accessible names: " + accessibility.unnamedLinks.join(" | "));
       if (accessibility.positiveTabindex.length) throw new Error(selectedRole + " portal uses positive tabindex values: " + accessibility.positiveTabindex.join(" | "));
       if (accessibility.headings !== 1) throw new Error(selectedRole + " portal should expose exactly one visible H1; found " + accessibility.headings);
+      if (accessibility.mainLandmarks !== 1) throw new Error(selectedRole + " portal should expose exactly one visible main landmark; found " + accessibility.mainLandmarks);
+      if (!accessibility.documentTitle) throw new Error(selectedRole + " portal document title is empty");
       await page.keyboard.press("Tab");
       const keyboardFocus = await page.evaluate(() => {
         const active = document.activeElement;
