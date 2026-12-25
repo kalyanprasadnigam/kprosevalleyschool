@@ -805,12 +805,12 @@ function selectedStudentIds(){return Array.from($("accountStudentResults").selec
 function renderAccountRows(){
   const rows=window.currentAccounts||[],q=$("accountListSearch").value.trim().toLowerCase(),role=$("accountRoleFilter").value,status=$("accountStatusFilter").value;
   const filtered=rows.filter(a=>{
-    const active=Number(a.isActive)===1,linked=(a.linkedStudents||[]).flatMap(s=>[s.fullName,s.admissionNumber,s.className,s.sectionName]),haystack=[a.role,a.username,a.fullName,a.staffCode,a.phone,a.email,...linked].filter(Boolean).join(" ").toLowerCase();
+    const active=Number(a.isActive)===1,linked=(a.linkedStudents||[]).flatMap(s=>[s.fullName,s.admissionNumber,s.className,s.sectionName]),haystack=[a.role,a.username,a.fullName,a.admissionNumber,a.className,a.sectionName,a.staffCode,a.phone,a.email,...linked].filter(Boolean).join(" ").toLowerCase();
     return (!q||haystack.includes(q))&&(role==="all"||a.role===role)&&(status==="all"||(status==="active"&&active)||(status==="inactive"&&!active));
   });
   $("accountRows").innerHTML=filtered.length?filtered.map(a=>{
     const active=Number(a.isActive)===1;
-    return '<tr><td>'+esc(a.role)+'</td><td><strong>'+esc(a.username)+'</strong><small class="muted" style="display:block">Account ID: '+esc(a.id)+'</small></td><td>'+esc(a.fullName||"—")+'</td><td><span class="pill '+(active?"":"off")+'">'+(active?"Active":"Inactive")+'</span></td><td><div class="actions">'+(a.role==="parent"?'<button class="secondary" type="button" data-account-links="'+esc(a.id)+'">Edit children</button>':"")+'<button class="secondary" type="button" data-account-username="'+esc(a.id)+'">Change User ID</button><button class="secondary" type="button" data-account-toggle="'+esc(a.id)+'" data-active="'+(active?"1":"0")+'">'+(active?"Deactivate":"Reactivate")+'</button><button class="secondary" type="button" data-account-reset="'+esc(a.id)+'">Reset password</button></div></td></tr>';
+    return '<tr><td>'+esc(a.role)+'</td><td><strong>'+esc(a.username)+'</strong><small class="muted" style="display:block">Account ID: '+esc(a.id)+'</small></td><td>'+esc(a.fullName||"—")+(a.admissionNumber?'<small class="muted" style="display:block">Admission: '+esc(a.admissionNumber)+' · '+esc([a.className,a.sectionName].filter(Boolean).join(" / "))+'</small>':"")+'</td><td><span class="pill '+(active?"":"off")+'">'+(active?"Active":"Inactive")+'</span></td><td><div class="actions">'+(a.role==="parent"?'<button class="secondary" type="button" data-account-links="'+esc(a.id)+'">Edit children</button>':"")+'<button class="secondary" type="button" data-account-username="'+esc(a.id)+'">Change User ID</button><button class="secondary" type="button" data-account-toggle="'+esc(a.id)+'" data-active="'+(active?"1":"0")+'">'+(active?"Deactivate":"Reactivate")+'</button><button class="secondary" type="button" data-account-reset="'+esc(a.id)+'">Reset password</button></div></td></tr>';
   }).join(""):'<tr><td colspan="5">No matching accounts. Try changing the search or filters.</td></tr>';
   $("accountListSummary").textContent="Showing "+filtered.length+" of "+rows.length+" accounts"+(q||role!=="all"||status!=="all"?" (filters applied).":".");
 }
@@ -937,10 +937,16 @@ $("accountRows").addEventListener("click",async e=>{
     catch(x){msg("accountMsg",x.message,"error")}
   }
   if(reset){
-    if(!confirm("Reset this user's password and sign out existing sessions?"))return;
+    const account=(window.currentAccounts||[]).find(a=>a.id===reset.dataset.accountReset);
+    if(!account)return;
+    const identity=account.role==="student"
+      ? "Student: "+(account.fullName||"—")+"\nAdmission No.: "+(account.admissionNumber||"not linked")+"\nClass: "+[account.className,account.sectionName].filter(Boolean).join(" / ")
+      : "Account: "+(account.fullName||account.username)+"\nRole: "+account.role;
+    if(!confirm("Before resetting, verify the caller's identity and match the school record.\n\n"+identity+"\n\nReset password and sign out existing sessions?"))return;
     try{
       const d=await api("/admin/accounts/"+encodeURIComponent(reset.dataset.accountReset),{method:"PATCH",body:JSON.stringify({resetPassword:true})});
-      $("credentialText").textContent="Temporary password: "+d.temporaryPassword;$("credentialNotice").classList.remove("hidden");msg("accountMsg",d.message,"success");
+      $("credentialText").textContent="User ID: "+account.username+"\nTemporary password: "+d.temporaryPassword+"\n\nShare privately only after identity verification. The student must change this password at first login.";
+      $("credentialNotice").classList.remove("hidden");msg("accountMsg",d.message,"success");
     }catch(x){msg("accountMsg",x.message,"error")}
   }
 });
