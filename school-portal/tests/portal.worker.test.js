@@ -1385,6 +1385,21 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(firstSessionMatch).not.toBeNull();
     const firstCookie = `__Host-kprv_session=${firstSessionMatch[1]}; __Host-kprv_csrf=${firstLoginPayload.csrfToken}`;
 
+    const renamed = await call("/api/admin/accounts/" + account.id, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { username: "password-reset-renamed" },
+    });
+    expect(renamed.status).toBe(200);
+    expect((await renamed.json()).account.username).toBe("password-reset-renamed");
+    const listedAfterRename = await call("/api/admin/accounts", { headers: { Cookie: authCookie } });
+    const renamedRow = (await listedAfterRename.json()).accounts.find((item) => item.id === account.id);
+    expect(renamedRow.username).toBe("password-reset-renamed");
+    const renameAudit = await env.DB.prepare(
+      "SELECT details_json FROM audit_logs WHERE entity_id = ? AND action = ? ORDER BY created_at DESC LIMIT 1",
+    ).bind(account.id, "account.update").first();
+    expect(JSON.parse(renameAudit.details_json).usernameChanged).toBe(true);
+
     const reset = await call("/api/admin/accounts/" + account.id, {
       method: "PATCH",
       headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
@@ -1405,7 +1420,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const forcedLogin = await call("/api/auth/login", {
       method: "POST",
       headers: { Origin: ORIGIN },
-      body: { username: account.username, password: resetPayload.temporaryPassword },
+      body: { username: "password-reset-renamed", password: resetPayload.temporaryPassword },
     });
     expect(forcedLogin.status).toBe(200);
     const forcedPayload = await forcedLogin.json();
@@ -1424,7 +1439,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const verifiedLogin = await call("/api/auth/login", {
       method: "POST",
       headers: { Origin: ORIGIN },
-      body: { username: account.username, password: "Updated-Teacher-Password-123!" },
+      body: { username: "password-reset-renamed", password: "Updated-Teacher-Password-123!" },
     });
     expect(verifiedLogin.status).toBe(200);
     const verifiedPayload = await verifiedLogin.json();
