@@ -33,7 +33,9 @@ async function mockApi(page, admin = true) {
     else if (pathname === "/api/admin/students") body = { students: [sampleStudent, archivedStudent], hasMore: false };
     else if (pathname === "/api/admin/accounts") body = { accounts: [] };
     else if (pathname === "/api/admin/teacher-assignments") body = { assignments: [] };
-    else if (pathname === "/api/admin/students/import/history") body = { batches: [], hasMore: false };
+    else if (pathname === "/api/admin/students/import/history") body = { batches: globalThis.__importCommitted ? [{ id: "00000000-0000-4000-8000-000000000001", fileName: "students-test.xlsx", status: "completed", createdAt: "2026-12-25T01:00:00.000Z", totalRows: 1, validRows: 1, invalidRows: 0, importedRows: 1 }] : [], hasMore: false };
+    else if (pathname === "/api/admin/students/import/preview" && route.request().method() === "POST") body = { batchId: "00000000-0000-4000-8000-000000000001", summary: { totalRows: 1, validRows: 1, invalidRows: 0 }, rows: [{ rowNumber: 2, admissionNumber: "KPRV-CI-IMPORT-001", fullName: "CI Import Student", className: "Class 6", sectionName: "A", admissionDate: "2026-12-25", errors: [] }] };
+    else if (pathname === "/api/admin/students/import/commit" && route.request().method() === "POST") { globalThis.__importCommitted = true; body = { success: true, importedCount: 1, studentAccountsCreated: 1, createdAccounts: [{ admissionNumber: "KPRV-CI-IMPORT-001", fullName: "CI Import Student", username: "stu-kprvci001-ab12cd", temporaryPassword: "Temporary-CI-Password-123!" }], message: "Student records imported successfully." }; }
     else if (pathname === "/api/admin/profile" && route.request().method() === "GET") body = { profile: { username: "integration-admin" } };
     else if (pathname === "/api/admin/audit-logs") {
       const query = new URL(route.request().url()).searchParams;
@@ -168,6 +170,22 @@ async function mockApi(page, admin = true) {
     await page.screenshot({ path: path.join(artifactDir, "admin-excel-import-desktop.png"), fullPage: true });
     if (!(await page.locator("#importStep1").getAttribute("class")).includes("is-current")) throw new Error("Excel import guided stepper did not start at Choose file");
     if (!(await page.locator(".import-dropzone").isVisible())) throw new Error("Excel import file dropzone did not render");
+    await page.locator("#importFile").setInputFiles({ name: "students-test.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: Buffer.from("mock-xlsx-workbook") });
+    await page.locator("#previewImport").click();
+    await page.getByText("Preview is valid. Review every row before confirming.").waitFor();
+    await page.getByText("KPRV-CI-IMPORT-001").waitFor();
+    if (!(await page.locator("#importStep2").getAttribute("class")).includes("is-current")) throw new Error("Excel import did not advance to Review after a valid preview");
+    await page.locator("#createStudentAccounts").check();
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#commitImport").click();
+    await page.getByText("One-time Student login details").waitFor();
+    const credentialsText = await page.locator("#importCredentialText").inputValue();
+    if (!credentialsText.includes("stu-kprvci001-ab12cd") || !credentialsText.includes("Temporary-CI-Password-123!")) throw new Error("One-time Student credentials were not displayed after successful import");
+    if (!(await page.locator("#importStep3").getAttribute("class")).includes("is-current")) throw new Error("Excel import did not advance to Confirm after commit");
+    await page.locator("#refreshImportHistory").click();
+    await page.getByText("students-test.xlsx").waitFor();
+    const historyText = await page.locator("#importHistoryRows").textContent();
+    if (historyText.includes("Temporary-CI-Password-123!") || historyText.includes("stu-kprvci001-ab12cd")) throw new Error("Import history exposed one-time login credentials");
     await page.locator('[data-tab="students"]').click();
 
 
