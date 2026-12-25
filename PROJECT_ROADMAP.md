@@ -142,6 +142,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add Student profile isolation coverage (a Student can read only their own profile) and immediate session revocation when a Teacher or Student account is deactivated; full source regression, Worker + local D1 integration, Admin browser, role portal browser, and screenshot CI run [51625625047](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51625625047) passed.
 - [ ] Complete detailed accessibility, reduced-motion behavior, keyboard navigation and touch-device review across Teacher, Student and Parent portals.
 - [ ] Complete the wider cross-role permissions review for every portal API.
+- [ ] Expand authenticated Student/Parent cross-role denial coverage across all Admin, Teacher, and opposite-role API groups; tests committed as `2dfe0fc1cd7b321e7346476fbccc0d3b083c8586`, CI pending.
 
 
 ## Phase 4 — Academic & Student Administration
