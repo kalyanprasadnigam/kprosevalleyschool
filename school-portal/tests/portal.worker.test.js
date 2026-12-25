@@ -1046,6 +1046,23 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const teacherCannotReadParentChildren = await call("/api/parent/children", { headers: { Cookie: teacherCookie } });
     expect(teacherCannotReadParentChildren.status).toBe(403);
 
+    const teacherDeniedRoleRoutes = [
+      "/api/admin/profile",
+      "/api/admin/audit-logs",
+      "/api/admin/fees/charges",
+      "/api/admin/accounts",
+      "/api/admin/students",
+      "/api/admin/class-sections",
+      "/api/admin/teacher-assignments",
+      "/api/student/profile",
+      "/api/parent/children",
+      "/api/parent/fees",
+    ];
+    for (const path of teacherDeniedRoleRoutes) {
+      const response = await call(path, { headers: { Cookie: teacherCookie } });
+      expect(response.status, `Teacher denied from ${path}`).toBe(403);
+    }
+
     const adminBlocked = await call("/api/teacher/assignments", { headers: { Cookie: authCookie } });
     expect(adminBlocked.status).toBe(403);
 
