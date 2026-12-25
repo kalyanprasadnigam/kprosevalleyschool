@@ -78,6 +78,14 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     authCookie = `__Host-kprv_session=${sessionMatch[1]}; __Host-kprv_csrf=${csrfToken}`;
   });
 
+  it("treats malformed percent-encoded cookies as unauthenticated instead of crashing", async () => {
+    const response = await call("/api/auth/me", {
+      headers: { Cookie: "__Host-kprv_session=%E0%A4%A; __Host-kprv_csrf=%ZZ" },
+    });
+    expect(response.status).toBe(401);
+    expect(await response.json()).toMatchObject({ user: null });
+  });
+
   it("exposes audit events only to an authenticated Admin", async () => {
     const anonymous = await call("/api/admin/audit-logs");
     expect(anonymous.status).toBe(401);
