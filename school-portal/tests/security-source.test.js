@@ -1005,12 +1005,13 @@ test("authentication and bootstrap handlers fail closed when JSON parsing reject
 });
 
 
-test("Admin profile reads expose only the active administrator username", () => {
+test("Admin profile GET exposes only the active administrator username", () => {
   const handler = source.slice(source.indexOf("async function handleAdminProfile"), source.indexOf("async function handleAdminAuditLogs"));
+  const getHandler = handler.slice(0, handler.indexOf('if (request.method === "PATCH")'));
   assert.ok(handler.includes("requireAdmin(request, env)"));
-  assert.match(handler, /request\.method === "GET"[\s\S]*?SELECT username FROM users WHERE id = \? AND role = 'admin' AND is_active = 1/);
-  assert.match(handler, /return json\(\{ profile: \{ username: profile\.username \} \}\)/);
-  assert.doesNotMatch(handler, /password_hash|token_hash|csrf_token_hash|passwordHash/);
+  assert.match(getHandler, /request\.method === "GET"[\s\S]*?SELECT username FROM users WHERE id = \? AND role = 'admin' AND is_active = 1/);
+  assert.match(getHandler, /return json\(\{ profile: \{ username: profile\.username \} \}\)/);
+  assert.doesNotMatch(getHandler, /password_hash|token_hash|csrf_token_hash|passwordHash/);
 });
 
 test("Admin profile username changes require CSRF, password reauthentication, uniqueness and audit logging", () => {
