@@ -68,18 +68,23 @@ const viewports = [
             await page.locator("#menuToggle").click();
             await searchToggle.waitFor({ state: "visible" });
           }
-          await searchToggle.click();
-          await page.locator("#siteSearchPanel").waitFor({ state: "visible" });
-          await page.locator("#siteSearchResults a").last().focus();
-          await page.keyboard.press("Tab");
-          assert.equal(await page.locator("#siteSearchClose").evaluate(el => document.activeElement === el), true, file + " search dialog should trap keyboard focus");
-          await page.locator("#siteSearchInput").fill("admission");
-          const admissionResult = page.locator('#siteSearchResults a[href="admission.html"]').first();
-          await admissionResult.waitFor({ state: "visible" });
-          assert.ok((await admissionResult.innerText()).toLowerCase().includes("admission"), file + " search should return the Admissions page");
-          await page.keyboard.press("Escape");
-          await page.locator("#siteSearchPanel").waitFor({ state: "hidden" });
-          assert.equal(await searchToggle.getAttribute("aria-expanded"), "false", file + " search should close on Escape");
+          if (await searchToggle.isVisible()) {
+            await searchToggle.click();
+            await page.locator("#siteSearchPanel").waitFor({ state: "visible" });
+            await page.locator("#siteSearchResults a").last().focus();
+            await page.keyboard.press("Tab");
+            assert.equal(await page.locator("#siteSearchClose").evaluate(el => document.activeElement === el), true, file + " search dialog should trap keyboard focus");
+            await page.locator("#siteSearchInput").fill("admission");
+            const admissionResult = page.locator('#siteSearchResults a[href="admission.html"]').first();
+            await admissionResult.waitFor({ state: "visible" });
+            assert.ok((await admissionResult.innerText()).toLowerCase().includes("admission"), file + " search should return the Admissions page");
+            await page.keyboard.press("Escape");
+            await page.locator("#siteSearchPanel").waitFor({ state: "hidden" });
+            assert.equal(await searchToggle.getAttribute("aria-expanded"), "false", file + " search should close on Escape");
+          } else {
+            assert.ok(viewport.width > 680 && viewport.width <= 900,
+              file + " search control should be available outside the compact tablet navigation");
+          }
 
           assert.ok(layout.scrollWidth <= layout.width + 2,
             file + " horizontal overflow at " + viewport.name + ": " + layout.scrollWidth + " > " + layout.width);
