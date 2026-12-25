@@ -34,7 +34,14 @@ async function mockApi(page, admin = true) {
     else if (pathname === "/api/admin/accounts") body = { accounts: [] };
     else if (pathname === "/api/admin/teacher-assignments") body = { assignments: [] };
     else if (pathname === "/api/admin/students/import/history") body = { batches: globalThis.__importCommitted ? [{ id: "00000000-0000-4000-8000-000000000001", fileName: "students-test.xlsx", status: "completed", createdAt: "2026-12-25T01:00:00.000Z", totalRows: 1, validRows: 1, invalidRows: 0, importedRows: 1 }] : [], hasMore: false };
-    else if (pathname === "/api/admin/students/import/preview" && route.request().method() === "POST") body = { batchId: "00000000-0000-4000-8000-000000000001", summary: { totalRows: 1, validRows: 1, invalidRows: 0 }, rows: [{ rowNumber: 2, admissionNumber: "KPRV-CI-IMPORT-001", fullName: "CI Import Student", className: "Class 6", sectionName: "A", admissionDate: "2026-12-25", errors: [] }] };
+    else if (pathname === "/api/admin/students/import/preview" && route.request().method() === "POST") {
+      const upload = route.request().postData() || "";
+      const invalidUpload = upload.includes("invalid-students.xlsx");
+      const oversizedAccountUpload = upload.includes("21-students.xlsx");
+      if (invalidUpload) body = { batchId: "00000000-0000-4000-8000-000000000002", summary: { totalRows: 2, validRows: 1, invalidRows: 1 }, rows: [{ rowNumber: 2, admissionNumber: "KPRV-CI-VALID-002", fullName: "Valid Preview Student", className: "Class 6", sectionName: "A", admissionDate: "2026-12-25", errors: [] }, { rowNumber: 3, admissionNumber: "KPRV-CI-BAD-002", fullName: "", className: "Unknown Class", sectionName: "Z", admissionDate: "", errors: ["Full name is required", "Class / section not found"] }] };
+      else if (oversizedAccountUpload) body = { batchId: "00000000-0000-4000-8000-000000000003", summary: { totalRows: 21, validRows: 21, invalidRows: 0 }, rows: Array.from({ length: 21 }, (_, i) => ({ rowNumber: i + 2, admissionNumber: "KPRV-CI-BULK-" + String(i + 1).padStart(3, "0"), fullName: "Bulk Preview Student " + (i + 1), className: "Class 6", sectionName: "A", admissionDate: "2026-12-25", errors: [] })) };
+      else body = { batchId: "00000000-0000-4000-8000-000000000001", summary: { totalRows: 1, validRows: 1, invalidRows: 0 }, rows: [{ rowNumber: 2, admissionNumber: "KPRV-CI-IMPORT-001", fullName: "CI Import Student", className: "Class 6", sectionName: "A", admissionDate: "2026-12-25", errors: [] }] };
+    }
     else if (pathname === "/api/admin/students/import/commit" && route.request().method() === "POST") { globalThis.__importCommitted = true; body = { success: true, importedCount: 1, studentAccountsCreated: 1, createdAccounts: [{ admissionNumber: "KPRV-CI-IMPORT-001", fullName: "CI Import Student", username: "stu-kprvci001-ab12cd", temporaryPassword: "Temporary-CI-Password-123!" }], message: "Student records imported successfully." }; }
     else if (pathname === "/api/admin/profile" && route.request().method() === "GET") body = { profile: { username: "integration-admin" } };
     else if (pathname === "/api/admin/audit-logs") {
@@ -186,6 +193,21 @@ async function mockApi(page, admin = true) {
     await page.getByText("students-test.xlsx").waitFor();
     const historyText = await page.locator("#importHistoryRows").textContent();
     if (historyText.includes("Temporary-CI-Password-123!") || historyText.includes("stu-kprvci001-ab12cd")) throw new Error("Import history exposed one-time login credentials");
+    await page.locator("#clearImport").click();
+    await page.locator("#importFile").setInputFiles({ name: "invalid-students.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: Buffer.from("mock-invalid-xlsx") });
+    await page.locator("#previewImport").click();
+    await page.getByText("Fix the listed errors in your spreadsheet, then upload it again. No students have been imported.").waitFor();
+    if (!(await page.locator("#commitImport").isDisabled())) throw new Error("Excel import allowed confirmation when the preview contained invalid rows");
+    if (!(await page.locator("#importSummary").textContent()).includes("Errors: 1")) throw new Error("Excel import did not report invalid-row count");
+    await page.locator("#clearImport").click();
+    await page.locator("#importFile").setInputFiles({ name: "21-students.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: Buffer.from("mock-21-row-xlsx") });
+    await page.locator("#previewImport").click();
+    await page.getByText("Preview is valid. Review every row before confirming.").waitFor();
+    await page.locator("#createStudentAccounts").check();
+    await page.getByText("Student login creation is limited to 20 accounts per import").waitFor();
+    page.once("dialog", dialog => dialog.accept());
+    await page.locator("#commitImport").click();
+    await page.getByText("Create accounts in groups of up to 20 students.").waitFor();
     await page.locator('[data-tab="students"]').click();
 
 
