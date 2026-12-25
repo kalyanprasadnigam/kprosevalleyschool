@@ -122,6 +122,15 @@ const server = createServer(async (req, res) => {
       if (accessibility.unnamedLinks.length) throw new Error(selectedRole + " portal has links without accessible names: " + accessibility.unnamedLinks.join(" | "));
       if (accessibility.positiveTabindex.length) throw new Error(selectedRole + " portal uses positive tabindex values: " + accessibility.positiveTabindex.join(" | "));
       if (accessibility.headings !== 1) throw new Error(selectedRole + " portal should expose exactly one visible H1; found " + accessibility.headings);
+      if (selectedRole === "parent") {
+        const feeTable = await page.locator("#parentFeeTableWrap table").evaluate(table => ({
+          label: table.getAttribute("aria-label"),
+          headers: [...table.querySelectorAll("thead th")].map(header => header.getAttribute("scope"))
+        }));
+        if (!feeTable.label || feeTable.headers.length !== 8 || feeTable.headers.some(scope => scope !== "col")) {
+          throw new Error("Parent fee table must have an accessible name and eight column-scoped headers: " + JSON.stringify(feeTable));
+        }
+      }
       if (accessibility.mainLandmarks !== 1) throw new Error(selectedRole + " portal should expose exactly one visible main landmark; found " + accessibility.mainLandmarks);
       if (!accessibility.documentTitle) throw new Error(selectedRole + " portal document title is empty");
       await page.keyboard.press("Tab");
