@@ -160,8 +160,12 @@ const server = createServer(async (req, res) => {
         const style = getComputedStyle(element);
         return style.display !== "none" && style.visibility !== "hidden" && element.getClientRects().length > 0;
       }).length);
-      const visitedTabStops = new Set();
-      for (let step = 0; step < Math.min(tabStops, 12); step++) {
+      const visitedTabStops = new Set(await page.evaluate(() => {
+        const element = document.activeElement;
+        if (!element || element === document.body || element === document.documentElement) return [];
+        return [element.id || element.getAttribute("aria-label") || (element.tagName + ":" + (element.innerText || element.value || "").trim().slice(0, 40))];
+      }));
+      for (let step = 1; step < Math.min(tabStops, 12); step++) {
         await page.keyboard.press("Tab");
         const focused = await page.evaluate(() => {
           const element = document.activeElement;
