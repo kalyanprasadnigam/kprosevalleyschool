@@ -217,7 +217,7 @@ Working branch: `website-premium-upgrade`
 - [x] Verify the Audit Log viewer, safe details rendering and Previous/Next pagination in the mocked Admin browser suite; run `51487898571` passed. The expanded action/entity filter choices also passed source regression in run `51487971658`.
 - [x] Harden malformed cookie parsing: ignore invalid percent-encoded cookie values rather than allowing `decodeURIComponent` to throw; Worker + local D1 regression verifies malformed session/CSRF cookies return 401 rather than 500 (implementation `d4a15285d701fdfe2cca96b6881a548e484e345a`, test `96f048661411720e1a955fc2718c795b8c058212`; CI run `51758854949` passed).
 - [ ] Agree a school-approved audit-log retention policy; no automatic deletion is enabled.
-- [ ] Add source regression coverage for explicit allowed-method guards on Parent payment, Cashfree webhook, Parent receipt, Admin teacher-assignment and GET-only role API routes; test commit `1e461d244d9e7f43379205f24a8c3f652095da55`, CI run `51759193257` pending.
+- [x] Add source regression coverage for explicit allowed-method guards on Parent payment, Cashfree webhook, Parent receipt, Admin teacher-assignment and GET-only role API routes; test commit `1e461d244d9e7f43379205f24a8c3f652095da55`; full source regression, Worker + local D1 integration, mocked Admin browser, shared Login/role browser and visual-artifact CI run [51759193257](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51759193257) passed.
 - [ ] Cross-device, accessibility, and performance review on actual devices.
 
 ## Phase 7 — Preview & Final Verification
