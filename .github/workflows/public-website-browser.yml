@@ -45,6 +45,8 @@ jobs:
           exit 1
       - name: Run real-browser responsive, interaction, link and console checks
         run: node upgrade-preview/tests/browser-check.cjs
+      - name: Verify unified full-school preview hub
+        run: node upgrade-preview/tests/preview-hub-check.cjs
       - name: Upload screenshots and browser report
         if: always()
         uses: actions/upload-artifact@v4
