@@ -143,7 +143,8 @@ Working branch: `website-premium-upgrade`
 - [ ] Complete detailed accessibility, reduced-motion behavior, keyboard navigation and touch-device review across Teacher, Student and Parent portals.
 - [ ] Complete the wider cross-role permissions review for every portal API.
 - [x] Expand authenticated Student/Parent cross-role denial coverage across all Admin, Teacher, and opposite-role API groups; full CI run [51718323995](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51718323995) passed.
-- [ ] Expand authenticated Teacher cross-role denial coverage across all Admin, Student, and Parent API groups; test commit `bd05ed533bdb5c4defc8a2f6dadad751eb38abc7`, CI pending.
+- [x] Expand authenticated Teacher cross-role denial coverage across all Admin, Student, and Parent API groups; full CI run [51721402660](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/51721402660) passed.
+- [ ] Extend Student/Teacher/Parent cross-role denial tests to Admin and Parent receipt endpoints; test commit `336e171337ce47b15e31d2d32c2542d1b453bc9b`, CI pending.
 
 
 ## Phase 4 — Academic & Student Administration
