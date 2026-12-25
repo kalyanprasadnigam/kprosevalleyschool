@@ -22,7 +22,7 @@ a{color:inherit}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-
 <body>
 <main class="shell">
 <header class="top"><a class="brand" href="index.html"><img src="../logo.png" alt=""><span><strong>K.P. Rose Valley School</strong><small>Complete website preview workspace</small></span></a><a class="back" href="index.html">← Public website</a></header>
-<section class="hero"><div class="eyebrow">Unified preview · Desktop · Tablet · Mobile</div><h1>Explore the complete school experience.</h1><p>Preview all five public pages and the shared Login plus Admin, Teacher, Student and Parent workspaces from one place. Choose a page, then switch the preview frame between screen sizes.</p><div class="stats"><span>5 Public Pages</span><span>1 Shared Login</span><span>4 Role Workspaces</span><span>Responsive Preview</span></div></section>
+<section class="hero"><div class="eyebrow">Unified preview · Desktop · Tablet · Mobile</div><h1>Explore the complete school experience.</h1><p>Preview all five public pages, shared Login, Admin Student/Fees/Accounts sections, and Teacher, Student and Parent workspaces from one place. Choose a page, then switch the preview frame between screen sizes.</p><div class="stats"><span>5 Public Pages</span><span>1 Shared Login</span><span>4 Role Workspaces</span><span>3 Admin Sections</span><span>Responsive Preview</span></div></section>
 <div class="layout">
 <aside class="side" aria-label="Preview page selector"><h2>Website sections</h2><p class="hint">Select any page to load it in the preview window.</p>
 <div class="group-title">PUBLIC WEBSITE</div><div class="pick-grid" id="publicChoices">
@@ -35,6 +35,9 @@ a{color:inherit}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-
 <div class="group-title">SCHOOL PORTAL</div><div class="pick-grid" id="portalChoices">
 <button class="pick" data-page="../school-portal/login.html" data-title="Shared Login" aria-pressed="false">Shared Login <small>Portal</small></button>
 <button class="pick" data-page="../school-portal/admin.html" data-title="Admin Dashboard" aria-pressed="false">Admin Dashboard <small>Portal</small></button>
+<button class="pick" data-page="../school-portal/admin.html#students" data-title="Admin · Students" aria-pressed="false">Admin · Students <small>Admin</small></button>
+<button class="pick" data-page="../school-portal/admin.html#fees" data-title="Admin · Fees" aria-pressed="false">Admin · Fees <small>Admin</small></button>
+<button class="pick" data-page="../school-portal/admin.html#accounts" data-title="Admin · Accounts" aria-pressed="false">Admin · Accounts <small>Admin</small></button>
 <button class="pick" data-page="../school-portal/teacher.html" data-title="Teacher Dashboard" aria-pressed="false">Teacher Dashboard <small>Portal</small></button>
 <button class="pick" data-page="../school-portal/student.html" data-title="Student Dashboard" aria-pressed="false">Student Dashboard <small>Portal</small></button>
 <button class="pick" data-page="../school-portal/parent.html" data-title="Parent Dashboard" aria-pressed="false">Parent Dashboard <small>Portal</small></button>
@@ -51,7 +54,7 @@ a{color:inherit}button{font:inherit;cursor:pointer}button:focus-visible,a:focus-
 (() => {
  const frame=document.getElementById("siteFrame"),wrap=document.getElementById("frameWrap"),title=document.getElementById("previewTitle"),path=document.getElementById("previewPath"),open=document.getElementById("openPage");
  const choices=[...document.querySelectorAll(".pick")],devices=[...document.querySelectorAll(".device")];
- function choose(button){choices.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));const page=button.dataset.page,name=button.dataset.title;frame.src=page;frame.title="K.P. Rose Valley School "+name+" preview";title.textContent=name;path.textContent=page.startsWith("../")?"school-portal/"+page.split("/").pop():"upgrade-preview/"+page;open.href=page;}
+ function choose(button){choices.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));const page=button.dataset.page,name=button.dataset.title;frame.src=page;frame.title="K.P. Rose Valley School "+name+" preview";title.textContent=name;path.textContent=page.startsWith("../")?"school-portal/"+page.split("/").pop()+(page.includes("#")?" · "+page.split("#")[1]:""):"upgrade-preview/"+page;open.href=page;}
  choices.forEach(button=>button.addEventListener("click",()=>choose(button)));
  devices.forEach(button=>button.addEventListener("click",()=>{devices.forEach(item=>item.setAttribute("aria-pressed",String(item===button)));wrap.classList.remove("tablet","mobile");if(button.dataset.size!=="desktop")wrap.classList.add(button.dataset.size);}));
 })();
