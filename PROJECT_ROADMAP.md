@@ -155,6 +155,7 @@ Working branch: `website-premium-upgrade`
 - [x] Add Admin Excel Import stepper, dropzone, preview table, validation summary, commit confirmation, and import history UI.
 - [x] Add optional Admin-controlled Student login creation during import, one-time credential handoff, mandatory first-login password change, and Admin account-directory visibility; Worker + local D1 integration test passed in run `51712928484`.
 - [x] Verify the complete Admin Excel import browser journey (file selection, valid preview, optional login creation, one-time credential display, successful completion step, and import-history credential secrecy); full source, Worker + local D1, Admin browser, shared Login/role portal browser, and screenshot-artifact CI run `51717427468` passed.
+- [ ] Extend Excel Import browser regression coverage for invalid-row commit blocking and the 20-account-per-import guard; tests committed as `88b7576a7c78fd448e4b11851692802cad7c8d0a`, Portal CI run `51717593107` queued.
 - [ ] Add student academic results/reports and document generation after school requirements are defined.
 
 
