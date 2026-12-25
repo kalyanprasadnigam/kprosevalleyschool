@@ -192,8 +192,22 @@ const server = createServer(async (req, res) => {
         }
       }
       await page.emulateMedia({ reducedMotion: "reduce" });
-      if (!(await page.evaluate(() => matchMedia("(prefers-reduced-motion: reduce)").matches))) {
-        throw new Error(selectedRole + " portal did not receive reduced-motion preference");
+      const reducedMotion = await page.evaluate(() => ({
+        preference: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        logoAnimation: getComputedStyle(document.querySelector(".login-logo")).animationName,
+        logoDuration: getComputedStyle(document.querySelector(".login-logo")).animationDuration,
+        buttonTransition: getComputedStyle(document.querySelector("button")).transitionDuration,
+        scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
+      }));
+      if (!reducedMotion.preference) throw new Error(selectedRole + " portal did not receive reduced-motion preference");
+      if (reducedMotion.logoAnimation !== "none" || reducedMotion.logoDuration.split(",").some(value => Number.parseFloat(value) > 0)) {
+        throw new Error(selectedRole + " portal logo animation remains active under reduced motion: " + JSON.stringify(reducedMotion));
+      }
+      if (reducedMotion.buttonTransition.split(",").some(value => Number.parseFloat(value) > 0)) {
+        throw new Error(selectedRole + " portal button transition remains active under reduced motion: " + JSON.stringify(reducedMotion));
+      }
+      if (reducedMotion.scrollBehavior !== "auto") {
+        throw new Error(selectedRole + " portal smooth scrolling remains active under reduced motion: " + JSON.stringify(reducedMotion));
       }
       await page.setViewportSize({ width: 1280, height: 850 });
       await page.emulateMedia({ reducedMotion: "no-preference" });
