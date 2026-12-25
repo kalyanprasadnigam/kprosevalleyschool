@@ -470,6 +470,15 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(studentCannotReadTeacherAssignments.status).toBe(403);
     const studentCannotReadParentChildren = await call("/api/parent/children", { headers: { Cookie: studentCookie } });
     expect(studentCannotReadParentChildren.status).toBe(403);
+    const studentDeniedRoutes = [
+      "/api/admin/profile", "/api/admin/audit-logs", "/api/admin/fees/charges",
+      "/api/admin/accounts", "/api/admin/students", "/api/admin/class-sections",
+      "/api/admin/teacher-assignments", "/api/parent/fees",
+    ];
+    for (const path of studentDeniedRoutes) {
+      const denied = await call(path, { headers: { Cookie: studentCookie } });
+      expect(denied.status, `Student must not access ${path}`).toBe(403);
+    }
 
 
     const duplicate = await call("/api/admin/accounts", {
@@ -1140,6 +1149,15 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(parentPasswordChange.status).toBe(200);
     const ownChildren = await call("/api/parent/children", { headers: { Cookie: parentCookie } });
     expect(ownChildren.status).toBe(200);
+    const parentDeniedRoutes = [
+      "/api/admin/profile", "/api/admin/audit-logs", "/api/admin/fees/charges",
+      "/api/admin/accounts", "/api/admin/students", "/api/admin/class-sections",
+      "/api/admin/teacher-assignments", "/api/teacher/assignments", "/api/student/profile",
+    ];
+    for (const path of parentDeniedRoutes) {
+      const denied = await call(path, { headers: { Cookie: parentCookie } });
+      expect(denied.status, `Parent must not access ${path}`).toBe(403);
+    }
     const ownChildrenPayload = await ownChildren.json();
     expect(ownChildrenPayload.parent.fullName).toBe("Parent Link Integration");
     expect(ownChildrenPayload.children).toHaveLength(1);
