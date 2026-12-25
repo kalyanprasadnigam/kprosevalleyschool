@@ -141,18 +141,40 @@ function parseXml(bytes, path) {
   try { return parser.parse(xml); } catch { fail("The Excel workbook XML could not be read."); }
 }
 
+function firstWorksheetPath(files, workbook) {
+  const firstSheet = asArray(workbook.workbook?.sheets?.sheet)[0];
+  const relationshipId = firstSheet?.["@_r:id"];
+  if (!relationshipId || !files["xl/_rels/workbook.xml.rels"]) {
+    fail("The workbook is missing its first worksheet relationship.");
+  }
+  const relationships = parseXml(files["xl/_rels/workbook.xml.rels"], "xl/_rels/workbook.xml.rels");
+  const matches = asArray(relationships.Relationships?.Relationship)
+    .filter((item) => item["@_Id"] === relationshipId);
+  if (matches.length !== 1 || !String(matches[0]["@_Type"] || "").endsWith("/worksheet") ||
+      matches[0]["@_TargetMode"] === "External") {
+    fail("The workbook's first worksheet relationship is invalid.");
+  }
+  const target = String(matches[0]["@_Target"] || "");
+  if (!target || target.includes("\\") || /[%?#:]/.test(target)) {
+    fail("The workbook's first worksheet path is invalid.");
+  }
+  const normalized = target.startsWith("/") ? target.slice(1) : `xl/${target}`;
+  if (!/^xl\/worksheets\/sheet\d+\.xml$/i.test(normalized) || !files[normalized]) {
+    fail("The workbook's first worksheet file is missing or unsupported.");
+  }
+  return normalized;
+}
+
 export function parseStudentXlsx(input) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   inspectZip(bytes);
   let files;
   try { files = unzipSync(bytes); } catch { fail("The Excel file is damaged or cannot be opened."); }
 
-  const worksheetPath = Object.keys(files).filter((name) => /^xl\/worksheets\/sheet\d+\.xml$/i.test(name)).sort()[0];
-  if (!worksheetPath || !files["xl/workbook.xml"]) {
-    fail("This file does not contain a standard Excel workbook.");
-  }
+  if (!files["xl/workbook.xml"]) fail("This file does not contain a standard Excel workbook.");
   const workbook = parseXml(files["xl/workbook.xml"], "xl/workbook.xml");
   if (!workbook.workbook?.sheets?.sheet) fail("The workbook has no readable worksheet.");
+  const worksheetPath = firstWorksheetPath(files, workbook);
   const shared = files["xl/sharedStrings.xml"]
     ? asArray(parseXml(files["xl/sharedStrings.xml"], "xl/sharedStrings.xml").sst?.si).map(textOf)
     : [];
