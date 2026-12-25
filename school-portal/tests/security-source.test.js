@@ -410,7 +410,7 @@ test("Admin account list supports accessible search and role/status filters", ()
   assert.match(adminPage, /id="accountStatusFilter"/);
   assert.match(adminPage, /id="accountListSummary"[^>]*role="status"[^>]*aria-live="polite"/);
   assert.ok(adminPage.includes("function renderAccountRows()"));
-  assert.ok(adminPage.includes('haystack=[a.role,a.username,a.fullName,a.staffCode,a.phone,a.email,...linked]'));
+  assert.ok(adminPage.includes('haystack=[a.role,a.username,a.fullName,a.admissionNumber,a.className,a.sectionName,a.staffCode,a.phone,a.email,...linked]'));
   assert.ok(adminPage.includes('No matching accounts. Try changing the search or filters.'));
   assert.ok(adminPage.includes('$("accountRoleFilter").addEventListener("change",renderAccountRows)'));
   assert.ok(adminPage.includes('$("accountStatusFilter").addEventListener("change",renderAccountRows)'));
