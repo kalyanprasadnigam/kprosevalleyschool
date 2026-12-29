@@ -263,6 +263,27 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     }
   });
 
+  it("prevents an Admin session from entering Teacher, Student or Parent APIs", async () => {
+    const paymentId = "00000000-0000-4000-8000-000000000000";
+    const requests = [
+      ["GET", "/api/teacher/assignments"],
+      ["GET", "/api/student/profile"],
+      ["GET", "/api/parent/children"],
+      ["GET", "/api/parent/fees"],
+      ["POST", `/api/parent/fees/${paymentId}/checkout`],
+      ["POST", "/api/parent/fees/verify"],
+      ["GET", `/api/parent/fees/payments/${paymentId}/receipt`],
+    ];
+    for (const [method, path] of requests) {
+      const response = await call(path, {
+        method,
+        headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+        body: method === "POST" ? {} : undefined,
+      });
+      expect(response.status, `${method} ${path}`).toBe(403);
+    }
+  });
+
   it("requires CSRF for Admin account create and update routes", async () => {
     const create = await call("/api/admin/accounts", {
       method: "POST",
