@@ -1972,6 +1972,25 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     }
   });
 
+  it("returns 405 and an Allow header for unsupported methods on static role and auth routes", async () => {
+    const cases = [
+      ["POST", "/api/health", "GET"],
+      ["GET", "/api/auth/login", "POST"],
+      ["POST", "/api/auth/me", "GET"],
+      ["GET", "/api/auth/logout", "POST"],
+      ["POST", "/api/teacher/assignments", "GET"],
+      ["POST", "/api/student/profile", "GET"],
+      ["POST", "/api/parent/children", "GET"],
+      ["POST", "/api/parent/fees", "GET"],
+      ["GET", "/api/webhooks/cashfree", "POST"],
+    ];
+    for (const [method, path, allowed] of cases) {
+      const response = await call(path, { method });
+      expect(response.status, `${method} ${path}`).toBe(405);
+      expect(response.headers.get("Allow"), `${method} ${path}`).toBe(allowed);
+    }
+  });
+
   it("revokes the session on logout and rejects it afterwards", async () => {
     const logout = await call("/api/auth/logout", {
       method: "POST",
