@@ -253,6 +253,26 @@ const server = createServer(async (req, res) => {
         }
       }
       await page.setViewportSize({ width: 1280, height: 850 });
+      await page.keyboard.press("Tab");
+      const loginFirstFocus = await page.evaluate(() => ({
+        id: document.activeElement.id,
+        outlineStyle: getComputedStyle(document.activeElement).outlineStyle,
+        outlineWidth: Number.parseFloat(getComputedStyle(document.activeElement).outlineWidth)
+      }));
+      if (loginFirstFocus.id !== "username") {
+        throw new Error(selectedRole + " login keyboard focus should start at username: " + JSON.stringify(loginFirstFocus));
+      }
+      if (!(loginFirstFocus.outlineWidth > 0 && loginFirstFocus.outlineStyle !== "none")) {
+        throw new Error(selectedRole + " login username focus indicator is not visible: " + JSON.stringify(loginFirstFocus));
+      }
+      await page.keyboard.press("Tab");
+      if (await page.evaluate(() => document.activeElement.id) !== "password") {
+        throw new Error(selectedRole + " login Tab order should move from username to password");
+      }
+      await page.keyboard.press("Tab");
+      if (!(await page.evaluate(() => document.activeElement.matches("#loginForm button[type=submit]")))) {
+        throw new Error(selectedRole + " login Tab order should move from password to submit");
+      }
       await page.locator("#username").fill("browser-" + role);
       await page.locator("#password").fill("Temporary-Password-123!");
       await page.locator("#loginForm button[type=submit]").click();
