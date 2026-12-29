@@ -1743,6 +1743,15 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(stored.results.length).toBeGreaterThan(0);
     expect(stored.results.every((session) => Boolean(session.revokedAt))).toBe(true);
     expect((await call("/api/auth/me", { headers: { Cookie: cookie } })).status).toBe(401);
+    const archivedAccount = await env.DB.prepare(
+      "SELECT is_active AS isActive FROM users WHERE id = ?",
+    ).bind(account.account.id).first();
+    expect(Number(archivedAccount.isActive)).toBe(0);
+    const blockedFreshLogin = await call("/api/auth/login", {
+      method: "POST", headers: { Origin: ORIGIN },
+      body: { username: account.account.username, password: "Archive-Session-Student-123!" },
+    });
+    expect(blockedFreshLogin.status).toBe(401);
 
     const reactivated = await call("/api/admin/students/" + studentId, {
       method: "PATCH",
@@ -1751,6 +1760,15 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     });
     expect(reactivated.status).toBe(200);
     expect((await call("/api/auth/me", { headers: { Cookie: cookie } })).status).toBe(401);
+    const restoredAccount = await env.DB.prepare(
+      "SELECT is_active AS isActive FROM users WHERE id = ?",
+    ).bind(account.account.id).first();
+    expect(Number(restoredAccount.isActive)).toBe(0);
+    const stillBlockedLogin = await call("/api/auth/login", {
+      method: "POST", headers: { Origin: ORIGIN },
+      body: { username: account.account.username, password: "Archive-Session-Student-123!" },
+    });
+    expect(stillBlockedLogin.status).toBe(401);
   });
 
   it("rejects an expired authentication session", async () => {
