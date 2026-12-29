@@ -393,6 +393,7 @@ async function handleParentChildren(request, env) {
 async function handleAdminFeeReceipt(request, env, paymentId) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
   const receipt = await env.DB.prepare(
     "SELECT p.id AS paymentId, p.receipt_number AS receiptNumber, p.amount_paise AS amountPaise, " +
     "p.provider AS paymentProvider, p.provider_payment_id AS providerPaymentId, p.verified_at AS issuedAt, c.title AS feeTitle, c.academic_year AS academicYear, " +
@@ -1196,6 +1197,7 @@ async function handleAdminClassSections(request, env) {
 async function handleAdminStudentImportPreview(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "POST" });
 
   const contentType = request.headers.get("Content-Type") || "";
   if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
@@ -1320,6 +1322,7 @@ async function handleAdminStudentImportPreview(request, env) {
 async function handleAdminStudentImportHistory(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
   const url = new URL(request.url);
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
   const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
@@ -1358,6 +1361,7 @@ function csvCell(value) {
 async function handleAdminStudentImportErrorReport(request, env, batchId) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
   const batch = await env.DB.prepare(
     "SELECT original_file_name FROM import_batches WHERE id = ? AND created_by = ?",
   ).bind(batchId, auth.session.user_id).first();
@@ -1393,6 +1397,7 @@ async function handleAdminStudentImportErrorReport(request, env, batchId) {
 async function handleAdminStudentImportCommit(request, env) {
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "POST" });
 
   let body;
   try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
@@ -1964,14 +1969,14 @@ export default {
       if (url.pathname === "/api/admin/audit-logs") return await handleAdminAuditLogs(request, env);
       if (url.pathname === "/api/admin/fees/charges" || url.pathname.startsWith("/api/admin/fees/charges/")) return await handleAdminFees(request, env);
       const feeReceiptPath = url.pathname.match(/^\/api\/admin\/fees\/payments\/([A-Za-z0-9-]{36})\/receipt$/);
-      if (request.method === "GET" && feeReceiptPath) return await handleAdminFeeReceipt(request, env, feeReceiptPath[1]);
+      if (feeReceiptPath) return await handleAdminFeeReceipt(request, env, feeReceiptPath[1]);
       if (url.pathname === "/api/admin/teacher-assignments" || url.pathname.startsWith("/api/admin/teacher-assignments/")) return await handleAdminTeacherAssignments(request, env);
       if (url.pathname === "/api/admin/accounts" || url.pathname.startsWith("/api/admin/accounts/")) return await handleAdminAccounts(request, env);
-      if (url.pathname === "/api/admin/students/import/preview" && request.method === "POST") return await handleAdminStudentImportPreview(request, env);
-      if (url.pathname === "/api/admin/students/import/history" && request.method === "GET") return await handleAdminStudentImportHistory(request, env);
+      if (url.pathname === "/api/admin/students/import/preview") return await handleAdminStudentImportPreview(request, env);
+      if (url.pathname === "/api/admin/students/import/history") return await handleAdminStudentImportHistory(request, env);
       const reportPath = url.pathname.split("/");
-      if (reportPath.length === 7 && reportPath[1] === "api" && reportPath[2] === "admin" && reportPath[3] === "students" && reportPath[4] === "import" && reportPath[6] === "errors.csv" && request.method === "GET") return await handleAdminStudentImportErrorReport(request, env, reportPath[5]);
-      if (url.pathname === "/api/admin/students/import/commit" && request.method === "POST") return await handleAdminStudentImportCommit(request, env);
+      if (reportPath.length === 7 && reportPath[1] === "api" && reportPath[2] === "admin" && reportPath[3] === "students" && reportPath[4] === "import" && reportPath[6] === "errors.csv") return await handleAdminStudentImportErrorReport(request, env, reportPath[5]);
+      if (url.pathname === "/api/admin/students/import/commit") return await handleAdminStudentImportCommit(request, env);
       if (url.pathname === "/api/admin/students") return await handleAdminStudents(request, env);
       if (url.pathname.startsWith("/api/admin/students/")) return await handleAdminStudents(request, env);
       if (url.pathname === "/api/admin/class-sections" || url.pathname.startsWith("/api/admin/class-sections/")) return await handleAdminClassSections(request, env);
