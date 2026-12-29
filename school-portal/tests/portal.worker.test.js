@@ -1991,7 +1991,13 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       ["PUT", "/api/admin/teacher-assignments", "GET, POST, DELETE"],
       ["DELETE", "/api/admin/accounts", "GET, POST, PATCH"],
       ["DELETE", "/api/admin/students", "GET, POST, PATCH"],
+      ["DELETE", "/api/admin/students/00000000-0000-4000-8000-000000000000", "GET, POST, PATCH"],
       ["DELETE", "/api/admin/class-sections", "GET, POST, PATCH"],
+      ["DELETE", "/api/admin/class-sections/00000000-0000-4000-8000-000000000000", "GET, POST, PATCH"],
+      ["DELETE", "/api/admin/accounts/00000000-0000-4000-8000-000000000000", "GET, POST, PATCH"],
+      ["PUT", "/api/admin/teacher-assignments/00000000-0000-4000-8000-000000000000", "GET, POST, DELETE"],
+      ["PUT", "/api/admin/fees/charges/00000000-0000-4000-8000-000000000000/payments", "GET, POST"],
+      ["DELETE", "/api/admin/fees/charges/00000000-0000-4000-8000-000000000000", "GET, POST"],
     ];
     for (const [method, path, allowed] of cases) {
       const response = await call(path, {
