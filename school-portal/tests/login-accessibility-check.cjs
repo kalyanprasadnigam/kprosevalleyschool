@@ -76,9 +76,14 @@ const server = createServer(async (req, res) => {
       outlineWidth: parseFloat(getComputedStyle(document.activeElement).outlineWidth)
     }));
     assert.equal(firstFocus.id, "username", "Autofocus should place initial keyboard focus in the username field");
-    assert.ok(firstFocus.outlineWidth > 0 && firstFocus.outlineStyle !== "none", "Keyboard focus must be visibly indicated");
     await page.keyboard.press("Tab");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "password", "Tab should move from username to password");
+    const keyboardFocus = await page.evaluate(() => ({
+      id: document.activeElement.id,
+      outlineStyle: getComputedStyle(document.activeElement).outlineStyle,
+      outlineWidth: parseFloat(getComputedStyle(document.activeElement).outlineWidth)
+    }));
+    assert.equal(keyboardFocus.id, "password", "Tab should move from username to password");
+    assert.ok(keyboardFocus.outlineWidth > 0 && keyboardFocus.outlineStyle !== "none", "Keyboard focus must be visibly indicated after keyboard navigation");
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement.id), "submitBtn", "Tab should move from password to the primary submit action");
 
