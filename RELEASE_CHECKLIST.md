@@ -29,7 +29,7 @@ This checklist is a release gate, not authorization to deploy. Work on the `webs
 - [x] Role-based authorization, password hashing, secure session cookies, CSRF checks, session expiry/revocation and login lockout have automated regression coverage.
 - [x] Account deactivation revokes active sessions; reactivation does not revive old sessions (Portal CI run 52483427103 passed).
 - [ ] Confirm latest shared Login accessibility CI passes: accessible labels, status announcement, autofocus/keyboard focus, failed-login recovery, reduced-motion behavior and 320–1440px layout.
-- [ ] Confirm Teacher, Student and Parent portal browser CI passes at 320/360/390/768/1440px, including login-panel overflow, dashboard overflow and keyboard focus order.
+- [x] Confirm Teacher, Student and Parent portal browser checks pass at 320/360/390/768/1440px, including login-panel overflow, dashboard overflow and keyboard focus order (role browser step passed in runs 52486038841 and 52486085511; overall runs still failed at the separate shared Login accessibility step).
 - [x] Student archive deactivates the linked Student login and revokes its active sessions; restoring the student record does not silently reactivate the login (Portal CI run 52483427103 passed).
 - [ ] Review Admin, Teacher, Student and Parent access using school-approved test accounts in a controlled staging environment.
 - [ ] Confirm initial Admin bootstrap is disabled/closed after the first authorized setup.
