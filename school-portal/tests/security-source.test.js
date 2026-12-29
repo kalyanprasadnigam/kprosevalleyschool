@@ -986,7 +986,8 @@ test("password change revokes every other active session but preserves the curre
 test("JSON request parsing requires JSON content type and enforces the 16 KiB body limit", () => {
   const parser = source.slice(source.indexOf("async function readJson"), source.indexOf("async function getSession"));
   assert.match(parser, /Content-Type/);
-  assert.ok(parser.includes("application/json"));
+  assert.ok(parser.includes('const mediaType = type.split(";", 1)[0].trim().toLowerCase()'));
+  assert.ok(parser.includes('mediaType !== "application/json"'));
   assert.match(parser, /await request\.text\(\)/);
   assert.match(parser, /encoder\.encode\(raw\)\.byteLength > 16384/);
   assert.match(parser, /throw new Error\("Request is too large\."\)/);
