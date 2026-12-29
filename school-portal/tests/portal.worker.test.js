@@ -1955,6 +1955,23 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect((await newCredential.json()).user.mustChangePassword).toBe(false);
   });
 
+  it("returns explicit 405 Allow headers for Admin import and receipt routes", async () => {
+    const batchId = "00000000-0000-4000-8000-000000000000";
+    const paymentId = "00000000-0000-4000-8000-000000000000";
+    const cases = [
+      ["GET", "/api/admin/students/import/preview", "POST"],
+      ["POST", "/api/admin/students/import/history", "GET"],
+      ["POST", `/api/admin/students/import/${batchId}/errors.csv`, "GET"],
+      ["GET", "/api/admin/students/import/commit", "POST"],
+      ["POST", `/api/admin/fees/payments/${paymentId}/receipt`, "GET"],
+    ];
+    for (const [method, path, allowed] of cases) {
+      const response = await call(path, { method, headers: { Cookie: authCookie } });
+      expect(response.status, `${method} ${path}`).toBe(405);
+      expect(response.headers.get("Allow"), `${method} ${path}`).toBe(allowed);
+    }
+  });
+
   it("revokes the session on logout and rejects it afterwards", async () => {
     const logout = await call("/api/auth/logout", {
       method: "POST",
