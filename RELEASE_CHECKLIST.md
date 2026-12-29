@@ -31,6 +31,7 @@ This checklist is a release gate, not authorization to deploy. Work on the `webs
 - [x] Confirm shared Login accessibility CI passes: accessible labels, status announcement, autofocus/keyboard focus, failed-login recovery, reduced-motion behavior and 320–1440px layout (Portal CI run [52486335711](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52486335711)).
 - [ ] Confirm new live Worker auth tests pass for missing/foreign Origin, non-JSON and oversized login payloads, hardened session-cookie attributes, and token-hash-only persistence (latest Portal CI run [52487171000](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52487171000) pending).
 - [x] Confirm Teacher, Student and Parent portal browser checks pass at 320/360/390/768/1440px, including login-panel overflow, dashboard overflow and keyboard focus order (full Portal CI run [52486335711](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52486335711) passed).
+- [x] Verify login rejects missing/foreign Origin, non-JSON and oversized requests; session and CSRF cookies use the expected `__Host-`, Secure, SameSite and HttpOnly attributes; database stores only password/session/CSRF hashes (full Portal CI run [52487171000](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52487171000) passed).
 - [x] Student archive deactivates the linked Student login and revokes its active sessions; restoring the student record does not silently reactivate the login (Portal CI run 52483427103 passed).
 - [ ] Review Admin, Teacher, Student and Parent access using school-approved test accounts in a controlled staging environment.
 - [ ] Confirm initial Admin bootstrap is disabled/closed after the first authorized setup.
@@ -59,6 +60,7 @@ This checklist is a release gate, not authorization to deploy. Work on the `webs
 ## 6. Security, privacy and operations
 
 - [x] Security regression coverage includes authentication, CSRF, cookie attributes, request validation, method guards and audit logging.
+- [x] Role API response regression checks reject credential-bearing fields in Student profile, Teacher assignments and Parent children responses (full Portal CI run [52487171000](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52487171000) passed).
 - [x] Backup and recovery runbook exists; no production export or restore drill is claimed.
 - [ ] Agree a school-approved audit-log retention policy; automatic deletion must remain disabled until approved.
 - [ ] Review data minimization, staff access, parent-child linkage and student-data handling with the school.
