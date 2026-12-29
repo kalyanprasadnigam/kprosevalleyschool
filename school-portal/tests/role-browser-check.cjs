@@ -197,7 +197,7 @@ const server = createServer(async (req, res) => {
         if ((await page.locator("#paymentMode").textContent()) !== "Online · Cashfree") throw new Error("Parent online receipt payment mode did not render");
         if ((await page.locator("#paymentReference").textContent()) !== "123456789") throw new Error("Parent online receipt reference did not render");
       }
-      for (const width of [768, 390, 360]) {
+      for (const width of [1440, 768, 390, 360, 320]) {
         await page.setViewportSize({ width, height: 844 });
         await page.waitForTimeout(50);
         const layout = await page.evaluate(() => ({
@@ -242,7 +242,7 @@ const server = createServer(async (req, res) => {
       role = selectedRole; signedIn = false; forcePasswordChange = true;
       await page.goto("http://127.0.0.1:" + address.port + "/school-portal/" + role + ".html");
       await page.locator("#loginView").waitFor({ state: "visible" });
-      for (const width of [768, 390, 360]) {
+      for (const width of [1440, 768, 390, 360, 320]) {
         await page.setViewportSize({ width, height: 844 });
         const loginBounds = await page.locator("#loginView").evaluate(node => {
           const rect = node.getBoundingClientRect();
