@@ -1697,6 +1697,62 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     }
   });
 
+  it("revokes a linked Student account session when the student is archived and keeps it revoked after reactivation", async () => {
+    const section = await env.DB.prepare(
+      "SELECT id FROM class_sections WHERE class_name = 'Class 7' AND section_name = 'A' AND academic_year = '2026-2027' AND is_active = 1",
+    ).first();
+    expect(section).not.toBeNull();
+    const createdStudent = await call("/api/admin/students", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { admissionNumber: "KPRV-ARCHIVE-SESSION-001", fullName: "Archive Session Student", classSectionId: section.id },
+    });
+    expect(createdStudent.status).toBe(201);
+    const studentId = (await createdStudent.json()).student.id;
+    const createdAccount = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { role: "student", username: "archive-session-student", fullName: "Archive Session Student", studentId },
+    });
+    expect(createdAccount.status).toBe(201);
+    const account = await createdAccount.json();
+    const login = await call("/api/auth/login", {
+      method: "POST", headers: { Origin: ORIGIN },
+      body: { username: account.account.username, password: account.temporaryPassword },
+    });
+    expect(login.status).toBe(200);
+    const loginPayload = await login.json();
+    const match = (login.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(match).not.toBeNull();
+    const cookie = `__Host-kprv_session=${match[1]}; __Host-kprv_csrf=${loginPayload.csrfToken}`;
+    const changed = await call("/api/auth/change-password", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: cookie, "X-CSRF-Token": loginPayload.csrfToken },
+      body: { currentPassword: account.temporaryPassword, newPassword: "Archive-Session-Student-123!" },
+    });
+    expect(changed.status).toBe(200);
+    expect((await call("/api/student/profile", { headers: { Cookie: cookie } })).status).toBe(200);
+
+    const archived = await call("/api/admin/students/" + studentId, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { isActive: false },
+    });
+    expect(archived.status).toBe(200);
+    const stored = await env.DB.prepare("SELECT revoked_at AS revokedAt FROM sessions WHERE user_id = ?").bind(account.account.id).all();
+    expect(stored.results.length).toBeGreaterThan(0);
+    expect(stored.results.every((session) => Boolean(session.revokedAt))).toBe(true);
+    expect((await call("/api/auth/me", { headers: { Cookie: cookie } })).status).toBe(401);
+
+    const reactivated = await call("/api/admin/students/" + studentId, {
+      method: "PATCH",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: { isActive: true },
+    });
+    expect(reactivated.status).toBe(200);
+    expect((await call("/api/auth/me", { headers: { Cookie: cookie } })).status).toBe(401);
+  });
+
   it("rejects an expired authentication session", async () => {
     const sessionToken = "expired-session-token-for-integration-test";
     const csrf = "expired-session-csrf-token";
