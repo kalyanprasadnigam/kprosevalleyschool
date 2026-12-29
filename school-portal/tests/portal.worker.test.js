@@ -133,8 +133,8 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const csrfMatch = cookies.match(/__Host-kprv_csrf=([^;,]+)/);
     expect(sessionMatch).not.toBeNull();
     expect(csrfMatch).not.toBeNull();
-    expect(cookies).toMatch(/__Host-kprv_session=[^;,]+; Path=\\/; Secure; SameSite=Lax; HttpOnly/);
-    expect(cookies).toMatch(/__Host-kprv_csrf=[^;,]+; Path=\\/; Secure; SameSite=Lax/);
+    expect(cookies).toContain("__Host-kprv_session=" + sessionMatch[1] + "; Path=/; Secure; SameSite=Lax; HttpOnly");
+    expect(cookies).toContain("__Host-kprv_csrf=" + csrfMatch[1] + "; Path=/; Secure; SameSite=Lax");
     const csrfCookieAttributes = cookies.slice(cookies.indexOf("__Host-kprv_csrf="));
     expect(csrfCookieAttributes).not.toContain("HttpOnly");
 
