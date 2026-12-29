@@ -2085,6 +2085,13 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
         body: rawBody,
       }), webhookEnv);
 
+    const unconfigured = await worker.fetch(new Request(`${BASE}/api/webhooks/cashfree`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: rawBody,
+    }), { DB: env.DB });
+    expect(unconfigured.status).toBe(503);
+
     const invalidSignature = await sendWebhook("invalid-signature");
     expect(invalidSignature.status).toBe(401);
 
