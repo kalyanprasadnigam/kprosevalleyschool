@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { applyD1Migrations } from "cloudflare:test";
 import { env, exports } from "cloudflare:workers";
+import worker from "../src/index.js";
 import { strToU8, zipSync } from "fflate";
 
 const BASE = "https://kprv-test.example";
@@ -2072,7 +2073,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const rawBody = JSON.stringify({ type: "PAYMENT_PENDING_WEBHOOK", data: {} });
     const signature = await cashfreeSignature(secret, timestamp, rawBody);
     const sendWebhook = (sig, webhookVersion = version, eventId = "cashfree-test-event-001") =>
-      exports.default.fetch(new Request(`${BASE}/api/webhooks/cashfree`, {
+      worker.fetch(new Request(`${BASE}/api/webhooks/cashfree`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -2131,7 +2132,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       },
     });
     const signature = await cashfreeSignature(secret, timestamp, rawBody);
-    const request = () => exports.default.fetch(new Request(`${BASE}/api/webhooks/cashfree`, {
+    const request = () => worker.fetch(new Request(`${BASE}/api/webhooks/cashfree`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
