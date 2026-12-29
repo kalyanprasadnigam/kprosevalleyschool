@@ -1674,6 +1674,12 @@ async function handleAdminAccounts(request, env) {
         "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
       ).bind(new Date().toISOString(), userId));
     }
+    if (isActive === 0) {
+      // Deactivation must permanently revoke existing sessions so reactivation cannot revive old access.
+      statements.push(env.DB.prepare(
+        "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
+      ).bind(new Date().toISOString(), userId));
+    }
     statements.push(env.DB.prepare(
       "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'account.update', 'user', ?, ?)",
     ).bind(crypto.randomUUID(), auth.session.user_id, userId,
