@@ -1889,6 +1889,85 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(audit?.action).toBe("admin.username.change");
   });
 
+  it("preserves the current session on password change and revokes every other session", async () => {
+    const created = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        role: "teacher",
+        username: "password-change-session-scope",
+        fullName: "Password Change Session Scope",
+      },
+    });
+    expect(created.status).toBe(201);
+    const account = (await created.json()).account;
+    const temporaryPassword = (await created.json().catch(() => ({}))).temporaryPassword;
+    // The creation response is consumed only once; retain its temporary credential from the parsed payload.
+    expect(temporaryPassword).toBeUndefined();
+    const accountCreation = await call("/api/admin/accounts", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      body: {
+        role: "teacher",
+        username: "password-change-session-scope-2",
+        fullName: "Password Change Session Scope Two",
+      },
+    });
+    expect(accountCreation.status).toBe(201);
+    const createdPayload = await accountCreation.json();
+    const username = createdPayload.account.username;
+    const oldPassword = createdPayload.temporaryPassword;
+
+    const firstLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username, password: oldPassword },
+    });
+    expect(firstLogin.status).toBe(200);
+    const firstPayload = await firstLogin.json();
+    const firstMatch = (firstLogin.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(firstMatch).not.toBeNull();
+    const firstCookie = `__Host-kprv_session=${firstMatch[1]}; __Host-kprv_csrf=${firstPayload.csrfToken}`;
+
+    const secondLogin = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username, password: oldPassword },
+    });
+    expect(secondLogin.status).toBe(200);
+    const secondPayload = await secondLogin.json();
+    const secondMatch = (secondLogin.headers.get("Set-Cookie") || "").match(/__Host-kprv_session=([^;,]+)/);
+    expect(secondMatch).not.toBeNull();
+    const secondCookie = `__Host-kprv_session=${secondMatch[1]}; __Host-kprv_csrf=${secondPayload.csrfToken}`;
+
+    const changed = await call("/api/auth/change-password", {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: firstCookie, "X-CSRF-Token": firstPayload.csrfToken },
+      body: { currentPassword: oldPassword, newPassword: "Teacher-New-Password-123!" },
+    });
+    expect(changed.status).toBe(200);
+
+    const currentSession = await call("/api/auth/me", { headers: { Cookie: firstCookie } });
+    expect(currentSession.status).toBe(200);
+    expect((await currentSession.json()).user).toMatchObject({ username, role: "teacher", mustChangePassword: false });
+    const otherSession = await call("/api/auth/me", { headers: { Cookie: secondCookie } });
+    expect(otherSession.status).toBe(401);
+
+    const oldCredential = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username, password: oldPassword },
+    });
+    expect(oldCredential.status).toBe(401);
+    const newCredential = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username, password: "Teacher-New-Password-123!" },
+    });
+    expect(newCredential.status).toBe(200);
+    expect((await newCredential.json()).user.mustChangePassword).toBe(false);
+  });
+
   it("revokes the session on logout and rejects it afterwards", async () => {
     const logout = await call("/api/auth/logout", {
       method: "POST",
