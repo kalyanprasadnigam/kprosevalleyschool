@@ -90,6 +90,15 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       body: { setupToken: BOOTSTRAP_TOKEN, username: "second-admin", password: ADMIN_PASSWORD },
     });
     expect(second.status).toBe(409);
+
+    const bootstrapAudit = await env.DB.prepare(
+      "SELECT action, details_json FROM audit_logs WHERE action = 'admin.bootstrap'",
+    ).all();
+    expect(bootstrapAudit.results).toHaveLength(1);
+    expect(bootstrapAudit.results[0].action).toBe("admin.bootstrap");
+    expect(JSON.parse(bootstrapAudit.results[0].details_json)).toEqual({ username: ADMIN_USERNAME });
+    expect(bootstrapAudit.results[0].details_json).not.toContain(ADMIN_PASSWORD);
+    expect(bootstrapAudit.results[0].details_json).not.toContain(BOOTSTRAP_TOKEN);
   });
 
   it("authenticates the administrator and creates a session", async () => {
