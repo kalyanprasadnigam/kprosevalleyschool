@@ -2007,6 +2007,13 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     }));
     expect(jsonWithCharset.status).toBe(401);
 
+    const malformedJson = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "application/json" },
+      body: "{\"username\":",
+    }));
+    expect(malformedJson.status).toBe(400);
+
     const oversized = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
       method: "POST",
       headers: { Origin: ORIGIN, "Content-Type": "application/json" },
