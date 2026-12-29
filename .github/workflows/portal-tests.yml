@@ -47,6 +47,8 @@ jobs:
         run: node tests/admin-browser-check.cjs
       - name: Run shared Login and role portal browser checks
         run: node tests/role-browser-check.cjs
+      - name: Run shared Login accessibility and reduced-motion checks
+        run: node tests/login-accessibility-check.cjs
       - name: Upload Admin visual regression screenshots
         if: always()
         uses: actions/upload-artifact@v4
