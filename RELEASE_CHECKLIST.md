@@ -62,6 +62,8 @@ This checklist is a release gate, not authorization to deploy. Work on the `webs
 
 ## 6. Security, privacy and operations
 
+- [x] Verify cross-role denial in Worker/D1 integration tests: Student, Teacher, Parent and Admin sessions cannot access another role's protected API group; latest added Admin-denial matrix passed full Portal CI run [52559874286](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52559874286).
+
 - [x] Security regression coverage includes authentication, CSRF, cookie attributes, request validation, method guards and audit logging.
 - [x] Role API response regression checks reject credential-bearing fields in Student profile, Teacher assignments and Parent children responses (full Portal CI run [52487171000](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52487171000) passed).
 - [x] Source/integration-test authorization and data-isolation audit recorded in `PROJECT_ROADMAP.md`: role gates, Teacher assignment scoping, Student self-profile binding, Parent-child/fee/receipt ownership, Admin gating, CSRF, and credential-field exclusion were reviewed against Worker/D1 tests. No authorization bypass was confirmed in the reviewed paths.
