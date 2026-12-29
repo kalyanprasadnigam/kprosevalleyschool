@@ -276,3 +276,18 @@ Working branch: `website-premium-upgrade`
 - [x] Diagnose latest public-browser failure: tablet-width search control is intentionally hidden, but the test attempted to click it. Updated `upgrade-preview/tests/browser-check.cjs` to exercise search only when visible and validate compact-tablet behavior otherwise (commit `d815920f1f4d88adde71da017b078cec24d4cb37`).
 - [x] Re-run and pass the public-browser workflow with the compact-tablet search correction; inspect the successful run summary and confirm the browser report/screenshots artifact uploaded (run `51713233937`, commit `2b43c6bdf06c6268f7dcb27af75ee1be7f62c70e`). Hosted preview URL, authenticated hosted E2E, and physical-device review remain pending.
 - [x] Account deactivation hardening: revoke every active session in the same account-update batch, verify stored `revoked_at` values, and prove reactivation cannot revive a prior session. Implementation commit `4ed0f3a`; integration regression commit `ff50561`; full Portal CI run [52483427103](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52483427103) passed.
+
+
+## Portal API authorization and data-isolation audit — 2026-12-29
+**Status: Source and existing integration-test audit complete; no code defect confirmed in the reviewed routes.**
+- [x] Map the API dispatch table and identify public/setup, authenticated role, Admin, Parent payment, and Cashfree webhook route groups.
+- [x] Confirm role gates are applied in Teacher, Student, Parent and Admin handlers; role APIs reject unauthenticated sessions and wrong-role callers in the Worker/D1 integration suite.
+- [x] Confirm Teacher assignments are queried through the authenticated teacher profile and active assignments only; integration tests verify the teacher cannot see another teacher's assignments.
+- [x] Confirm Student profile lookup is bound to the authenticated user ID, not a caller-supplied student ID.
+- [x] Confirm Parent children/fees/receipts are bound to the authenticated guardian's student links; integration tests verify a second family cannot read another family's child or receipt and that unlinking removes receipt access.
+- [x] Confirm Admin endpoints share the Admin role gate; state-changing routes use CSRF checks, and account deactivation/session revocation has separate regression coverage.
+- [x] Confirm Cashfree webhook is a separate provider-signature-verified path, not a browser role route; parent checkout/verification/receipt handlers require Parent authentication and ownership checks.
+- [x] Confirm Student, Teacher and Parent response regression checks reject credential-bearing fields.
+- [ ] Add exhaustive method/path permutation tests for every Admin/import/payment endpoint and assert consistent 405/Allow behavior; some dispatch-level unsupported methods currently fall through to 404. This is an API consistency gap, not an identified authorization bypass.
+- [ ] Repeat the matrix against an authenticated hosted staging Worker with school-approved synthetic accounts; no hosted staging or real school records were accessed in this audit.
+- [ ] Keep physical-device and provider Sandbox tests in the manual staging checklist; this source audit does not complete them.
