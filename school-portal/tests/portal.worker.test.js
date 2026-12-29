@@ -1884,8 +1884,6 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(await me.json()).toMatchObject({ user: null });
   });
 
-});
-
   it("rejects login requests without a valid same-origin JSON request", async () => {
     const missingOrigin = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
       method: "POST",
@@ -1949,3 +1947,4 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(JSON.stringify(payload)).not.toMatch(/password_hash|csrf_token_hash|token_hash/i);
   });
 
+});
