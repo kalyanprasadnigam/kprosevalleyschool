@@ -1983,6 +1983,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
   });
 
   it("returns 405 and an Allow header for unsupported methods on static role and auth routes", async () => {
+    const paymentId = "00000000-0000-4000-8000-000000000000";
     const cases = [
       ["POST", "/api/health", "GET"],
       ["GET", "/api/auth/login", "POST"],
