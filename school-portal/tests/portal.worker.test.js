@@ -1964,9 +1964,19 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       ["POST", `/api/admin/students/import/${batchId}/errors.csv`, "GET"],
       ["GET", "/api/admin/students/import/commit", "POST"],
       ["POST", `/api/admin/fees/payments/${paymentId}/receipt`, "GET"],
+      ["PUT", "/api/admin/profile", "GET, PATCH"],
+      ["POST", "/api/admin/audit-logs", "GET"],
+      ["PUT", "/api/admin/fees/charges", "GET, POST"],
+      ["PUT", "/api/admin/teacher-assignments", "GET, POST, DELETE"],
+      ["DELETE", "/api/admin/accounts", "GET, POST, PATCH"],
+      ["DELETE", "/api/admin/students", "GET, POST, PATCH"],
+      ["DELETE", "/api/admin/class-sections", "GET, POST, PATCH"],
     ];
     for (const [method, path, allowed] of cases) {
-      const response = await call(path, { method, headers: { Cookie: authCookie } });
+      const response = await call(path, {
+        method,
+        headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+      });
       expect(response.status, `${method} ${path}`).toBe(405);
       expect(response.headers.get("Allow"), `${method} ${path}`).toBe(allowed);
     }
