@@ -128,8 +128,8 @@ async function mockApi(page, admin = true) {
       if (tabA11y.visibleHeadings > 1) throw new Error("Admin " + tabName + " tab exposes multiple visible H1 headings");
     }
     await page.locator('#dashboard > .tabs button[data-tab="students"]').click();
-    await page.screenshot({ path: path.join(artifactDir, "admin-students-desktop.png"), fullPage: true });
     await page.getByText("Archived Student").waitFor();
+    await page.screenshot({ path: path.join(artifactDir, "admin-students-desktop.png"), fullPage: true });
     const studentSummary = await page.evaluate(() => ({
       total: document.querySelector("#studentPageCount").textContent,
       active: document.querySelector("#studentActiveCount").textContent,
@@ -165,6 +165,7 @@ async function mockApi(page, admin = true) {
     }));
     if (desktopWorkspace.columns !== 2 || desktopWorkspace.sidebarDirection !== "column" || desktopWorkspace.panelColumn !== "2") throw new Error("Desktop Admin workspace did not render the two-column sidebar layout");
     await page.locator('[data-tab="classes"]').click();
+    await page.locator('#classRows [data-class-edit="class-1"]').waitFor();
     await page.screenshot({ path: path.join(artifactDir, "admin-classes-desktop.png"), fullPage: true });
     await page.locator('#classRows [data-class-edit="class-1"]').click();
     await page.locator("#classSectionDialog").waitFor({ state: "visible" });
