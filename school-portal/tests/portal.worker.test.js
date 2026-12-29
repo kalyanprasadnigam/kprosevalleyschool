@@ -1992,6 +1992,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       ["POST", "/api/student/profile", "GET"],
       ["POST", "/api/parent/children", "GET"],
       ["POST", "/api/parent/fees", "GET"],
+      ["GET", `/api/parent/fees/${paymentId}/checkout`, "POST"],
+      ["GET", "/api/parent/fees/verify", "POST"],
+      ["POST", `/api/parent/fees/payments/${paymentId}/receipt`, "GET"],
       ["GET", "/api/webhooks/cashfree", "POST"],
     ];
     for (const [method, path, allowed] of cases) {
