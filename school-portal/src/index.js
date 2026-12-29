@@ -1060,7 +1060,7 @@ async function handleAdminStudents(request, env) {
     try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
     const studentId = match[1];
     const existing = await env.DB.prepare(
-      "SELECT id, full_name, class_section_id, admission_date, is_active FROM students WHERE id = ?",
+      "SELECT id, user_id, full_name, class_section_id, admission_date, is_active FROM students WHERE id = ?",
     ).bind(studentId).first();
     if (!existing) return json({ error: "Student not found." }, 404);
 
@@ -1081,14 +1081,21 @@ async function handleAdminStudents(request, env) {
     ).bind(classSectionId).first();
     if (!section) return json({ error: "Selected class/section is not available." }, 400);
 
-    await env.DB.batch([
+    const statements = [
       env.DB.prepare(
         "UPDATE students SET full_name = ?, class_section_id = ?, admission_date = ?, is_active = ?, updated_at = ? WHERE id = ?",
       ).bind(fullName, classSectionId, admissionDate, isActive, new Date().toISOString(), studentId),
       env.DB.prepare(
         "INSERT INTO audit_logs (id, actor_user_id, action, entity_type, entity_id, details_json) VALUES (?, ?, 'student.update', 'student', ?, ?)",
       ).bind(crypto.randomUUID(), auth.session.user_id, studentId, JSON.stringify({ fullName, classSectionId, isActive })),
-    ]);
+    ];
+    if (isActive === 0 && existing.user_id) {
+      // Archiving a student must permanently revoke the linked student's login session.
+      statements.push(env.DB.prepare(
+        "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
+      ).bind(new Date().toISOString(), existing.user_id));
+    }
+    await env.DB.batch(statements);
     return json({ success: true, student: { id: studentId, fullName, classSectionId, admissionDate, isActive: Boolean(isActive) } });
   }
 
