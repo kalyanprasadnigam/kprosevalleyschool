@@ -1090,7 +1090,10 @@ async function handleAdminStudents(request, env) {
       ).bind(crypto.randomUUID(), auth.session.user_id, studentId, JSON.stringify({ fullName, classSectionId, isActive })),
     ];
     if (isActive === 0 && existing.user_id) {
-      // Archiving a student must permanently revoke the linked student's login session.
+      // Archiving a student disables the linked login and permanently revokes existing sessions.
+      statements.push(env.DB.prepare(
+        "UPDATE users SET is_active = 0, updated_at = ? WHERE id = ? AND role = 'student'",
+      ).bind(new Date().toISOString(), existing.user_id));
       statements.push(env.DB.prepare(
         "UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL",
       ).bind(new Date().toISOString(), existing.user_id));
