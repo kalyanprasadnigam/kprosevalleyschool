@@ -64,6 +64,8 @@ This checklist is a release gate, not authorization to deploy. Work on the `webs
 
 - [x] Security regression coverage includes authentication, CSRF, cookie attributes, request validation, method guards and audit logging.
 - [x] Role API response regression checks reject credential-bearing fields in Student profile, Teacher assignments and Parent children responses (full Portal CI run [52487171000](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52487171000) passed).
+- [x] Source/integration-test authorization and data-isolation audit recorded in `PROJECT_ROADMAP.md`: role gates, Teacher assignment scoping, Student self-profile binding, Parent-child/fee/receipt ownership, Admin gating, CSRF, and credential-field exclusion were reviewed against Worker/D1 tests. No authorization bypass was confirmed in the reviewed paths.
+- [ ] Add exhaustive method/path permutation tests for all Admin/import/payment endpoints; unsupported methods on some dispatch branches currently return 404 rather than a consistent 405. This is an API consistency follow-up, not a confirmed access-control vulnerability.
 - [x] Backup and recovery runbook exists; no production export or restore drill is claimed.
 - [ ] Agree a school-approved audit-log retention policy; automatic deletion must remain disabled until approved.
 - [ ] Review data minimization, staff access, parent-child linkage and student-data handling with the school.
