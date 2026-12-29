@@ -1945,6 +1945,26 @@ export default {
     }
     if (!env.DB) return json({ error: "Database is not configured." }, 503);
 
+    const exactMethodRules = {
+      "/api/health": "GET",
+      "/api/auth/login": "POST",
+      "/api/auth/me": "GET",
+      "/api/auth/logout": "POST",
+      "/api/auth/change-password": "POST",
+      "/api/teacher/assignments": "GET",
+      "/api/student/profile": "GET",
+      "/api/parent/children": "GET",
+      "/api/parent/fees": "GET",
+      "/api/parent/fees/verify": "POST",
+      "/api/webhooks/cashfree": "POST",
+    };
+    let allowedMethod = exactMethodRules[url.pathname] || "";
+    if (/^\/api\/parent\/fees\/[A-Za-z0-9-]{36}\/checkout$/.test(url.pathname)) allowedMethod = "POST";
+    if (/^\/api\/parent\/fees\/payments\/[A-Za-z0-9-]{36}\/receipt$/.test(url.pathname)) allowedMethod = "GET";
+    if (allowedMethod && request.method !== allowedMethod) {
+      return json({ error: "Method not allowed." }, 405, { allow: allowedMethod });
+    }
+
     try {
       if (request.method === "GET" && url.pathname === "/api/health") {
         await env.DB.prepare("SELECT 1").first();
