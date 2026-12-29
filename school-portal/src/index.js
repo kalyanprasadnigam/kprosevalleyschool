@@ -1104,7 +1104,7 @@ async function handleAdminStudents(request, env) {
     return json({ success: true, student: { id: studentId, fullName, classSectionId, admissionDate, isActive: Boolean(isActive) } });
   }
 
-  return json({ error: "Method not allowed." }, 405, { allow: "GET, POST" });
+  return json({ error: "Method not allowed." }, 405, { allow: "GET, POST, PATCH" });
 }
 
 async function handleAdminClassSections(request, env) {
