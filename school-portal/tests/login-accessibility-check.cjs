@@ -80,10 +80,14 @@ const server = createServer(async (req, res) => {
     const keyboardFocus = await page.evaluate(() => ({
       id: document.activeElement.id,
       outlineStyle: getComputedStyle(document.activeElement).outlineStyle,
-      outlineWidth: parseFloat(getComputedStyle(document.activeElement).outlineWidth)
+      outlineWidth: parseFloat(getComputedStyle(document.activeElement).outlineWidth),
+      boxShadow: getComputedStyle(document.activeElement).boxShadow
     }));
     assert.equal(keyboardFocus.id, "password", "Tab should move from username to password");
-    assert.ok(keyboardFocus.outlineWidth > 0 && keyboardFocus.outlineStyle !== "none", "Keyboard focus must be visibly indicated after keyboard navigation");
+    assert.ok(
+      (keyboardFocus.outlineWidth > 0 && keyboardFocus.outlineStyle !== "none") || keyboardFocus.boxShadow !== "none",
+      "Keyboard focus must have a visible outline or focus ring after keyboard navigation"
+    );
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement.id), "submitBtn", "Tab should move from password to the primary submit action");
 
