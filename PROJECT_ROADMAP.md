@@ -288,6 +288,7 @@ Working branch: `website-premium-upgrade`
 - [x] Confirm Admin endpoints share the Admin role gate; state-changing routes use CSRF checks, and account deactivation/session revocation has separate regression coverage.
 - [x] Confirm Cashfree webhook is a separate provider-signature-verified path, not a browser role route; parent checkout/verification/receipt handlers require Parent authentication and ownership checks.
 - [x] Confirm Student, Teacher and Parent response regression checks reject credential-bearing fields.
-- [ ] Add exhaustive method/path permutation tests for every Admin/import/payment endpoint and assert consistent 405/Allow behavior; some dispatch-level unsupported methods currently fall through to 404. This is an API consistency gap, not an identified authorization bypass.
+- [x] Add explicit 405/Allow handling for static health/auth/role/payment/webhook routes and Admin import/receipt handlers; add Worker/D1 regression cases for the unsupported-method matrix (implementation commits `a59e3e6`, `8ac09f8`; tests `bd9c04a`, `b5db0a6`; CI pending at documentation time).
+- [ ] Expand the method/path matrix to every Admin subresource and verify method behavior for each nested route. This is an API consistency hardening task, not a confirmed authorization bypass.
 - [ ] Repeat the matrix against an authenticated hosted staging Worker with school-approved synthetic accounts; no hosted staging or real school records were accessed in this audit.
 - [ ] Keep physical-device and provider Sandbox tests in the manual staging checklist; this source audit does not complete them.
