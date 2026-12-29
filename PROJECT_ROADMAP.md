@@ -246,6 +246,9 @@ Working branch: `website-premium-upgrade`
 - [x] Automated responsive checks passed for public pages and role portals at 1440/768/390/360px; role-browser checks include wrong-role isolation. [ ] Physical-device review and deeper accessibility/security review remain pending.
 - [x] Prepare release checklist and report unresolved issues in `RELEASE_CHECKLIST.md`; production readiness remains blocked by the explicit school approvals, sandbox credentials, physical-device review, and final release sign-off listed there.
 
+
+- [x] Add a structured manual staging verification record to `RELEASE_CHECKLIST.md`: Android phone/tablet touch, orientation, text scaling, role access, reduced-motion and slow-network checks; Cashfree Sandbox success/failure/dismissal/retry/duplicate/invalid-signature/mismatch/receipt-ownership matrix; and reviewer sign-off fields. Documentation only; no device or provider test is claimed complete.
+
 ## Phase 8 — Production Launch
 **Status: Blocked pending explicit approval**
 - [ ] Production backup and rollback plan.
