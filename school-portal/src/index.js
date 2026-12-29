@@ -123,7 +123,8 @@ function isSameOrigin(request) {
 
 async function readJson(request) {
   const type = request.headers.get("Content-Type") || "";
-  if (!type.toLowerCase().includes("application/json")) throw new Error("Expected JSON request.");
+  const mediaType = type.split(";", 1)[0].trim().toLowerCase();
+  if (mediaType !== "application/json") throw new Error("Expected JSON request.");
   const raw = await request.text();
   if (encoder.encode(raw).byteLength > 16384) throw new Error("Request is too large.");
   return JSON.parse(raw);
