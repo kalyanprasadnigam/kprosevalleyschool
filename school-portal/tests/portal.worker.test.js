@@ -117,7 +117,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(bootstrapAudit.results[0].details_json).not.toContain(BOOTSTRAP_TOKEN);
   });
 
-  it("authenticates the administrator and creates a session", async () => {
+  it("authenticates the administrator with hardened cookies and hash-only session storage", async () => {
     const response = await call("/api/auth/login", {
       method: "POST",
       headers: { Origin: ORIGIN },
@@ -130,7 +130,26 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
 
     const cookies = response.headers.get("Set-Cookie") || "";
     const sessionMatch = cookies.match(/__Host-kprv_session=([^;,]+)/);
+    const csrfMatch = cookies.match(/__Host-kprv_csrf=([^;,]+)/);
     expect(sessionMatch).not.toBeNull();
+    expect(csrfMatch).not.toBeNull();
+    expect(cookies).toMatch(/__Host-kprv_session=[^;,]+; Path=\\/; Secure; SameSite=Lax; HttpOnly/);
+    expect(cookies).toMatch(/__Host-kprv_csrf=[^;,]+; Path=\\/; Secure; SameSite=Lax/);
+    const csrfCookieAttributes = cookies.slice(cookies.indexOf("__Host-kprv_csrf="));
+    expect(csrfCookieAttributes).not.toContain("HttpOnly");
+
+    const sessionToken = decodeURIComponent(sessionMatch[1]);
+    const csrfCookieToken = decodeURIComponent(csrfMatch[1]);
+    expect(csrfCookieToken).toBe(csrfToken);
+    const user = await env.DB.prepare("SELECT id FROM users WHERE username = ?").bind(ADMIN_USERNAME).first();
+    const stored = await env.DB.prepare(
+      "SELECT token_hash, csrf_token_hash FROM sessions WHERE user_id = ? AND revoked_at IS NULL",
+    ).bind(user.id).first();
+    expect(stored).not.toBeNull();
+    expect(stored.token_hash).not.toBe(sessionToken);
+    expect(stored.csrf_token_hash).not.toBe(csrfCookieToken);
+    expect(JSON.stringify(payload)).not.toContain(sessionToken);
+    expect(JSON.stringify(payload)).not.toMatch(/password_hash|csrf_token_hash|token_hash/i);
     authCookie = `__Host-kprv_session=${sessionMatch[1]}; __Host-kprv_csrf=${csrfToken}`;
   });
 
@@ -1914,39 +1933,5 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(oversized.status).toBe(400);
   });
 
-  it("sets hardened session cookies and stores only session and CSRF token hashes", async () => {
-    // The preceding Admin profile integration test deliberately renames the seeded Admin.
-    const currentAdmin = await env.DB.prepare("SELECT id, username FROM users WHERE role = 'admin' LIMIT 1").first();
-    expect(currentAdmin).not.toBeNull();
-    const response = await call("/api/auth/login", {
-      method: "POST",
-      headers: { Origin: ORIGIN },
-      body: { username: currentAdmin.username, password: ADMIN_PASSWORD },
-    });
-    expect(response.status).toBe(200);
-    const payload = await response.json();
-    const cookies = response.headers.get("Set-Cookie") || "";
-    const sessionCookie = cookies.match(/__Host-kprv_session=([^;,]+)/);
-    const csrfCookie = cookies.match(/__Host-kprv_csrf=([^;,]+)/);
-    expect(sessionCookie).not.toBeNull();
-    expect(csrfCookie).not.toBeNull();
-    expect(cookies).toContain("__Host-kprv_session=");
-    expect(cookies).toContain("HttpOnly");
-    expect(cookies).toContain("Secure");
-    expect(cookies).toContain("SameSite=Lax");
-    expect(cookies).toContain("Path=/");
-
-    const sessionToken = decodeURIComponent(sessionCookie[1]);
-    const csrfTokenValue = decodeURIComponent(csrfCookie[1]);
-    expect(csrfTokenValue).toBe(payload.csrfToken);
-    const stored = await env.DB.prepare(
-      "SELECT token_hash, csrf_token_hash FROM sessions WHERE user_id = ? AND revoked_at IS NULL ORDER BY expires_at DESC LIMIT 1",
-    ).bind(currentAdmin.id).first();
-    expect(stored).not.toBeNull();
-    expect(stored.token_hash).not.toBe(sessionToken);
-    expect(stored.csrf_token_hash).not.toBe(csrfTokenValue);
-    expect(JSON.stringify(payload)).not.toContain(sessionToken);
-    expect(JSON.stringify(payload)).not.toMatch(/password_hash|csrf_token_hash|token_hash/i);
-  });
 
 });
