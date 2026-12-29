@@ -2000,6 +2000,13 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       expect(deceptiveContentType.status, contentType).toBe(400);
     }
 
+    const jsonWithCharset = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ username: "missing-test-account", password: "not-a-real-password" }),
+    }));
+    expect(jsonWithCharset.status).toBe(401);
+
     const oversized = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
       method: "POST",
       headers: { Origin: ORIGIN, "Content-Type": "application/json" },
