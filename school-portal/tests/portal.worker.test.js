@@ -19,6 +19,22 @@ async function call(path, { method = "GET", body, headers = {} } = {}) {
   }));
 }
 
+function expectNoCredentialFields(value, location = "response") {
+  const forbidden = new Set([
+    "password", "passwordhash", "temporarypassword", "csrftoken", "csrftokenhash",
+    "tokenhash", "sessionid", "sessiontoken", "secret", "setuptoken",
+  ]);
+  const visit = (item, path) => {
+    if (!item || typeof item !== "object") return;
+    for (const [key, nested] of Object.entries(item)) {
+      const normalized = key.replace(/[-_]/g, "").toLowerCase();
+      expect(forbidden.has(normalized), `Sensitive credential field exposed at ${path}.${key}`).toBe(false);
+      visit(nested, `${path}.${key}`);
+    }
+  };
+  visit(value, location);
+}
+
 describe("K.P. Rose Valley portal Worker + local D1", () => {
   let authCookie = "";
   let csrfToken = "";
@@ -502,7 +518,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
 
     const ownProfile = await call("/api/student/profile", { headers: { Cookie: studentCookie } });
     expect(ownProfile.status).toBe(200);
-    expect(await ownProfile.json()).toMatchObject({
+    const ownProfilePayload = await ownProfile.json();
+    expectNoCredentialFields(ownProfilePayload, "Student profile");
+    expect(ownProfilePayload).toMatchObject({
       student: {
         fullName: "Integration Test Student",
         admissionNumber: "KPRV-TEST-001",
@@ -1076,6 +1094,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const teacherAssignments = await call("/api/teacher/assignments", { headers: { Cookie: teacherCookie } });
     expect(teacherAssignments.status).toBe(200);
     const teacherPayload = await teacherAssignments.json();
+    expectNoCredentialFields(teacherPayload, "Teacher assignments");
     expect(teacherPayload.teacher).toMatchObject({ fullName: "Assignment Test Teacher", staffCode: "T-ASSIGN-001" });
     expect(teacherPayload.assignments).toEqual([
       expect.objectContaining({ classSectionId: section.id, className: "Class 7", sectionName: "A", academicYear: "2026-2027" }),
@@ -1231,6 +1250,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const parentDeniedAdminReceipt = await call("/api/admin/fees/payments/00000000-0000-4000-8000-000000000000/receipt", { headers: { Cookie: parentCookie } });
     expect(parentDeniedAdminReceipt.status).toBe(403);
     const ownChildrenPayload = await ownChildren.json();
+    expectNoCredentialFields(ownChildrenPayload, "Parent children");
     expect(ownChildrenPayload.parent.fullName).toBe("Parent Link Integration");
     expect(ownChildrenPayload.children).toHaveLength(1);
     expect(ownChildrenPayload.children[0]).toMatchObject({
