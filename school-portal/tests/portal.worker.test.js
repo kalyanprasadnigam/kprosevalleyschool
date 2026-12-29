@@ -1679,6 +1679,21 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       expect(revokedSession.status, details.role).toBe(401);
       const revokedFeatureAccess = await call(details.protectedPath, { headers: { Cookie: cookie } });
       expect(revokedFeatureAccess.status, details.role).toBe(401);
+
+      const storedSessions = await env.DB.prepare(
+        "SELECT revoked_at AS revokedAt FROM sessions WHERE user_id = ?",
+      ).bind(account.account.id).all();
+      expect(storedSessions.results.length, details.role).toBeGreaterThan(0);
+      expect(storedSessions.results.every((session) => Boolean(session.revokedAt)), details.role).toBe(true);
+
+      const reactivated = await call("/api/admin/accounts/" + account.account.id, {
+        method: "PATCH",
+        headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
+        body: { isActive: true },
+      });
+      expect(reactivated.status, details.role).toBe(200);
+      const oldSessionAfterReactivation = await call("/api/auth/me", { headers: { Cookie: cookie } });
+      expect(oldSessionAfterReactivation.status, details.role).toBe(401);
     }
   });
 
