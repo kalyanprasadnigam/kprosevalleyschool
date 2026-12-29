@@ -19,6 +19,24 @@ async function call(path, { method = "GET", body, headers = {} } = {}) {
   }));
 }
 
+async function cashfreeSignature(secret, timestamp, rawBody) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(timestamp + rawBody),
+  );
+  let binary = "";
+  for (const byte of new Uint8Array(signature)) binary += String.fromCharCode(byte);
+  return btoa(binary);
+}
+
 function expectNoCredentialFields(value, location = "response") {
   const forbidden = new Set([
     "password", "passwordhash", "temporarypassword", "csrftoken", "csrftokenhash",
@@ -2044,6 +2062,44 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     const me = await call("/api/auth/me", { headers: { Cookie: authCookie } });
     expect(me.status).toBe(401);
     expect(await me.json()).toMatchObject({ user: null });
+  });
+
+  it("fails closed on invalid Cashfree signatures and treats processed webhook events as duplicates", async () => {
+    const secret = "test-only-cashfree-webhook-secret";
+    const webhookEnv = { DB: env.DB, CASHFREE_SECRET_KEY: secret };
+    const timestamp = "1760000000";
+    const version = "2026-12-29";
+    const rawBody = JSON.stringify({ type: "PAYMENT_PENDING_WEBHOOK", data: {} });
+    const signature = await cashfreeSignature(secret, timestamp, rawBody);
+    const sendWebhook = (sig, webhookVersion = version, eventId = "cashfree-test-event-001") =>
+      exports.default.fetch(new Request(`${BASE}/api/webhooks/cashfree`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-webhook-signature": sig,
+          "x-webhook-timestamp": timestamp,
+          "x-webhook-version": webhookVersion,
+          "x-idempotency-key": eventId,
+        },
+        body: rawBody,
+      }), webhookEnv);
+
+    const invalidSignature = await sendWebhook("invalid-signature");
+    expect(invalidSignature.status).toBe(401);
+
+    const invalidVersion = await sendWebhook(signature, "2026-02-30", "cashfree-invalid-version");
+    expect(invalidVersion.status).toBe(401);
+
+    await env.DB.prepare(
+      "INSERT INTO payment_webhook_events (id, provider, provider_event_id, event_type, processed_at) VALUES (?, 'cashfree', ?, ?, ?)",
+    ).bind(crypto.randomUUID(), "cashfree-test-event-001", "PAYMENT_PENDING_WEBHOOK", new Date().toISOString()).run();
+    const duplicate = await sendWebhook(signature);
+    expect(duplicate.status).toBe(200);
+    expect(await duplicate.json()).toMatchObject({ received: true, duplicate: true });
+    const eventCount = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM payment_webhook_events WHERE provider = 'cashfree' AND provider_event_id = ?",
+    ).bind("cashfree-test-event-001").first();
+    expect(Number(eventCount.count)).toBe(1);
   });
 
   it("rejects login requests without a valid same-origin JSON request", async () => {
