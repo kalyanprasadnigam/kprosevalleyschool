@@ -51,6 +51,8 @@ This checklist is a release gate, not authorization to deploy. Work on the `webs
 
 ## 5. Fees and payment gateway
 
+- [x] Add Worker/D1 Cashfree webhook regression coverage for invalid signature, invalid version date, processed-event deduplication, successful signed INR payment amount/order matching, and exactly one receipt/audit event (full Portal CI run [52560899323](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52560899323) passed all 12 steps).
+
 - [x] Fee register, bulk charge creation, manual payment receipts, payment history and parent fee visibility have automated tests.
 - [x] Cashfree Hosted Checkout sandbox integration scaffold, server-side amount/ownership checks, signature verification and webhook idempotency are implemented.
 - [ ] Obtain school-authorized Cashfree Sandbox credentials and approved webhook URL.
