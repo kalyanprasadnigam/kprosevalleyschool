@@ -1900,22 +1900,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       },
     });
     expect(created.status).toBe(201);
-    const account = (await created.json()).account;
-    const temporaryPassword = (await created.json().catch(() => ({}))).temporaryPassword;
-    // The creation response is consumed only once; retain its temporary credential from the parsed payload.
-    expect(temporaryPassword).toBeUndefined();
-    const accountCreation = await call("/api/admin/accounts", {
-      method: "POST",
-      headers: { Origin: ORIGIN, Cookie: authCookie, "X-CSRF-Token": csrfToken },
-      body: {
-        role: "teacher",
-        username: "password-change-session-scope-2",
-        fullName: "Password Change Session Scope Two",
-      },
-    });
-    expect(accountCreation.status).toBe(201);
-    const createdPayload = await accountCreation.json();
-    const username = createdPayload.account.username;
+    const createdPayload = await created.json();
+    const account = createdPayload.account;
+    const username = account.username;
     const oldPassword = createdPayload.temporaryPassword;
 
     const firstLogin = await call("/api/auth/login", {
