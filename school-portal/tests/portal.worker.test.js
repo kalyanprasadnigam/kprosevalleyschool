@@ -2102,6 +2102,70 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(Number(eventCount.count)).toBe(1);
   });
 
+  it("records one Cashfree success payment only when the signed order and amount match", async () => {
+    const charge = await env.DB.prepare(
+      "SELECT id, amount_paise AS amountPaise FROM fee_charges ORDER BY created_at LIMIT 1",
+    ).first();
+    const admin = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
+    expect(charge).not.toBeNull();
+    expect(admin).not.toBeNull();
+
+    const secret = "test-only-cashfree-webhook-secret";
+    const webhookEnv = { DB: env.DB, CASHFREE_SECRET_KEY: secret };
+    const paymentId = crypto.randomUUID();
+    const orderId = "kprv-test-order-" + crypto.randomUUID();
+    const providerPaymentId = "987654321";
+    const amountPaise = Number(charge.amountPaise);
+    const amount = amountPaise / 100;
+    await env.DB.prepare(
+      "INSERT INTO fee_payments (id, charge_id, provider, provider_order_id, amount_paise, status, initiated_by) VALUES (?, ?, 'cashfree', ?, ?, 'created', ?)",
+    ).bind(paymentId, charge.id, orderId, amountPaise, admin.id).run();
+
+    const timestamp = "1760000001";
+    const eventId = "cashfree-success-event-" + crypto.randomUUID();
+    const rawBody = JSON.stringify({
+      type: "PAYMENT_SUCCESS_WEBHOOK",
+      data: {
+        order: { order_id: orderId, order_currency: "INR", order_amount: amount },
+        payment: { payment_status: "SUCCESS", payment_amount: amount, cf_payment_id: providerPaymentId },
+      },
+    });
+    const signature = await cashfreeSignature(secret, timestamp, rawBody);
+    const request = () => exports.default.fetch(new Request(`${BASE}/api/webhooks/cashfree`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-webhook-signature": signature,
+        "x-webhook-timestamp": timestamp,
+        "x-webhook-version": "2026-12-29",
+        "x-idempotency-key": eventId,
+      },
+      body: rawBody,
+    }), webhookEnv);
+
+    const accepted = await request();
+    expect(accepted.status).toBe(200);
+    expect(await accepted.json()).toMatchObject({ received: true });
+    const paid = await env.DB.prepare(
+      "SELECT status, provider_payment_id AS providerPaymentId, receipt_number AS receiptNumber, verified_at AS verifiedAt FROM fee_payments WHERE id = ?",
+    ).bind(paymentId).first();
+    expect(paid).toMatchObject({ status: "success", providerPaymentId, receiptNumber: expect.stringMatching(/^KPRV-\d{4}-[A-Z0-9]{8}$/) });
+    expect(paid.verifiedAt).toBeTruthy();
+
+    const audit = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM audit_logs WHERE entity_id = ? AND action = 'fee.payment.online'",
+    ).bind(paymentId).first();
+    expect(Number(audit.count)).toBe(1);
+
+    const duplicate = await request();
+    expect(duplicate.status).toBe(200);
+    expect(await duplicate.json()).toMatchObject({ received: true, duplicate: true });
+    const auditAfterDuplicate = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM audit_logs WHERE entity_id = ? AND action = 'fee.payment.online'",
+    ).bind(paymentId).first();
+    expect(Number(auditAfterDuplicate.count)).toBe(1);
+  });
+
   it("rejects login requests without a valid same-origin JSON request", async () => {
     const missingOrigin = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
       method: "POST",
