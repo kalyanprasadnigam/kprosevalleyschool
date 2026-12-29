@@ -8,7 +8,7 @@ This checklist is a release gate, not authorization to deploy. Work on the `webs
 
 - [ ] Confirm the intended release commit and branch protection/review requirements.
 - [ ] Confirm the working tree and branch contain only reviewed changes.
-- [x] Run the complete Portal CI workflow on the current verified branch commit: run [52486335711](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52486335711) passed all 11 main steps. Repeat on the final release commit after any further code changes.
+- [x] Run the complete Portal CI workflow on the latest verified code commit: run [52487587699](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52487587699) passed all main steps, including source regression, Worker + local D1 integration, Admin browser, shared Login/role browser, accessibility/reduced-motion checks and visual-artifact upload (5.22 MB). Repeat on the final release commit after any further code changes.
 - [ ] Run the Public Website Browser workflow on the exact release commit.
 - [ ] Confirm every required job passes and retain the run URLs/artifacts.
 - [ ] Review dependency changes and remove unintended generated files or secrets.
