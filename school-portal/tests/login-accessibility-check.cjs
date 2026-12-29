@@ -70,18 +70,17 @@ const server = createServer(async (req, res) => {
     }
 
     await page.setViewportSize({ width: 1280, height: 850 });
-    await page.keyboard.press("Tab");
     const firstFocus = await page.evaluate(() => ({
       id: document.activeElement.id,
       outlineStyle: getComputedStyle(document.activeElement).outlineStyle,
       outlineWidth: parseFloat(getComputedStyle(document.activeElement).outlineWidth)
     }));
-    assert.equal(firstFocus.id, "username", "Keyboard focus should enter the username field first");
+    assert.equal(firstFocus.id, "username", "Autofocus should place initial keyboard focus in the username field");
     assert.ok(firstFocus.outlineWidth > 0 && firstFocus.outlineStyle !== "none", "Keyboard focus must be visibly indicated");
     await page.keyboard.press("Tab");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "password", "Tab should move to the password field");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "password", "Tab should move from username to password");
     await page.keyboard.press("Tab");
-    assert.equal(await page.evaluate(() => document.activeElement.id), "submitBtn", "Tab should move to the primary submit action");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "submitBtn", "Tab should move from password to the primary submit action");
 
     await page.locator("#username").fill("invalid-user");
     await page.locator("#password").fill("invalid-password");
