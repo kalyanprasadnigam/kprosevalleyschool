@@ -94,3 +94,48 @@ All items below require explicit approval before production:
 6. Production launch is blocked until explicit authorization.
 
 **No production deployment, live payment activation, or production database operation is authorized by this document.**
+
+## 8. Manual staging verification record
+
+Use only a non-production preview and school-approved test accounts. Record the exact preview URL, commit SHA, device/browser, date and tester. Do not enter real student data or live payment credentials.
+
+### Android phone and tablet pass
+
+- [ ] Open the preview in current Android Chrome; verify Home, About, Admissions, Gallery, Contact and shared Login.
+- [ ] Test navigation using touch only; confirm menus open, close, and do not trap scrolling.
+- [ ] Test portrait and landscape orientation; no clipped dialogs, hidden actions or page-level horizontal scrolling.
+- [ ] Increase Android display/font scaling; confirm labels, buttons, tables and validation messages remain readable and usable.
+- [ ] Sign in with one approved test account per role (Admin, Teacher, Student, Parent); confirm each role lands only on its own dashboard.
+- [ ] For Admin, visit all seven tabs; test one search/filter, one dialog open/close, and Fees history on phone and tablet.
+- [ ] For Parent, inspect linked-child and fee views; confirm only the test guardian's linked child is visible.
+- [ ] Repeat key pages with reduced-motion enabled; confirm content remains available and no essential state depends on animation.
+- [ ] Throttle the network; verify loading, retry and error states are understandable and do not expose stale sensitive data.
+- [ ] Record screenshots only in the private QA record; redact usernames, contact details and student information before sharing.
+
+### Cashfree Sandbox test record
+
+Only proceed after the school authorizes Sandbox credentials and the endpoint has been configured in the staging Worker. Never use Live Mode for these checks.
+
+| Scenario | Expected result | Result / evidence |
+|---|---|---|
+| Successful payment | Server verifies captured status, order ID and exact amount; one success payment and receipt | Pending |
+| Failed payment | No successful payment or receipt is created; balance remains due | Pending |
+| Checkout dismissed | Balance remains due; parent can retry the same valid outstanding order | Pending |
+| Interrupted payment / retry | Retry does not create duplicate successful payment records | Pending |
+| Duplicate webhook | Event is idempotent; no duplicate receipt or balance reduction | Pending |
+| Invalid webhook signature | Request rejected; no payment state mutation | Pending |
+| Amount/order mismatch | Verification rejected; no payment state mutation | Pending |
+| Receipt ownership | Linked parent can view receipt; unlinked parent receives not-found/denial | Pending |
+
+Record provider order/payment references with secrets and personal data redacted. Do not mark a scenario passed from a mocked browser test; only the authorized Sandbox result counts.
+
+### Sign-off record
+
+- Preview URL:
+- Exact branch and commit SHA:
+- Android phone / Chrome version / tester / date:
+- Tablet / browser version / tester / date:
+- Cashfree Sandbox test account owner / test date:
+- Open defects and follow-up commits:
+- School reviewer approval:
+
