@@ -44,6 +44,37 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(response.status).toBe(403);
   });
 
+  it("rejects non-POST bootstrap requests before reading setup credentials", async () => {
+    const response = await call("/api/setup/bootstrap-admin", { method: "GET" });
+    expect(response.status).toBe(405);
+    expect(response.headers.get("Allow")).toBe("POST");
+  });
+
+  it("rejects an incorrect bootstrap secret without creating an administrator", async () => {
+    const response = await call("/api/setup/bootstrap-admin", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { setupToken: "incorrect-bootstrap-secret", username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
+    });
+    expect(response.status).toBe(403);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").first()).toMatchObject({ count: 0 });
+  });
+
+  it("rejects invalid bootstrap usernames and short passwords without creating an administrator", async () => {
+    for (const body of [
+      { setupToken: BOOTSTRAP_TOKEN, username: "x", password: ADMIN_PASSWORD },
+      { setupToken: BOOTSTRAP_TOKEN, username: "valid-user", password: "short" },
+    ]) {
+      const response = await call("/api/setup/bootstrap-admin", {
+        method: "POST",
+        headers: { Origin: ORIGIN },
+        body,
+      });
+      expect(response.status).toBe(400);
+    }
+    expect(await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").first()).toMatchObject({ count: 0 });
+  });
+
   it("creates only one administrator through the protected bootstrap route", async () => {
     const response = await call("/api/setup/bootstrap-admin", {
       method: "POST",
