@@ -1865,3 +1865,67 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
   });
 
 });
+
+  it("rejects login requests without a valid same-origin JSON request", async () => {
+    const missingOrigin = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: ADMIN_USERNAME, password: ADMIN_PASSWORD }),
+    }));
+    expect(missingOrigin.status).toBe(403);
+
+    const foreignOrigin = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { Origin: "https://attacker.invalid", "Content-Type": "application/json" },
+      body: JSON.stringify({ username: ADMIN_USERNAME, password: ADMIN_PASSWORD }),
+    }));
+    expect(foreignOrigin.status).toBe(403);
+
+    const wrongContentType = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "text/plain" },
+      body: JSON.stringify({ username: ADMIN_USERNAME, password: ADMIN_PASSWORD }),
+    }));
+    expect(wrongContentType.status).toBe(400);
+
+    const oversized = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "application/json" },
+      body: JSON.stringify({ username: ADMIN_USERNAME, password: "x".repeat(17000) }),
+    }));
+    expect(oversized.status).toBe(400);
+  });
+
+  it("sets hardened session cookies and stores only session and CSRF token hashes", async () => {
+    const response = await call("/api/auth/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN },
+      body: { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
+    });
+    expect(response.status).toBe(200);
+    const payload = await response.json();
+    const cookies = response.headers.get("Set-Cookie") || "";
+    const sessionCookie = cookies.match(/__Host-kprv_session=([^;,]+)/);
+    const csrfCookie = cookies.match(/__Host-kprv_csrf=([^;,]+)/);
+    expect(sessionCookie).not.toBeNull();
+    expect(csrfCookie).not.toBeNull();
+    expect(cookies).toContain("__Host-kprv_session=");
+    expect(cookies).toContain("HttpOnly");
+    expect(cookies).toContain("Secure");
+    expect(cookies).toContain("SameSite=Lax");
+    expect(cookies).toContain("Path=/");
+
+    const sessionToken = decodeURIComponent(sessionCookie[1]);
+    const csrfTokenValue = decodeURIComponent(csrfCookie[1]);
+    expect(csrfTokenValue).toBe(payload.csrfToken);
+    const user = await env.DB.prepare("SELECT id FROM users WHERE username = ?").bind(ADMIN_USERNAME).first();
+    const stored = await env.DB.prepare(
+      "SELECT token_hash, csrf_token_hash FROM sessions WHERE user_id = ? AND revoked_at IS NULL ORDER BY expires_at DESC LIMIT 1",
+    ).bind(user.id).first();
+    expect(stored).not.toBeNull();
+    expect(stored.token_hash).not.toBe(sessionToken);
+    expect(stored.csrf_token_hash).not.toBe(csrfTokenValue);
+    expect(JSON.stringify(payload)).not.toContain(sessionToken);
+    expect(JSON.stringify(payload)).not.toMatch(/password_hash|csrf_token_hash|token_hash/i);
+  });
+
