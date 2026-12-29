@@ -391,9 +391,9 @@ async function handleParentChildren(request, env) {
 }
 
 async function handleAdminFeeReceipt(request, env, paymentId) {
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
-  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
   const receipt = await env.DB.prepare(
     "SELECT p.id AS paymentId, p.receipt_number AS receiptNumber, p.amount_paise AS amountPaise, " +
     "p.provider AS paymentProvider, p.provider_payment_id AS providerPaymentId, p.verified_at AS issuedAt, c.title AS feeTitle, c.academic_year AS academicYear, " +
@@ -1195,9 +1195,9 @@ async function handleAdminClassSections(request, env) {
 
 
 async function handleAdminStudentImportPreview(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "POST" });
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
-  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "POST" });
 
   const contentType = request.headers.get("Content-Type") || "";
   if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
@@ -1320,9 +1320,9 @@ async function handleAdminStudentImportPreview(request, env) {
 
 
 async function handleAdminStudentImportHistory(request, env) {
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
-  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
   const url = new URL(request.url);
   const limit = Math.min(50, Math.max(1, Number(url.searchParams.get("limit")) || 20));
   const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
@@ -1359,9 +1359,9 @@ function csvCell(value) {
 }
 
 async function handleAdminStudentImportErrorReport(request, env, batchId) {
+  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
-  if (request.method !== "GET") return json({ error: "Method not allowed." }, 405, { allow: "GET" });
   const batch = await env.DB.prepare(
     "SELECT original_file_name FROM import_batches WHERE id = ? AND created_by = ?",
   ).bind(batchId, auth.session.user_id).first();
@@ -1395,9 +1395,9 @@ async function handleAdminStudentImportErrorReport(request, env, batchId) {
 }
 
 async function handleAdminStudentImportCommit(request, env) {
+  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "POST" });
   const auth = await requireAdmin(request, env);
   if (auth.error) return auth.error;
-  if (request.method !== "POST") return json({ error: "Method not allowed." }, 405, { allow: "POST" });
 
   let body;
   try { body = await readJson(request); } catch { return json({ error: "Invalid request." }, 400); }
