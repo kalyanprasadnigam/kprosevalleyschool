@@ -1,0 +1,88 @@
+# K.P. Rose Valley School — Release Readiness Checklist
+
+**Current release state: NOT APPROVED FOR PRODUCTION**
+
+This checklist is a release gate, not authorization to deploy. Work on the `website-premium-upgrade` branch only. Do not merge to `main`, change production data, enable live payments, or deploy the live school domain without explicit school/user approval.
+
+## 1. Branch and build integrity
+
+- [ ] Confirm the intended release commit and branch protection/review requirements.
+- [ ] Confirm the working tree and branch contain only reviewed changes.
+- [ ] Run the complete Portal CI workflow on the exact release commit.
+- [ ] Run the Public Website Browser workflow on the exact release commit.
+- [ ] Confirm every required job passes and retain the run URLs/artifacts.
+- [ ] Review dependency changes and remove unintended generated files or secrets.
+- [ ] Verify no credentials, tokens, private student data, or production exports are committed.
+
+## 2. Public website
+
+- [x] Automated Chromium checks cover Home, About, Admissions, Gallery and Contact at 1440, 768, 390 and 360 CSS-pixel widths.
+- [x] Browser suite checks primary heading/main landmark, image alternative text, local links, image loading, horizontal overflow, navigation/search interactions, JavaScript errors and console errors.
+- [x] Responsive public preview hub covers all configured destinations.
+- [ ] Confirm the exact hosted preview URL and verify the current branch build there.
+- [ ] Perform physical-device checks on at least one Android phone and one tablet; include touch navigation, text scaling, orientation changes and slow-network behavior.
+- [ ] Review current school logo, favicon and Apple touch icon against the approved original assets. Do not substitute a different brand mark.
+- [ ] Confirm school contact details, address, admission dates, fee information and downloadable documents with the school before release.
+
+## 3. Authentication and account lifecycle
+
+- [x] Role-based authorization, password hashing, secure session cookies, CSRF checks, session expiry/revocation and login lockout have automated regression coverage.
+- [x] Account deactivation revokes active sessions; reactivation does not revive old sessions (Portal CI run 52483427103 passed).
+- [x] Student archive deactivates the linked Student login and revokes its active sessions; restoring the student record does not silently reactivate the login (Portal CI run 52483427103 passed).
+- [ ] Review Admin, Teacher, Student and Parent access using school-approved test accounts in a controlled staging environment.
+- [ ] Confirm initial Admin bootstrap is disabled/closed after the first authorized setup.
+- [ ] Confirm password reset and forced-password-change procedures with the school.
+- [ ] Confirm no staff workflow depends on sharing or storing users' plaintext passwords. Admin tools must never reveal existing passwords.
+
+## 4. Student, class and academic records
+
+- [ ] Validate class/section mapping, student identity fields and duplicate detection with a school-approved sample import.
+- [ ] Confirm archive/reactivation rules, linked parent/guardian behavior and student account activation procedures.
+- [ ] Confirm student profile visibility and editing permissions with school staff.
+- [ ] Confirm academic year transition, promotion and record-retention expectations.
+- [ ] Student results/reports and document generation remain out of scope until the school defines requirements.
+
+## 5. Fees and payment gateway
+
+- [x] Fee register, bulk charge creation, manual payment receipts, payment history and parent fee visibility have automated tests.
+- [x] Cashfree Hosted Checkout sandbox integration scaffold, server-side amount/ownership checks, signature verification and webhook idempotency are implemented.
+- [ ] Obtain school-authorized Cashfree Sandbox credentials and approved webhook URL.
+- [ ] Test successful, failed, dismissed, interrupted and retried sandbox payments, duplicate webhook delivery and receipt verification.
+- [ ] Confirm fee types, amounts, due dates, refunds and receipt wording with the school.
+- [ ] Obtain written approval for gateway charges, taxes, settlement schedule and parent-facing treatment of fees.
+- [ ] Complete Cashfree KYC and settlement-account verification.
+- [ ] Keep Live Mode disabled until explicit authorization. Never place live keys in source control.
+
+## 6. Security, privacy and operations
+
+- [x] Security regression coverage includes authentication, CSRF, cookie attributes, request validation, method guards and audit logging.
+- [x] Backup and recovery runbook exists; no production export or restore drill is claimed.
+- [ ] Agree a school-approved audit-log retention policy; automatic deletion must remain disabled until approved.
+- [ ] Review data minimization, staff access, parent-child linkage and student-data handling with the school.
+- [ ] Perform an approved production D1 backup and checksum verification before any migration.
+- [ ] Conduct an isolated restore drill and record recovery results before launch.
+- [ ] Review migration order, compatibility, rollback steps and who is authorized to execute them.
+- [ ] Confirm monitoring, incident contacts, support ownership and a procedure for disabling payment checkout if needed.
+
+## 7. Final approval and launch gate
+
+All items below require explicit approval before production:
+
+- [ ] School owner/authorized administrator signs off on content, fees, roles and operational workflows.
+- [ ] Authorized technical reviewer approves the exact release commit and CI evidence.
+- [ ] Production backup and rollback plan are verified.
+- [ ] Database migrations are reviewed and approved.
+- [ ] Payment provider Live Mode is separately approved and configured by authorized staff.
+- [ ] User explicitly authorizes deployment to the production domain.
+- [ ] After approval only: deploy, verify public pages and portal sign-in, verify monitoring, and record the deployed commit/version.
+
+## Known outstanding blockers
+
+1. Exact hosted preview URL for the current branch is not verified.
+2. Physical Android/tablet review has not been completed.
+3. Cashfree Sandbox credentials and authorized end-to-end payment testing are pending.
+4. School approval is pending for gateway fees/taxes/settlement, audit retention and operational policies.
+5. Production backup/restore drill and migration approval are pending.
+6. Production launch is blocked until explicit authorization.
+
+**No production deployment, live payment activation, or production database operation is authorized by this document.**
