@@ -71,6 +71,22 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     });
   });
 
+  it("applies the expected schema indexes and leaves no foreign-key violations", async () => {
+    const indexes = await env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'index'",
+    ).all();
+    const names = new Set(indexes.results.map((row) => row.name));
+
+    expect(names.has("idx_fee_payments_provider_order")).toBe(true);
+    expect(names.has("idx_fee_payments_provider_payment")).toBe(true);
+    expect(names.has("idx_payment_webhook_events_provider")).toBe(true);
+    expect(names.has("idx_fee_payments_one_open_cashfree_order")).toBe(true);
+    expect(names.has("idx_fee_payments_one_open_razorpay_order")).toBe(false);
+
+    const foreignKeyViolations = await env.DB.prepare("PRAGMA foreign_key_check").all();
+    expect(foreignKeyViolations.results).toEqual([]);
+  });
+
   it("rejects bootstrap requests without a same-origin header", async () => {
     const response = await call("/api/setup/bootstrap-admin", {
       method: "POST",
