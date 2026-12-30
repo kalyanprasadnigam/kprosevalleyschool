@@ -2346,15 +2346,16 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
 
     const firstPaymentId = await createRecord("FIRST");
     const secondPaymentId = await createRecord("SECOND");
+    const providerReference = String(Date.now()) + String(crypto.getRandomValues(new Uint32Array(1))[0]);
     await env.DB.prepare(
       "UPDATE fee_payments SET provider_payment_id = ?, status = 'success', receipt_number = ?, verified_at = ? WHERE id = ?",
-    ).bind("987654321", "KPRV-2026-UNIQUE001", new Date().toISOString(), firstPaymentId).run();
+    ).bind(providerReference, "KPRV-2026-UNIQUE001", new Date().toISOString(), firstPaymentId).run();
 
     let duplicateProviderReferenceRejected = false;
     try {
       await env.DB.prepare(
         "UPDATE fee_payments SET provider_payment_id = ?, status = 'success', receipt_number = ?, verified_at = ? WHERE id = ?",
-      ).bind("987654321", "KPRV-2026-UNIQUE002", new Date().toISOString(), secondPaymentId).run();
+      ).bind(providerReference, "KPRV-2026-UNIQUE002", new Date().toISOString(), secondPaymentId).run();
     } catch {
       duplicateProviderReferenceRejected = true;
     }
