@@ -294,3 +294,11 @@ Working branch: `website-premium-upgrade`
 - [x] Complete the Admin method/path matrix across profile, audit, fees/charge/payment history, fee receipts, teacher assignments, accounts, students, class sections and nested resource paths; include Parent checkout/verify/receipt and static auth/role/webhook routes. Worker/D1 + browser CI run [52560055767](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52560055767) passed all 12 steps on commit `87e52f3`; wrong methods return 405 with the expected `Allow` header. Hosted staging role-isolation remains pending.
 - [ ] Repeat the matrix against an authenticated hosted staging Worker with school-approved synthetic accounts; no hosted staging or real school records were accessed in this audit.
 - [ ] Keep physical-device and provider Sandbox tests in the manual staging checklist; this source audit does not complete them.
+
+
+## Admin bootstrap fail-closed regression — 2026-12-30
+**Status: Completed in source + Worker/D1 CI.**
+- [x] Add an integration regression proving Admin bootstrap returns 503 when `ADMIN_BOOTSTRAP_TOKEN` is absent or shorter than the required 32 characters.
+- [x] Verify neither invalid configuration path creates an Admin account.
+- [x] Full Portal CI run [52658940480](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52658940480) passed all 12 workflow steps on commit `cc74798721e3d054d89f4389af44be9e8c64539f`.
+- [ ] Verify the authorized initial Admin setup and removal/rotation of the bootstrap secret in a controlled staging environment; do not use production credentials for this check.
