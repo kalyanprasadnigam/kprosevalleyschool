@@ -330,3 +330,14 @@ Working branch: `website-premium-upgrade`
 - [x] Correct the initial test-fixture collision by generating a unique provider reference; no product-code defect was found in the failed fixture run.
 - [x] Full Portal CI run [#517](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52662712293) passed all 12 workflow steps on commit `97ffa341971a04b257caf4293903d4c0d1de31a1`, including source regression, Worker + local D1 integration, mocked Admin browser, shared Login/role browser, accessibility/reduced-motion checks, and visual artifact upload.
 - [ ] Complete school-authorized Cashfree Sandbox end-to-end scenarios; automated local tests do not replace provider Sandbox verification.
+
+## Adaptive Admin workspace — mobile progressive disclosure — 2026-12-30
+**Status: Implemented on `website-premium-upgrade`; browser CI verification pending.**
+- [x] Keep the four frequent Admin workflows (Students, Classes & Sections, Accounts & Teachers, Fees) prominent on narrow phone screens.
+- [x] Move less-frequent Excel Import, Profile Settings and Audit Log tabs behind a mobile-only “More tools” disclosure; all tools remain available without changing role permissions or data access.
+- [x] Automatically open the advanced-tools disclosure when an advanced tab is activated (including a tab selected from a saved URL hash); selecting a primary tab collapses the disclosure.
+- [x] Keep desktop and tablet navigation unchanged; the disclosure control is hidden outside the phone breakpoint.
+- [x] Preserve keyboard navigation by cycling only through currently visible Admin tabs.
+- [x] Add Playwright regression checks for the mobile primary/advanced split, opening advanced tools, activating Audit Log, and returning to the primary workspace when the disclosure is closed.
+- [ ] Run the updated Admin browser, Worker/D1, role portal, accessibility and visual artifact workflow on the final branch commit; fix any failures.
+- [ ] Verify the same workflows on a physical Android phone and tablet during staging QA.
