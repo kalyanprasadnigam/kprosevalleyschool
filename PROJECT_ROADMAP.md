@@ -309,4 +309,11 @@ Working branch: `website-premium-upgrade`
 - [x] Polish the shared receipt with the school logo, verified-payment indicator, school address/contact line, receipt number, student and fee details, Cashfree/manual payment reference, responsive layout and A4 print styling.
 - [x] Correct the receipt return link by role: Parent returns to Parent Portal; Admin returns to Admin dashboard.
 - [x] Add source regression assertions for the logo, verified indicator, role-aware return link, contact line and A4 print rule.
-- [ ] Await full CI for the receipt UI and source regression commits; physical device print/PDF review remains part of staging QA.
+- [x] Full Portal CI passed for the branded receipt and print-layout changes: [run #510](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52659878239) and [run #511](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52659888928). Physical-device print/PDF review remains part of staging QA.
+
+
+## Security operations runbook — 2026-12-30
+- [x] Add `school-portal/OPERATIONS_SECURITY_RUNBOOK.md` covering one-time Admin bootstrap, account/access reviews, audit-log handling, backup/restore rehearsal, Cashfree Sandbox operations, incident response, and release gates.
+- [x] Explicitly prohibit automatic audit-log deletion until the school owner approves a retention period and archive/deletion procedure.
+- [ ] School owner to approve the audit-log retention period, backup schedule/recovery objectives, operational owner, and production release gates.
+- [ ] Complete staging bootstrap/secret rotation, isolated backup-restore rehearsal, role-account review, and Cashfree Sandbox scenarios before any production approval.
