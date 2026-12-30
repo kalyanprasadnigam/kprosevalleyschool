@@ -148,3 +148,11 @@ Record provider order/payment references with secrets and personal data redacted
 - Open defects and follow-up commits:
 - School reviewer approval:
 
+
+
+### Branded fee receipt — staging verification
+- [x] Receipt template includes the school logo, unique receipt number, verified-payment label, student/fee/payment details and school contact line.
+- [x] Parent and Admin receive role-appropriate return links after viewing a successful-payment receipt.
+- [x] A4 print stylesheet is present; users can choose Save as PDF from the browser print dialog.
+- [ ] Verify logo rendering, page breaks and PDF output on Android Chrome and desktop Chrome using a school-approved synthetic payment in staging.
+- [ ] Confirm the printed contact line and school identity details with the school before public production release.
