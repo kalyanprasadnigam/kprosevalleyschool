@@ -2213,7 +2213,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     ).bind(studentId, "KPRV-INDEX-" + crypto.randomUUID().slice(0, 8), "Cashfree Index Test Student").run();
     await env.DB.prepare(
       "INSERT INTO fee_charges (id, student_id, fee_type_id, title, academic_year, amount_paise, created_by) VALUES (?, ?, 'fee_monthly', ?, '2026-2027', 50000, ?)",
-    ).bind(chargeId, "Cashfree Open Order Index Test", admin.id).run();
+    ).bind(chargeId, studentId, "Cashfree Open Order Index Test", admin.id).run();
 
     const firstPaymentId = crypto.randomUUID();
     await env.DB.prepare(
