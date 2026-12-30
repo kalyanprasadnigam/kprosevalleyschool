@@ -352,6 +352,21 @@ async function mockApi(page, admin = true) {
       tabsColumns: getComputedStyle(document.querySelector("#dashboard .tabs")).gridTemplateColumns.split(" ").length
     }));
     if (mobileWorkspace.columns !== 1 || mobileWorkspace.tabsDisplay !== "grid" || mobileWorkspace.tabsColumns !== 2) throw new Error("Mobile Admin workspace did not switch to the compact two-column tab navigation");
+    const mobileAdvanced = await page.evaluate(() => ({
+      moreVisible: getComputedStyle(document.querySelector("#mobileMoreToggle")).display !== "none",
+      moreExpanded: document.querySelector("#mobileMoreToggle").getAttribute("aria-expanded"),
+      hiddenAdvanced: ["importTabButton","profileTabButton","auditTabButton"].every(id => getComputedStyle(document.getElementById(id)).display === "none"),
+      primaryVisible: ["studentsTabButton","classesTabButton","accountsTabButton","feesTabButton"].every(id => getComputedStyle(document.getElementById(id)).display !== "none")
+    }));
+    if (!mobileAdvanced.moreVisible || mobileAdvanced.moreExpanded !== "false" || !mobileAdvanced.hiddenAdvanced || !mobileAdvanced.primaryVisible) throw new Error("Mobile Admin did not prioritize essential daily tools while keeping advanced tools in a disclosure: "+JSON.stringify(mobileAdvanced));
+    await page.locator("#mobileMoreToggle").click();
+    if (await page.locator("#mobileMoreToggle").getAttribute("aria-expanded") !== "true") throw new Error("Mobile advanced tools disclosure did not open");
+    for (const id of ["importTabButton","profileTabButton","auditTabButton"]) if (!(await page.locator("#"+id).isVisible())) throw new Error("Advanced Admin tool remained inaccessible after opening More tools: "+id);
+    await page.locator("#auditTabButton").click();
+    if (!(await page.locator("#auditTab").isVisible())) throw new Error("Advanced Audit Log tab did not activate from mobile More tools");
+    await page.locator("#mobileMoreToggle").click();
+    if (await page.locator("#auditTab").isVisible()) throw new Error("Closing More tools did not return an advanced active tab to the primary Students view");
+
     await page.locator("#logout").click();
     await page.locator("#loginPanel").waitFor({ state: "visible" });
     if (!(await page.locator("#loginMsg").textContent()).includes("signed out")) throw new Error("Admin logout did not return to the sign-in screen");
