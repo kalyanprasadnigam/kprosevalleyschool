@@ -2232,6 +2232,99 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(Number(auditAfterDuplicate.count)).toBe(1);
   });
 
+  it("does not issue receipts for Cashfree amount mismatches, pending events, or failed events", async () => {
+    const admin = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
+    expect(admin).not.toBeNull();
+    const secret = "test-only-cashfree-webhook-secret";
+    const webhookEnv = { DB: env.DB, CASHFREE_SECRET_KEY: secret };
+    const timestamp = "1760000002";
+    const version = "2026-12-29";
+
+    const createPayment = async (label) => {
+      const studentId = crypto.randomUUID();
+      const chargeId = crypto.randomUUID();
+      const paymentId = crypto.randomUUID();
+      const orderId = "kprv-" + label + "-" + crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO students (id, admission_number, full_name) VALUES (?, ?, ?)",
+      ).bind(studentId, "KPRV-" + label.toUpperCase() + "-" + crypto.randomUUID().slice(0, 6), "Cashfree " + label + " Test").run();
+      await env.DB.prepare(
+        "INSERT INTO fee_charges (id, student_id, fee_type_id, title, academic_year, amount_paise, created_by) VALUES (?, ?, 'fee_monthly', ?, '2026-2027', 50000, ?)",
+      ).bind(chargeId, studentId, "Cashfree " + label + " Test Fee", admin.id).run();
+      await env.DB.prepare(
+        "INSERT INTO fee_payments (id, charge_id, provider, provider_order_id, amount_paise, status, initiated_by) VALUES (?, ?, 'cashfree', ?, 50000, 'created', ?)",
+      ).bind(paymentId, chargeId, orderId, admin.id).run();
+      return { paymentId, orderId };
+    };
+
+    const send = async ({ type, orderId, eventId, paymentAmount, orderAmount, paymentStatus }) => {
+      const rawBody = JSON.stringify({
+        type,
+        data: {
+          order: { order_id: orderId, order_currency: "INR", order_amount: orderAmount },
+          payment: { payment_status: paymentStatus, payment_amount: paymentAmount, cf_payment_id: "987654321" },
+        },
+      });
+      const signature = await cashfreeSignature(secret, timestamp, rawBody);
+      return worker.fetch(new Request(`${BASE}/api/webhooks/cashfree`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-webhook-signature": signature,
+          "x-webhook-timestamp": timestamp,
+          "x-webhook-version": version,
+          "x-idempotency-key": eventId,
+        },
+        body: rawBody,
+      }), webhookEnv);
+    };
+
+    const mismatch = await createPayment("amount-mismatch");
+    const mismatchResponse = await send({
+      type: "PAYMENT_SUCCESS_WEBHOOK",
+      orderId: mismatch.orderId,
+      eventId: "cashfree-amount-mismatch-" + crypto.randomUUID(),
+      paymentAmount: 400,
+      orderAmount: 400,
+      paymentStatus: "SUCCESS",
+    });
+    expect(mismatchResponse.status).toBe(200);
+    const mismatchStored = await env.DB.prepare(
+      "SELECT status, receipt_number AS receiptNumber FROM fee_payments WHERE id = ?",
+    ).bind(mismatch.paymentId).first();
+    expect(mismatchStored).toEqual({ status: "created", receiptNumber: null });
+
+    const pending = await createPayment("pending");
+    const pendingResponse = await send({
+      type: "PAYMENT_PENDING_WEBHOOK",
+      orderId: pending.orderId,
+      eventId: "cashfree-pending-" + crypto.randomUUID(),
+      paymentAmount: 500,
+      orderAmount: 500,
+      paymentStatus: "PENDING",
+    });
+    expect(pendingResponse.status).toBe(200);
+    const pendingStored = await env.DB.prepare(
+      "SELECT status, receipt_number AS receiptNumber FROM fee_payments WHERE id = ?",
+    ).bind(pending.paymentId).first();
+    expect(pendingStored).toEqual({ status: "created", receiptNumber: null });
+
+    const failed = await createPayment("failed");
+    const failedResponse = await send({
+      type: "PAYMENT_FAILED_WEBHOOK",
+      orderId: failed.orderId,
+      eventId: "cashfree-failed-" + crypto.randomUUID(),
+      paymentAmount: 500,
+      orderAmount: 500,
+      paymentStatus: "FAILED",
+    });
+    expect(failedResponse.status).toBe(200);
+    const failedStored = await env.DB.prepare(
+      "SELECT status, receipt_number AS receiptNumber FROM fee_payments WHERE id = ?",
+    ).bind(failed.paymentId).first();
+    expect(failedStored).toEqual({ status: "created", receiptNumber: null });
+  });
+
   it("enforces one open Cashfree order per fee charge at the database level", async () => {
     const admin = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
     expect(admin).not.toBeNull();
