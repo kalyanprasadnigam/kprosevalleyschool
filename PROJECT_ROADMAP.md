@@ -302,3 +302,11 @@ Working branch: `website-premium-upgrade`
 - [x] Verify neither invalid configuration path creates an Admin account.
 - [x] Full Portal CI run [52658940480](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52658940480) passed all 12 workflow steps on commit `cc74798721e3d054d89f4389af44be9e8c64539f`.
 - [ ] Verify the authorized initial Admin setup and removal/rotation of the bootstrap secret in a controlled staging environment; do not use production credentials for this check.
+
+
+## Branded fee receipt polish — 2026-12-30
+- [x] Confirm Parent and Admin can access the same role-scoped successful-payment receipt endpoint; Parent receipt access remains linked-child scoped.
+- [x] Polish the shared receipt with the school logo, verified-payment indicator, school address/contact line, receipt number, student and fee details, Cashfree/manual payment reference, responsive layout and A4 print styling.
+- [x] Correct the receipt return link by role: Parent returns to Parent Portal; Admin returns to Admin dashboard.
+- [x] Add source regression assertions for the logo, verified indicator, role-aware return link, contact line and A4 print rule.
+- [ ] Await full CI for the receipt UI and source regression commits; physical device print/PDF review remains part of staging QA.
