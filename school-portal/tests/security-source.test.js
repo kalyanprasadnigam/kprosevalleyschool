@@ -772,6 +772,12 @@ test("Printable fee receipt page reads only the Admin-authorized receipt endpoin
   assert.ok(adminPage.includes('receipt.html?id='));
   assert.ok(receiptPage.includes('id="paymentMode"'));
   assert.ok(receiptPage.includes('r.paymentProvider==="cashfree"'));
+  assert.ok(receiptPage.includes('src="../logo.png"'));
+  assert.ok(receiptPage.includes("PAYMENT VERIFIED"));
+  assert.ok(receiptPage.includes("receiptBackLink"));
+  assert.ok(receiptPage.includes("Back to Parent Portal"));
+  assert.ok(receiptPage.includes("+91 9580890503"));
+  assert.ok(receiptPage.includes("@page{size:A4;margin:0}"));
 });
 
 test("Admin profile username change requires re-authentication and is audit logged", () => {
