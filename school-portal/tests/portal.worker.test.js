@@ -2203,6 +2203,47 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(Number(auditAfterDuplicate.count)).toBe(1);
   });
 
+  it("enforces one open Cashfree order per fee charge at the database level", async () => {
+    const admin = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
+    expect(admin).not.toBeNull();
+    const studentId = crypto.randomUUID();
+    const chargeId = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT INTO students (id, admission_number, full_name) VALUES (?, ?, ?)",
+    ).bind(studentId, "KPRV-INDEX-" + crypto.randomUUID().slice(0, 8), "Cashfree Index Test Student").run();
+    await env.DB.prepare(
+      "INSERT INTO fee_charges (id, student_id, fee_type_id, title, academic_year, amount_paise, created_by) VALUES (?, ?, 'fee_monthly', ?, '2026-2027', 50000, ?)",
+    ).bind(chargeId, "Cashfree Open Order Index Test", admin.id).run();
+
+    const firstPaymentId = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT INTO fee_payments (id, charge_id, provider, provider_order_id, amount_paise, status, initiated_by) VALUES (?, ?, 'cashfree', ?, 50000, 'created', ?)",
+    ).bind(firstPaymentId, chargeId, "kprv-index-first-" + firstPaymentId, admin.id).run();
+
+    let duplicateOpenOrderRejected = false;
+    try {
+      const duplicatePaymentId = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO fee_payments (id, charge_id, provider, provider_order_id, amount_paise, status, initiated_by) VALUES (?, ?, 'cashfree', ?, 50000, 'created', ?)",
+      ).bind(duplicatePaymentId, chargeId, "kprv-index-second-" + duplicatePaymentId, admin.id).run();
+    } catch {
+      duplicateOpenOrderRejected = true;
+    }
+    expect(duplicateOpenOrderRejected).toBe(true);
+
+    await env.DB.prepare("UPDATE fee_payments SET status = 'failed' WHERE id = ?")
+      .bind(firstPaymentId).run();
+    const retryPaymentId = crypto.randomUUID();
+    const retry = await env.DB.prepare(
+      "INSERT INTO fee_payments (id, charge_id, provider, provider_order_id, amount_paise, status, initiated_by) VALUES (?, ?, 'cashfree', ?, 50000, 'created', ?)",
+    ).bind(retryPaymentId, chargeId, "kprv-index-retry-" + retryPaymentId, admin.id).run();
+    expect(Number(retry.meta?.changes || 0)).toBe(1);
+    const openOrders = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM fee_payments WHERE charge_id = ? AND provider = 'cashfree' AND status = 'created'",
+    ).bind(chargeId).first();
+    expect(Number(openOrders.count)).toBe(1);
+  });
+
   it("rejects login requests without a valid same-origin JSON request", async () => {
     const missingOrigin = await exports.default.fetch(new Request(`${BASE}/api/auth/login`, {
       method: "POST",
