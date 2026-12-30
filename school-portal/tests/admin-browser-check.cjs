@@ -319,6 +319,7 @@ async function mockApi(page, admin = true) {
     }));
     if (printLayout.actionsDisplay !== "none" || printLayout.receiptShadow !== "none" || printLayout.receiptWidth > printLayout.viewport + 1) throw new Error("Receipt print stylesheet did not hide controls and produce a clean page: " + JSON.stringify(printLayout));
     await page.emulateMedia({ media: "screen" });
+    await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(`http://127.0.0.1:${address.port}/school-portal/admin.html`);
     await page.locator("#dashboard").waitFor({ state: "visible" });
     await page.locator('[data-tab="fees"]').click();
