@@ -52,6 +52,7 @@ This checklist is a release gate, not authorization to deploy. Work on the `webs
 ## 5. Fees and payment gateway
 
 - [x] Add Worker/D1 Cashfree webhook regression coverage for invalid signature, invalid version date, processed-event deduplication, successful signed INR payment amount/order matching, and exactly one receipt/audit event (full Portal CI run [52560899323](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52560899323) passed all 12 steps).
+- [x] Add Worker/D1 regression proving database amount mismatches, pending events, and failed events never mark a Cashfree payment successful or issue a receipt; test commit `ec2098079f49f86dcc568979878e8fc138c729f6` is awaiting CI. Real Cashfree Sandbox end-to-end scenarios remain separately pending.
 - [x] Verify Cashfree webhook returns 503 and does not process payloads when its secret is unconfigured (full Portal CI run [52561107323](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52561107323) passed all 12 steps).
 - [x] Verify Admin bootstrap fails closed with HTTP 503 when its setup secret is missing or shorter than 32 characters, and creates no Admin account in either case (full Portal CI run [52658940480](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52658940480) passed all 12 workflow steps on commit `cc74798721e3d054d89f4389af44be9e8c64539f`).
 
