@@ -321,4 +321,12 @@ Working branch: `website-premium-upgrade`
 - [ ] School owner to approve the audit-log retention period, backup schedule/recovery objectives, operational owner, and production release gates.
 - [ ] Complete staging bootstrap/secret rotation, isolated backup-restore rehearsal, role-account review, and Cashfree Sandbox scenarios before any production approval.
 
-- [ ] Add D1 regression proving Cashfree provider payment references cannot be reused across fee records; first CI attempt exposed a non-unique test fixture reference (not a product-code defect); fixture isolated in commit `97ffa341971a04b257caf4293903d4c0d1de31a1`, awaiting CI.
+- [x] Add D1 regression proving Cashfree provider payment references cannot be reused across fee records; corrected the test fixture to use a unique generated provider reference. Portal CI run [#517](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52662712293) passed all 12 workflow steps on commit `97ffa341971a04b257caf4293903d4c0d1de31a1`.
+
+
+## Cashfree provider-reference uniqueness regression — 2026-12-30
+**Status: Completed in source + Worker/D1 + browser CI.**
+- [x] Verify a Cashfree provider payment reference cannot be assigned to two fee-payment records; the second update is rejected and its payment remains unverified with no receipt.
+- [x] Correct the initial test-fixture collision by generating a unique provider reference; no product-code defect was found in the failed fixture run.
+- [x] Full Portal CI run [#517](https://github.com/kalyanprasadnigam/kprosevalleyschool/actions/runs/52662712293) passed all 12 workflow steps on commit `97ffa341971a04b257caf4293903d4c0d1de31a1`, including source regression, Worker + local D1 integration, mocked Admin browser, shared Login/role browser, accessibility/reduced-motion checks, and visual artifact upload.
+- [ ] Complete school-authorized Cashfree Sandbox end-to-end scenarios; automated local tests do not replace provider Sandbox verification.
