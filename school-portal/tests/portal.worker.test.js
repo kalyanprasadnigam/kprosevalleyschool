@@ -2325,6 +2325,46 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(failedStored).toEqual({ status: "created", receiptNumber: null });
   });
 
+  it("prevents a Cashfree provider payment reference from being reused across fee records", async () => {
+    const admin = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
+    expect(admin).not.toBeNull();
+    const createRecord = async (suffix) => {
+      const studentId = crypto.randomUUID();
+      const chargeId = crypto.randomUUID();
+      const paymentId = crypto.randomUUID();
+      await env.DB.prepare(
+        "INSERT INTO students (id, admission_number, full_name) VALUES (?, ?, ?)",
+      ).bind(studentId, "KPRV-REF-" + suffix + "-" + crypto.randomUUID().slice(0, 6), "Cashfree Reference " + suffix).run();
+      await env.DB.prepare(
+        "INSERT INTO fee_charges (id, student_id, fee_type_id, title, academic_year, amount_paise, created_by) VALUES (?, ?, 'fee_monthly', ?, '2026-2027', 50000, ?)",
+      ).bind(chargeId, studentId, "Cashfree Reference " + suffix, admin.id).run();
+      await env.DB.prepare(
+        "INSERT INTO fee_payments (id, charge_id, provider, amount_paise, status, initiated_by) VALUES (?, ?, 'cashfree', 50000, 'created', ?)",
+      ).bind(paymentId, chargeId, admin.id).run();
+      return paymentId;
+    };
+
+    const firstPaymentId = await createRecord("FIRST");
+    const secondPaymentId = await createRecord("SECOND");
+    await env.DB.prepare(
+      "UPDATE fee_payments SET provider_payment_id = ?, status = 'success', receipt_number = ?, verified_at = ? WHERE id = ?",
+    ).bind("987654321", "KPRV-2026-UNIQUE001", new Date().toISOString(), firstPaymentId).run();
+
+    let duplicateProviderReferenceRejected = false;
+    try {
+      await env.DB.prepare(
+        "UPDATE fee_payments SET provider_payment_id = ?, status = 'success', receipt_number = ?, verified_at = ? WHERE id = ?",
+      ).bind("987654321", "KPRV-2026-UNIQUE002", new Date().toISOString(), secondPaymentId).run();
+    } catch {
+      duplicateProviderReferenceRejected = true;
+    }
+    expect(duplicateProviderReferenceRejected).toBe(true);
+    const second = await env.DB.prepare(
+      "SELECT status, provider_payment_id AS providerPaymentId, receipt_number AS receiptNumber FROM fee_payments WHERE id = ?",
+    ).bind(secondPaymentId).first();
+    expect(second).toEqual({ status: "created", providerPaymentId: null, receiptNumber: null });
+  });
+
   it("enforces one open Cashfree order per fee charge at the database level", async () => {
     const admin = await env.DB.prepare("SELECT id FROM users WHERE role = 'admin' LIMIT 1").first();
     expect(admin).not.toBeNull();
