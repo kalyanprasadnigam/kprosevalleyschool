@@ -85,6 +85,35 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect(response.headers.get("Allow")).toBe("POST");
   });
 
+  it("fails closed when the Admin bootstrap secret is missing or too short", async () => {
+    const request = () => worker.fetch(new Request(`${BASE}/api/setup/bootstrap-admin`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        setupToken: BOOTSTRAP_TOKEN,
+        username: "unconfigured-admin",
+        password: ADMIN_PASSWORD,
+      }),
+    }), { DB: env.DB });
+
+    const missingSecret = await request();
+    expect(missingSecret.status).toBe(503);
+
+    const shortSecret = await worker.fetch(new Request(`${BASE}/api/setup/bootstrap-admin`, {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        setupToken: "short",
+        username: "unconfigured-admin",
+        password: ADMIN_PASSWORD,
+      }),
+    }), { DB: env.DB, ADMIN_BOOTSTRAP_TOKEN: "short" });
+    expect(shortSecret.status).toBe(503);
+
+    expect(await env.DB.prepare("SELECT COUNT(*) AS count FROM users WHERE role = 'admin'").first())
+      .toMatchObject({ count: 0 });
+  });
+
   it("rejects an incorrect bootstrap secret without creating an administrator", async () => {
     const response = await call("/api/setup/bootstrap-admin", {
       method: "POST",
