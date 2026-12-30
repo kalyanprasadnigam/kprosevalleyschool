@@ -146,7 +146,20 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
       body: { setupToken: BOOTSTRAP_TOKEN, username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
     });
     expect(response.status).toBe(201);
-    expect((await response.json()).success).toBe(true);
+    const bootstrapPayload = await response.json();
+    expect(bootstrapPayload).toEqual({
+      success: true,
+      message: "Administrator account created. Remove the bootstrap secret after setup.",
+    });
+    expect(JSON.stringify(bootstrapPayload)).not.toContain(ADMIN_PASSWORD);
+    expect(JSON.stringify(bootstrapPayload)).not.toContain(BOOTSTRAP_TOKEN);
+
+    const storedAdmin = await env.DB.prepare(
+      "SELECT username, password_hash FROM users WHERE role = 'admin'",
+    ).first();
+    expect(storedAdmin.username).toBe(ADMIN_USERNAME);
+    expect(storedAdmin.password_hash).not.toBe(ADMIN_PASSWORD);
+    expect(storedAdmin.password_hash).toBeTruthy();
 
     const second = await call("/api/setup/bootstrap-admin", {
       method: "POST",
