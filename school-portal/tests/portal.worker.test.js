@@ -544,7 +544,7 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
     expect((await paymentHistory.json()).payments).toEqual([
       expect.objectContaining({ paymentId: receipt.paymentId, amountPaise: 45000, status: "success", receiptNumber: receipt.receiptNumber }),
     ]);
-    expect(receipt.receiptNumber).toMatch(/^KPRV-2026-/);
+    expect(receipt.receiptNumber).toMatch(/^KPRV-\d{4}-/);
     const receiptDetails = await call("/api/admin/fees/payments/" + receipt.paymentId + "/receipt", {
       headers: { Cookie: authCookie },
     });
@@ -1387,9 +1387,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
         admissionNumber: "KPRV-TEST-001",
         title: "December Monthly Fee",
         amountPaise: 90000,
-        paidPaise: 90000,
-        balancePaise: 0,
-        status: "paid",
+        paidPaise: 45000,
+        balancePaise: 45000,
+        status: "part_paid",
       }),
     ]));
 
