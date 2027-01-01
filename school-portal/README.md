@@ -80,10 +80,10 @@ See [CASHFREE_SANDBOX_RUNBOOK.md](./CASHFREE_SANDBOX_RUNBOOK.md) for the approve
 
 ## Important next steps
 
-- Verify mandatory password-change and logout flows in browser tests for all four roles; complete Teacher, Student and Parent tablet/mobile, accessibility, keyboard and reduced-motion review.
+- CI browser coverage now verifies mandatory password-change and logout for Teacher, Student and Parent; Admin session restore and non-admin UI gating are also covered. Remaining: actual Android/tablet device review and role-specific physical-device checks.
 - Complete Admin Fees and Parent fee overview tablet/mobile checks, payment-history dialog checks, and the actual print-dialog review.
 - Review audit event coverage and agree a school-approved retention policy. The Admin dashboard now includes a read-only, paginated Audit Log viewer; automatic deletion is intentionally disabled until a retention policy is approved.
-- Verify the atomic D1 login lockout counter change in CI and complete the broader security/performance review.
+- The atomic D1 login lockout counter, including concurrent failed-login attempts, passes Worker integration tests. Broader security/performance review remains.
 - Run an approved D1 backup export and restore drill only after a production database exists and the school owner approves it; follow [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md).
 - Optional Student login creation is implemented in the Admin-only .xlsx import flow, with one-time temporary-password handoff (up to 20 accounts per batch), duplicate checks, class/section revalidation at commit, import history and invalid-row CSV reporting. Real school workbook mapping still needs validation with a redacted, school-approved sample.
 - Define academic results/report and student document-generation requirements before implementation.
