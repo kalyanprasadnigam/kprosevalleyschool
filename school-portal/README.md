@@ -85,7 +85,7 @@ See [CASHFREE_SANDBOX_RUNBOOK.md](./CASHFREE_SANDBOX_RUNBOOK.md) for the approve
 - Review audit event coverage and agree a school-approved retention policy. The Admin dashboard now includes a read-only, paginated Audit Log viewer; automatic deletion is intentionally disabled until a retention policy is approved.
 - Verify the atomic D1 login lockout counter change in CI and complete the broader security/performance review.
 - Run an approved D1 backup export and restore drill only after a production database exists and the school owner approves it; follow [BACKUP_AND_RECOVERY.md](./BACKUP_AND_RECOVERY.md).
-- Add optional student login creation after a successful Admin-only .xlsx import, with one-time credential handoff and per-row reporting.
+- Optional Student login creation is implemented in the Admin-only .xlsx import flow, with one-time temporary-password handoff (up to 20 accounts per batch), duplicate checks, class/section revalidation at commit, import history and invalid-row CSV reporting. Real school workbook mapping still needs validation with a redacted, school-approved sample.
 - Define academic results/report and student document-generation requirements before implementation.
 - Run Cashfree Sandbox end-to-end tests with school-authorized test credentials; verify success, failure, dismissal, retry, duplicate webhook and receipt flows. Review provider fees, settlement timing and refund workflow before school approval.
 - Confirm a shareable hosted preview URL and complete physical-device spot checks; no preview hosting or production deployment is authorized yet.
