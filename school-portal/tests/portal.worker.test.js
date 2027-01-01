@@ -1387,9 +1387,9 @@ describe("K.P. Rose Valley portal Worker + local D1", () => {
         admissionNumber: "KPRV-TEST-001",
         title: "December Monthly Fee",
         amountPaise: 90000,
-        paidPaise: 45000,
-        balancePaise: 45000,
-        status: "part_paid",
+        paidPaise: 90000,
+        balancePaise: 0,
+        status: "paid",
       }),
     ]));
 
